@@ -1,19 +1,24 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import {
+  AlertTriangle,
   ArrowDown,
   ArrowUp,
+  Download,
+  FileSpreadsheet,
   Loader2,
   Pencil,
   Plus,
   Save,
   Search,
   Trash2,
+  Upload,
   Users,
   X,
 } from "lucide-react";
 import { ImageField } from "@/components/admin/ImageField";
+import { buildMemberCsvTemplate, parseMembersFromCsv } from "@/lib/csv";
 import { Member, MemberGroup } from "@/types/hub";
 
 interface MembersTabProps {
@@ -59,6 +64,14 @@ export function MembersTab({
   const [listFilter, setListFilter] = useState<"all" | MemberGroup>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [saving, setSaving] = useState(false);
+
+  const [csvOpen, setCsvOpen] = useState(false);
+  const [csvMode, setCsvMode] = useState<"append" | "replace">("append");
+  const [csvFileName, setCsvFileName] = useState<string>("");
+  const [csvParsedRows, setCsvParsedRows] = useState<Omit<Member, "id" | "order">[]>([]);
+  const [csvErrors, setCsvErrors] = useState<string[]>([]);
+  const [importingCsv, setImportingCsv] = useState(false);
+  const csvInputRef = useRef<HTMLInputElement | null>(null);
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -228,6 +241,96 @@ export function MembersTab({
     }
   };
 
+  const handleDownloadCsvTemplate = () => {
+    const csv = buildMemberCsvTemplate();
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "samosci-members-template.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+  };
+
+  const openCsvModal = () => {
+    setCsvMode("append");
+    setCsvFileName("");
+    setCsvParsedRows([]);
+    setCsvErrors([]);
+    if (csvInputRef.current) csvInputRef.current.value = "";
+    setCsvOpen(true);
+  };
+
+  const handleCsvFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setCsvFileName(file.name);
+    try {
+      const text = await file.text();
+      const result = parseMembersFromCsv(text);
+      setCsvParsedRows(result.rows);
+      setCsvErrors(result.errors);
+    } catch {
+      setCsvParsedRows([]);
+      setCsvErrors(["ไม่สามารถอ่านไฟล์ CSV ได้"]);
+    }
+  };
+
+  const handleConfirmCsvImport = async () => {
+    if (csvParsedRows.length === 0) return;
+    setImportingCsv(true);
+    const baseStamp = Date.now();
+    try {
+      const importedMembers: Member[] = csvParsedRows.map((row, idx) => ({
+        ...row,
+        id: `mem-${baseStamp}-${idx + 1}`,
+        order: idx + 1,
+      }));
+
+      const nextMembers: Member[] =
+        csvMode === "replace"
+          ? importedMembers
+          : [
+              ...members,
+              ...importedMembers.map((m, idx) => ({
+                ...m,
+                order:
+                  (members.length > 0
+                    ? Math.max(...members.map((x) => x.order))
+                    : 0) +
+                  idx +
+                  1,
+              })),
+            ];
+
+      const res = await fetch("/api/members", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ members: nextMembers }),
+      });
+      const data = (await res.json()) as { members?: Member[]; error?: string };
+      if (!res.ok || !data.members) {
+        onNotify("error", data.error || "นำเข้าข้อมูล CSV ไม่สำเร็จ");
+        return;
+      }
+
+      onUpdated(data.members);
+      setCsvOpen(false);
+      onNotify(
+        "success",
+        csvMode === "replace"
+          ? `แทนที่ทำเนียบทั้งหมดด้วยข้อมูลใหม่ ${importedMembers.length} คนแล้ว`
+          : `เพิ่มรายชื่อสมาชิกใหม่อีก ${importedMembers.length} คนเรียบร้อยแล้ว`
+      );
+    } catch {
+      onNotify("error", "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้");
+    } finally {
+      setImportingCsv(false);
+    }
+  };
+
   return (
     <>
       {/* Full-Width Proportional List Card */}
@@ -257,6 +360,15 @@ export function MembersTab({
                   className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 pl-9 pr-3 py-2 text-xs text-[#080B11] placeholder:text-slate-500 focus:border-[#080B11] focus:bg-white focus:outline-none transition-colors"
                 />
               </div>
+
+              <button
+                type="button"
+                onClick={openCsvModal}
+                className="inline-flex shrink-0 items-center gap-1.5 border border-[#080B11]/25 bg-white px-3.5 py-2 font-display text-xs sm:text-sm font-semibold text-[#080B11] hover:border-[#080B11] hover:bg-[#F4F4F0] transition-colors"
+              >
+                <Upload className="h-4 w-4" />
+                <span>นำเข้า CSV</span>
+              </button>
 
               <button
                 type="button"
@@ -710,6 +822,239 @@ export function MembersTab({
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* CSV Import Drawer Modal */}
+      {csvOpen && (
+        <div
+          className="fixed inset-0 z-50 bg-[#080B11]/60 backdrop-blur-[2px] flex items-center justify-center p-4"
+          onClick={() => !importingCsv && setCsvOpen(false)}
+        >
+          <div
+            className="w-full max-w-3xl max-h-[90vh] bg-white border border-[#080B11]/[0.15] border-t-4 border-t-[#FFE600] shadow-2xl flex flex-col"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-6 py-4 border-b border-[#080B11]/[0.12] flex items-center justify-between gap-3 shrink-0">
+              <div className="flex items-center gap-2.5">
+                <div className="flex h-8 w-8 items-center justify-center bg-[#080B11] text-[#FFE600]">
+                  <FileSpreadsheet className="h-4 w-4" />
+                </div>
+                <div>
+                  <h3 className="font-display text-base sm:text-lg font-bold text-[#080B11]">
+                    นำเข้ารายชื่อทำเนียบจาก CSV
+                  </h3>
+                  <p className="text-xs text-[#475569]">
+                    รองรับไฟล์ UTF-8 CSV จาก Excel / Google Sheets พร้อมตรวจสอบตัวอย่างก่อนบันทึก
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                disabled={importingCsv}
+                onClick={() => setCsvOpen(false)}
+                aria-label="ปิดหน้าต่างนำเข้า CSV"
+                className="flex h-9 w-9 items-center justify-center border border-[#080B11]/15 text-[#080B11] hover:bg-[#080B11] hover:text-[#FFE600] transition-colors"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div className="p-6 overflow-y-auto space-y-5 flex-1">
+              {/* Step 1: Download Template & Upload File */}
+              <div className="flex flex-wrap items-center justify-between gap-3 border border-[#080B11]/[0.12] bg-[#F4F4F0]/60 p-4">
+                <div className="space-y-0.5">
+                  <p className="font-display text-xs sm:text-sm font-bold text-[#080B11]">
+                    1. เตรียมไฟล์รายชื่อตามรูปแบบแม่แบบ
+                  </p>
+                  <p className="text-xs text-[#475569]">
+                    คอลัมน์ที่จำเป็น: <code>name</code>, <code>role</code> · ระบุ <code>group</code> เป็น <code>committee</code> หรือ <code>subcommittee</code> (หรือพิมพ์ไทยว่า อนุกรรมการ)
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={handleDownloadCsvTemplate}
+                  className="inline-flex items-center gap-1.5 border border-[#080B11]/25 bg-white px-3.5 py-2 font-display text-xs font-semibold text-[#080B11] hover:border-[#080B11] hover:bg-[#FFE600] transition-colors"
+                >
+                  <Download className="h-3.5 w-3.5" />
+                  <span>ดาวน์โหลดไฟล์แม่แบบ CSV</span>
+                </button>
+              </div>
+
+              {/* Step 2: Choose Mode & File */}
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <p className="font-display text-xs font-semibold text-[#080B11]">
+                    2. รูปแบบการนำเข้าข้อมูล
+                  </p>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setCsvMode("append")}
+                      className={`border px-3 py-2.5 text-left transition-colors ${
+                        csvMode === "append"
+                          ? "border-[#080B11] bg-[#080B11] text-[#FFE600]"
+                          : "border-[#080B11]/20 bg-white text-[#080B11] hover:border-[#080B11]"
+                      }`}
+                    >
+                      <p className="font-display text-xs font-bold">เพิ่มต่อท้าย (Append)</p>
+                      <p
+                        className={`text-[11px] mt-0.5 ${
+                          csvMode === "append" ? "text-slate-300" : "text-[#475569]"
+                        }`}
+                      >
+                        เก็บรายชื่อเดิมไว้ทั้งหมด
+                      </p>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setCsvMode("replace")}
+                      className={`border px-3 py-2.5 text-left transition-colors ${
+                        csvMode === "replace"
+                          ? "border-[#080B11] bg-[#FFE600] text-[#080B11]"
+                          : "border-[#080B11]/20 bg-white text-[#080B11] hover:border-[#080B11]"
+                      }`}
+                    >
+                      <p className="font-display text-xs font-bold">แทนที่ทั้งหมด (Replace)</p>
+                      <p className="text-[11px] mt-0.5 text-[#475569]">
+                        ล้างชุดเดิมแล้วใส่ชุดใหม่
+                      </p>
+                    </button>
+                  </div>
+                </div>
+
+                <div className="space-y-2">
+                  <p className="font-display text-xs font-semibold text-[#080B11]">
+                    3. เลือกไฟล์ CSV จากเครื่อง
+                  </p>
+                  <input
+                    ref={csvInputRef}
+                    type="file"
+                    accept=".csv,text/csv"
+                    onChange={handleCsvFileChange}
+                    className="hidden"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => csvInputRef.current?.click()}
+                    className="w-full h-[60px] border border-dashed border-[#080B11]/35 bg-[#F4F4F0]/50 px-4 flex items-center justify-center gap-2 font-display text-xs font-semibold text-[#080B11] hover:border-[#080B11] hover:bg-[#F4F4F0] transition-colors"
+                  >
+                    <Upload className="h-4 w-4 shrink-0" />
+                    <span className="truncate">
+                      {csvFileName || "คลิกเพื่อเลือกไฟล์ .csv ..."}
+                    </span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Validation Errors / Warnings */}
+              {csvErrors.length > 0 && (
+                <div className="border border-amber-500/40 bg-amber-50 p-3.5 space-y-1">
+                  <p className="flex items-center gap-1.5 font-display text-xs font-bold text-amber-900">
+                    <AlertTriangle className="h-4 w-4 shrink-0" />
+                    <span>พบข้อสังเกตในบางแถว ({csvErrors.length} รายการ — แถวที่ไม่สมบูรณ์จะถูกข้าม):</span>
+                  </p>
+                  <ul className="list-disc pl-5 text-xs text-amber-800 space-y-0.5 max-h-24 overflow-y-auto">
+                    {csvErrors.map((err, idx) => (
+                      <li key={idx}>{err}</li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+
+              {/* Preview Table */}
+              {csvParsedRows.length > 0 && (
+                <div className="space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <p className="font-display text-xs sm:text-sm font-bold text-[#080B11]">
+                      ตัวอย่างข้อมูลพร้อมนำเข้า ({csvParsedRows.length} คน)
+                    </p>
+                    <span className="font-mono text-[11px] text-[#475569]">
+                      กรรมการ{" "}
+                      {csvParsedRows.filter((r) => r.group === "committee").length}{" "}
+                      · อนุกรรมการ{" "}
+                      {csvParsedRows.filter((r) => r.group === "subcommittee").length}
+                    </span>
+                  </div>
+
+                  <div className="border border-[#080B11]/[0.12] overflow-x-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-[#F4F4F0] border-b border-[#080B11]/[0.12] font-display text-[#080B11]">
+                        <tr>
+                          <th className="px-3 py-2">#</th>
+                          <th className="px-3 py-2">ชื่อ-สกุล</th>
+                          <th className="px-3 py-2">กลุ่ม</th>
+                          <th className="px-3 py-2">ตำแหน่ง</th>
+                          <th className="px-3 py-2">ฝ่าย</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-[#080B11]/[0.1]">
+                        {csvParsedRows.slice(0, 10).map((row, idx) => (
+                          <tr key={idx}>
+                            <td className="px-3 py-2 font-mono text-[11px] text-[#475569]">
+                              {idx + 1}
+                            </td>
+                            <td className="px-3 py-2 font-medium text-[#080B11]">
+                              {row.name}
+                              {row.nickname ? ` (${row.nickname})` : ""}
+                            </td>
+                            <td className="px-3 py-2">
+                              {row.group === "subcommittee" ? (
+                                <span className="border border-[#080B11]/20 bg-[#F4F4F0] px-1.5 py-0.5 text-[10px] font-semibold">
+                                  อนุกรรมการ
+                                </span>
+                              ) : (
+                                <span className="bg-[#FFE600] px-1.5 py-0.5 text-[10px] font-semibold">
+                                  กรรมการฯ
+                                </span>
+                              )}
+                            </td>
+                            <td className="px-3 py-2 text-[#475569]">{row.role}</td>
+                            <td className="px-3 py-2 text-[#475569]">{row.department}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  {csvParsedRows.length > 10 && (
+                    <p className="text-[11px] text-[#475569]">
+                      กำลังแสดง 10 รายชื่อแรก จากทั้งหมด {csvParsedRows.length} รายชื่อ
+                    </p>
+                  )}
+                </div>
+              )}
+            </div>
+
+            <div className="px-6 py-4 border-t border-[#080B11]/[0.12] bg-[#F4F4F0]/70 flex items-center justify-end gap-2.5 shrink-0">
+              <button
+                type="button"
+                disabled={importingCsv}
+                onClick={() => setCsvOpen(false)}
+                className="border border-[#080B11]/20 bg-white px-4 py-2.5 font-display text-xs sm:text-sm font-medium text-[#080B11] hover:border-[#080B11] transition-colors"
+              >
+                ยกเลิก
+              </button>
+              <button
+                type="button"
+                disabled={importingCsv || csvParsedRows.length === 0}
+                onClick={() => void handleConfirmCsvImport()}
+                className="inline-flex items-center gap-2 bg-[#080B11] px-5 py-2.5 font-display text-xs sm:text-sm font-semibold text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] disabled:opacity-45 transition-colors"
+              >
+                {importingCsv ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Save className="h-4 w-4" />
+                )}
+                <span>
+                  {importingCsv
+                    ? "กำลังนำเข้า..."
+                    : csvMode === "replace"
+                      ? `ยืนยันแทนที่ทั้งทำเนียบ (${csvParsedRows.length} คน)`
+                      : `ยืนยันเพิ่มเข้าทำเนียบ (${csvParsedRows.length} คน)`}
+                </span>
+              </button>
+            </div>
           </div>
         </div>
       )}

@@ -4,8 +4,32 @@ import { getDb } from "@/lib/db";
 
 export const ADMIN_COOKIE_NAME = "samosci_admin_token";
 
+const SCRYPT_PREFIX = "scrypt$";
 const SESSION_SECRET =
   process.env.ADMIN_SESSION_SECRET || "samosci-psu-hub-blueprint-secret-key-2026";
+
+export function isPasswordHashed(stored: string): boolean {
+  return typeof stored === "string" && stored.startsWith(SCRYPT_PREFIX);
+}
+
+export function hashPassword(plain: string): string {
+  const salt = crypto.randomBytes(16).toString("hex");
+  const derived = crypto.scryptSync(plain, salt, 64).toString("hex");
+  return `${SCRYPT_PREFIX}${salt}$${derived}`;
+}
+
+export function verifyPassword(plain: string, stored: string): boolean {
+  if (!plain || !stored) return false;
+  if (isPasswordHashed(stored)) {
+    const parts = stored.split("$");
+    if (parts.length !== 3) return false;
+    const [, salt, hash] = parts;
+    if (!salt || !hash) return false;
+    const derived = crypto.scryptSync(plain, salt, 64).toString("hex");
+    return safeEqual(derived, hash);
+  }
+  return safeEqual(plain, stored);
+}
 
 export function computeAdminToken(adminPassword: string): string {
   return crypto

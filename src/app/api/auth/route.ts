@@ -2,12 +2,40 @@ import { NextResponse } from "next/server";
 import {
   ADMIN_COOKIE_NAME,
   computeAdminToken,
+  hashPassword,
   isAdminAuthenticated,
-  safeEqual,
+  isPasswordHashed,
+  verifyPassword,
 } from "@/lib/auth";
 import { getDb, updateDb } from "@/lib/db";
 
 export const dynamic = "force-dynamic";
+
+const MAX_LOGIN_ATTEMPTS = 5;
+const WINDOW_MS = 15 * 60 * 1000;
+const loginAttempts = new Map<string, { count: number; resetAt: number }>();
+
+function getClientIp(request: Request): string {
+  const forwarded = request.headers.get("x-forwarded-for");
+  if (forwarded) {
+    const first = forwarded.split(",")[0]?.trim();
+    if (first) return first;
+  }
+  const realIp = request.headers.get("x-real-ip")?.trim();
+  return realIp || "local";
+}
+
+function recordFailedAttempt(ip: string, now: number): number {
+  const existing = loginAttempts.get(ip);
+  if (!existing || now >= existing.resetAt) {
+    loginAttempts.set(ip, { count: 1, resetAt: now + WINDOW_MS });
+    return 1;
+  }
+  const nextCount = existing.count + 1;
+  existing.count = nextCount;
+  loginAttempts.set(ip, existing);
+  return nextCount;
+}
 
 export async function GET() {
   const authenticated = await isAdminAuthenticated();
@@ -30,17 +58,60 @@ export async function POST(request: Request) {
       return res;
     }
 
+    const ip = getClientIp(request);
+    const now = Date.now();
+    const rateEntry = loginAttempts.get(ip);
+    if (rateEntry && now < rateEntry.resetAt && rateEntry.count >= MAX_LOGIN_ATTEMPTS) {
+      const retryAfterSeconds = Math.max(
+        1,
+        Math.ceil((rateEntry.resetAt - now) / 1000)
+      );
+      const retryMinutes = Math.max(1, Math.ceil(retryAfterSeconds / 60));
+      return NextResponse.json(
+        {
+          error: `พยายามเข้าสู่ระบบผิดเกินกำหนด กรุณารออีก ${retryMinutes} นาที`,
+          retryAfterSeconds,
+        },
+        {
+          status: 429,
+          headers: { "Retry-After": String(retryAfterSeconds) },
+        }
+      );
+    }
+
     const password = typeof body.password === "string" ? body.password : "";
     if (!password) {
       return NextResponse.json({ error: "กรุณากรอกรหัสผ่าน" }, { status: 400 });
     }
 
     const db = await getDb();
-    if (!safeEqual(password, db.adminPassword)) {
-      return NextResponse.json({ error: "รหัสผ่านไม่ถูกต้อง" }, { status: 401 });
+    if (!verifyPassword(password, db.adminPassword)) {
+      const attempts = recordFailedAttempt(ip, now);
+      const remaining = Math.max(0, MAX_LOGIN_ATTEMPTS - attempts);
+      return NextResponse.json(
+        {
+          error:
+            remaining > 0
+              ? `รหัสผ่านไม่ถูกต้อง (เหลือโอกาสอีก ${remaining} ครั้ง)`
+              : "พยายามเข้าสู่ระบบผิดครบ 5 ครั้ง กรุณารอ 15 นาที",
+        },
+        { status: 401 }
+      );
     }
 
-    const token = computeAdminToken(db.adminPassword);
+    loginAttempts.delete(ip);
+
+    let storedPassword = db.adminPassword;
+    if (!isPasswordHashed(storedPassword)) {
+      const hashed = hashPassword(password);
+      await updateDb((current) => ({
+        ...current,
+        adminPassword: hashed,
+      }));
+      storedPassword = hashed;
+    }
+
+    const token = computeAdminToken(storedPassword);
     const res = NextResponse.json({ authenticated: true });
     res.cookies.set(ADMIN_COOKIE_NAME, token, {
       httpOnly: true,
@@ -78,16 +149,17 @@ export async function PUT(request: Request) {
     }
 
     const db = await getDb();
-    if (!safeEqual(currentPassword, db.adminPassword)) {
+    if (!verifyPassword(currentPassword, db.adminPassword)) {
       return NextResponse.json({ error: "รหัสผ่านปัจจุบันไม่ถูกต้อง" }, { status: 400 });
     }
 
+    const hashedNewPassword = hashPassword(newPassword);
     await updateDb((current) => ({
       ...current,
-      adminPassword: newPassword,
+      adminPassword: hashedNewPassword,
     }));
 
-    const newToken = computeAdminToken(newPassword);
+    const newToken = computeAdminToken(hashedNewPassword);
     const res = NextResponse.json({ success: true, message: "เปลี่ยนรหัสผ่านสำเร็จ" });
     res.cookies.set(ADMIN_COOKIE_NAME, newToken, {
       httpOnly: true,

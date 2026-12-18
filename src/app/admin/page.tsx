@@ -565,7 +565,13 @@ function AdminConsoleInner() {
                 />
               )}
 
-              {activeTab === "security" && <SecurityTab onNotify={notify} />}
+              {activeTab === "security" && (
+                <SecurityTab
+                  hubData={hubData}
+                  onHubRestored={(restored) => setHubData(restored)}
+                  onNotify={notify}
+                />
+              )}
             </>
           )}
         </div>
