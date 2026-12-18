@@ -208,7 +208,7 @@ function AdminConsoleInner() {
 
           <div>
             <h1 className="font-display text-xl font-bold text-[#080B11] flex items-center gap-2.5">
-              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFE600] text-[#080B11]">
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg border border-slate-200 bg-slate-50 text-slate-700">
                 <Lock className="h-4 w-4" />
               </span>
               <span>เข้าสู่ระบบหลังบ้านสโมสร</span>
@@ -222,7 +222,7 @@ function AdminConsoleInner() {
             <div>
               <label
                 htmlFor="admin-password"
-                className="block font-display text-xs font-semibold text-[#080B11] mb-1.5"
+                className="block font-display text-sm font-semibold text-[#080B11] mb-1.5"
               >
                 รหัสผ่านผู้ดูแลระบบ
               </label>
@@ -230,6 +230,7 @@ function AdminConsoleInner() {
                 <input
                   id="admin-password"
                   type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
                   required
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}

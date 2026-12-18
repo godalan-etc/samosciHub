@@ -557,7 +557,7 @@ export function MembersTab({
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="sm:col-span-2">
-                      <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                      <label className="block font-display text-sm font-semibold text-[#080B11] mb-1.5">
                         ชื่อ - นามสกุล *
                       </label>
                       <input
@@ -573,7 +573,7 @@ export function MembersTab({
                     </div>
 
                     <div>
-                      <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                      <label className="block font-display text-sm font-semibold text-[#080B11] mb-1.5">
                         ชื่อเล่น
                       </label>
                       <input
@@ -589,7 +589,7 @@ export function MembersTab({
                   </div>
 
                   <div>
-                    <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                    <label className="block font-display text-sm font-semibold text-[#080B11] mb-1.5">
                       ชั้นปีและสาขาวิชา
                     </label>
                     <input
@@ -610,7 +610,7 @@ export function MembersTab({
                   </p>
 
                   <div>
-                    <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                    <label className="block font-display text-sm font-semibold text-[#080B11] mb-1.5">
                       กลุ่มในทำเนียบสโมสร *
                     </label>
                     <div className="grid grid-cols-2 gap-2">
@@ -643,7 +643,7 @@ export function MembersTab({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                      <label className="block font-display text-sm font-semibold text-[#080B11] mb-1.5">
                         ตำแหน่ง *
                       </label>
                       <input
@@ -659,7 +659,7 @@ export function MembersTab({
                     </div>
 
                     <div>
-                      <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                      <label className="block font-display text-sm font-semibold text-[#080B11] mb-1.5">
                         ฝ่าย (Department)
                       </label>
                       <input
@@ -723,7 +723,7 @@ export function MembersTab({
                   />
 
                   <div>
-                    <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                    <label className="block font-display text-sm font-semibold text-[#080B11] mb-1.5">
                       รายละเอียดหน้าที่ความรับผิดชอบ
                     </label>
                     <textarea
@@ -737,7 +737,7 @@ export function MembersTab({
                   </div>
 
                   <div>
-                    <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                    <label className="block font-display text-sm font-semibold text-[#080B11] mb-1.5">
                       คติประจำใจ (ไม่บังคับ)
                     </label>
                     <input

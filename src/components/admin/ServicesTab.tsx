@@ -567,7 +567,7 @@ export function ServicesTab({
                   </p>
 
                   <div>
-                    <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                    <label className="block font-display text-sm font-semibold text-[#080B11] mb-1.5">
                       ชื่อเว็บไซต์บริการ *
                     </label>
                     <input
@@ -583,7 +583,7 @@ export function ServicesTab({
                   </div>
 
                   <div>
-                    <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                    <label className="block font-display text-sm font-semibold text-[#080B11] mb-1.5">
                       หมวดหมู่
                     </label>
                     <input
@@ -603,7 +603,7 @@ export function ServicesTab({
                   </div>
 
                   <div>
-                    <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                    <label className="block font-display text-sm font-semibold text-[#080B11] mb-1.5">
                       คำอธิบายเว็บไซต์บริการ
                     </label>
                     <textarea
@@ -624,7 +624,7 @@ export function ServicesTab({
                   </p>
 
                   <div>
-                    <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                    <label className="block font-display text-sm font-semibold text-[#080B11] mb-1.5">
                       ลิงก์เว็บไซต์ (URL) *
                     </label>
                     <input
@@ -652,7 +652,7 @@ export function ServicesTab({
                   </p>
 
                   <div>
-                    <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                    <label className="block font-display text-sm font-semibold text-[#080B11] mb-1.5">
                       สถานะการใช้งาน
                     </label>
                     <select
