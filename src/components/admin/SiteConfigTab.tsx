@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import {
-  ChevronDown,
   Loader2,
   Plus,
   RotateCcw,
@@ -28,9 +27,8 @@ export function SiteConfigTab({
   onDirtyChange,
 }: SiteConfigTabProps) {
   const [form, setForm] = useState<SiteConfig>(config);
-  const [openSection, setOpenSection] = useState<ConfigSectionId | null>(
-    "contact"
-  );
+  const [activeSection, setActiveSection] =
+    useState<ConfigSectionId>("contact");
   const [saving, setSaving] = useState(false);
   const [pendingRemoveBatchIdx, setPendingRemoveBatchIdx] = useState<
     number | null
@@ -121,49 +119,78 @@ export function SiteConfigTab({
     };
   }, [onDirtyChange]);
 
-  const toggleSection = (id: ConfigSectionId) => {
-    setOpenSection((prev) => (prev === id ? null : id));
-  };
-
   return (
     <form onSubmit={handleSave} className="space-y-6">
       {/* Balanced Page Header */}
-      <div className="pb-6 border-b border-slate-200/80">
+      <div className="pb-5 border-b border-slate-200/80">
         <h1 className="font-display text-2xl font-bold text-[#080B11]">
           เนื้อหา &amp; ช่องทางติดต่อ
         </h1>
         <p className="mt-1 text-sm text-slate-500">
-          คลิกหัวข้อเพื่อเปิดแก้ไขข้อความหน้าเว็บไซต์หรือรายการรุ่น LINE
+          จัดการช่องทางติดต่อ รายการรุ่น LINE และข้อความหลักบนหน้าเว็บไซต์
         </p>
       </div>
 
-      {/* Borderless Hairline Accordions */}
-      <div className="divide-y divide-slate-200/80">
-        {/* 1. Contact Channels & LINE SCI PSU XX Batches (Open by default) */}
-        <section>
-          <button
-            type="button"
-            aria-expanded={openSection === "contact"}
-            onClick={() => toggleSection("contact")}
-            className="w-full -mx-3 px-3 py-4 rounded-xl flex items-center justify-between gap-4 text-left hover:bg-slate-50 transition-colors"
-          >
-            <div className="min-w-0">
+      {/* Clean 4-Tab Sub-Navigation */}
+      <div
+        role="tablist"
+        aria-label="หมวดหมู่เนื้อหาและช่องทางติดต่อ"
+        className="flex flex-wrap items-center gap-1.5"
+      >
+        {(
+          [
+            {
+              id: "contact",
+              label: "ช่องทางติดต่อ & LINE",
+              count: form.lineBatches.length,
+            },
+            { id: "hero", label: "หน้าแรก (Hero)" },
+            { id: "about", label: "เกี่ยวกับสโมสร" },
+            { id: "missions", label: "พันธกิจ 4 ข้อ" },
+          ] as const
+        ).map((tab) => {
+          const active = activeSection === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => setActiveSection(tab.id)}
+              className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 font-display text-sm transition-colors ${
+                active
+                  ? "bg-slate-100 text-slate-900 font-semibold"
+                  : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 font-medium"
+              }`}
+            >
+              <span>{tab.label}</span>
+              {"count" in tab && typeof tab.count === "number" && (
+                <span
+                  className={`font-mono text-xs tabular-nums ${
+                    active ? "text-slate-700" : "text-slate-400"
+                  }`}
+                >
+                  {tab.count}
+                </span>
+              )}
+            </button>
+          );
+        })}
+      </div>
+
+      {/* Active Section Content */}
+      <div role="tabpanel" className="pt-2">
+        {/* 1. Contact Channels & LINE SCI PSU XX Batches */}
+        {activeSection === "contact" && (
+          <section className="space-y-6">
+            <div>
               <h2 className="font-display text-base font-bold text-[#080B11]">
                 ช่องทางติดต่อ &amp; รุ่น LINE (SCI PSU XX)
               </h2>
-              <p className="mt-0.5 text-sm text-slate-500 truncate">
-                จัดการลิงก์ IG / FB เวลาตอบกลับ และรายการรุ่น LINE ({form.lineBatches.length} รุ่น)
+              <p className="mt-1 text-sm text-slate-500">
+                จัดการข้อมูล LINE หลัก, Instagram, Facebook และลิงก์ไลน์แยกตามรุ่น
               </p>
             </div>
-            <ChevronDown
-              className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 ${
-                openSection === "contact" ? "rotate-180 text-[#080B11]" : ""
-              }`}
-            />
-          </button>
-
-          {openSection === "contact" && (
-            <div className="pb-6 pt-3 space-y-6">
               {/* Global LINE / IG / FB settings */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
                 <div className="rounded-xl bg-slate-50/70 p-4 space-y-3 border border-slate-200/60">
@@ -408,37 +435,24 @@ export function SiteConfigTab({
                   </div>
                 </div>
               </div>
-            </div>
-          )}
-        </section>
+          </section>
+        )}
 
         {/* 2. Hero Section */}
-        <section>
-          <button
-            type="button"
-            aria-expanded={openSection === "hero"}
-            onClick={() => toggleSection("hero")}
-            className="w-full -mx-3 px-3 py-4 rounded-xl flex items-center justify-between gap-4 text-left hover:bg-slate-50 transition-colors"
-          >
-            <div className="min-w-0">
+        {activeSection === "hero" && (
+          <section className="space-y-6">
+            <div>
               <h2 className="font-display text-base font-bold text-[#080B11]">
                 ข้อความหน้าแรก (Hero)
               </h2>
-              <p className="mt-0.5 text-sm text-slate-500 truncate">
+              <p className="mt-1 text-sm text-slate-500">
                 หัวข้อหลัก คำโปรย และชื่อย่อสโมสรฯ คู่กับอาคาร 3 มิติ
               </p>
             </div>
-            <ChevronDown
-              className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 ${
-                openSection === "hero" ? "rotate-180 text-[#080B11]" : ""
-              }`}
-            />
-          </button>
 
-          {openSection === "hero" && (
-            <div className="pb-6 pt-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
-                <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                <label className="block font-display text-sm font-semibold text-[#080B11] mb-1.5">
                   หัวข้อหลัก (Hero Title)
                 </label>
                 <input
@@ -451,7 +465,7 @@ export function SiteConfigTab({
                 />
               </div>
               <div>
-                <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                <label className="block font-display text-sm font-semibold text-[#080B11] mb-1.5">
                   หัวข้อรอง (Hero Subtitle)
                 </label>
                 <input
@@ -464,7 +478,7 @@ export function SiteConfigTab({
                 />
               </div>
               <div className="sm:col-span-2">
-                <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                <label className="block font-display text-sm font-semibold text-[#080B11] mb-1.5">
                   คำโปรยหน้าแรก (Hero Tagline)
                 </label>
                 <input
@@ -477,37 +491,25 @@ export function SiteConfigTab({
                 />
               </div>
             </div>
-          )}
-        </section>
+          </section>
+        )}
 
         {/* 3. About Section */}
-        <section>
-          <button
-            type="button"
-            aria-expanded={openSection === "about"}
-            onClick={() => toggleSection("about")}
-            className="w-full -mx-3 px-3 py-4 rounded-xl flex items-center justify-between gap-4 text-left hover:bg-slate-50 transition-colors"
-          >
-            <div className="min-w-0">
+        {activeSection === "about" && (
+          <section className="space-y-6">
+            <div>
               <h2 className="font-display text-base font-bold text-[#080B11]">
                 เกี่ยวกับสโมสร (เราคือใคร)
               </h2>
-              <p className="mt-0.5 text-sm text-slate-500 truncate">
+              <p className="mt-1 text-sm text-slate-500">
                 เนื้อหาแนะนำองค์กรที่แสดงคู่กับแผนผังลานคณะวิทยาศาสตร์
               </p>
             </div>
-            <ChevronDown
-              className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 ${
-                openSection === "about" ? "rotate-180 text-[#080B11]" : ""
-              }`}
-            />
-          </button>
 
-          {openSection === "about" && (
-            <div className="pb-6 pt-3 space-y-4">
+            <div className="space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                  <label className="block font-display text-sm font-semibold text-[#080B11] mb-1.5">
                     หัวข้อ &ldquo;เราคือใคร&rdquo;
                   </label>
                   <input
@@ -520,7 +522,7 @@ export function SiteConfigTab({
                   />
                 </div>
                 <div>
-                  <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                  <label className="block font-display text-sm font-semibold text-[#080B11] mb-1.5">
                     คำโปรยย่อย &ldquo;เราคือใคร&rdquo;
                   </label>
                   <input
@@ -535,11 +537,11 @@ export function SiteConfigTab({
               </div>
 
               <div>
-                <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                <label className="block font-display text-sm font-semibold text-[#080B11] mb-1.5">
                   คำอธิบาย &ldquo;เราคือใคร&rdquo;
                 </label>
                 <textarea
-                  rows={3}
+                  rows={4}
                   value={form.whoWeAreDescription}
                   onChange={(e) =>
                     setForm({ ...form, whoWeAreDescription: e.target.value })
@@ -548,37 +550,25 @@ export function SiteConfigTab({
                 />
               </div>
             </div>
-          )}
-        </section>
+          </section>
+        )}
 
         {/* 4. What We Do / Missions */}
-        <section>
-          <button
-            type="button"
-            aria-expanded={openSection === "missions"}
-            onClick={() => toggleSection("missions")}
-            className="w-full -mx-3 px-3 py-4 rounded-xl flex items-center justify-between gap-4 text-left hover:bg-slate-50 transition-colors"
-          >
-            <div className="min-w-0">
+        {activeSection === "missions" && (
+          <section className="space-y-6">
+            <div>
               <h2 className="font-display text-base font-bold text-[#080B11]">
                 พันธกิจหลัก 4 ข้อ
               </h2>
-              <p className="mt-0.5 text-sm text-slate-500 truncate">
+              <p className="mt-1 text-sm text-slate-500">
                 หัวข้อและคำอธิบายแต่ละคอลัมน์ในส่วน &ldquo;สโมสรนักศึกษาทำอะไร&rdquo;
               </p>
             </div>
-            <ChevronDown
-              className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 ${
-                openSection === "missions" ? "rotate-180 text-[#080B11]" : ""
-              }`}
-            />
-          </button>
 
-          {openSection === "missions" && (
-            <div className="pb-6 pt-3 space-y-5">
+            <div className="space-y-5">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
-                  <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                  <label className="block font-display text-sm font-semibold text-[#080B11] mb-1.5">
                     หัวข้อหลัก
                   </label>
                   <input
@@ -591,7 +581,7 @@ export function SiteConfigTab({
                   />
                 </div>
                 <div>
-                  <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                  <label className="block font-display text-sm font-semibold text-[#080B11] mb-1.5">
                     คำอธิบายรอง
                   </label>
                   <input
@@ -612,7 +602,7 @@ export function SiteConfigTab({
                     className="rounded-xl bg-slate-50/70 border border-slate-200/60 p-4 space-y-2.5"
                   >
                     <div className="flex items-center justify-between gap-2">
-                      <span className="font-display text-xs font-bold text-[#080B11]">
+                      <span className="font-display text-sm font-bold text-[#080B11]">
                         พันธกิจ #{idx + 1}
                       </span>
                       <input
@@ -621,7 +611,7 @@ export function SiteConfigTab({
                         onChange={(e) =>
                           updateMission(idx, { badge: e.target.value })
                         }
-                        className="w-40 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-mono text-[#080B11] focus:border-[#080B11]"
+                        className="w-40 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-mono text-[#080B11] focus:border-[#080B11]"
                       />
                     </div>
                     <input
@@ -638,14 +628,14 @@ export function SiteConfigTab({
                       onChange={(e) =>
                         updateMission(idx, { description: e.target.value })
                       }
-                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 focus:border-[#080B11] focus:text-[#080B11]"
+                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 focus:border-[#080B11] focus:text-[#080B11]"
                     />
                   </div>
                 ))}
               </div>
             </div>
-          )}
-        </section>
+          </section>
+        )}
       </div>
 
       {/* Sticky Save Action Bar (only shown when modified) */}
