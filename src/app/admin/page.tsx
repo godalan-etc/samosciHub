@@ -304,85 +304,27 @@ function AdminConsoleInner() {
   ];
 
   return (
-    <div className="admin-surface min-h-screen bg-white text-[#080B11] flex flex-col">
-      {/* Balanced Single-Row Sticky Top Header */}
-      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200/80">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
-          {/* Left: Brand */}
-          <div className="flex items-center gap-2 shrink-0">
-            <img
-              src="/assets/logo-text.svg"
-              alt="SAMO SCI PSU"
-              className="h-7 w-auto object-contain"
-            />
-            <span className="rounded-full bg-[#FFE600] px-2 py-0.5 font-mono text-[10px] font-bold text-[#080B11]">
-              CMS
-            </span>
-          </div>
-
-          {/* Center: Desktop Nav Pills */}
-          <nav
-            role="tablist"
-            aria-label="หมวดหมู่การจัดการระบบหลังบ้าน"
-            className="hidden md:flex items-center gap-1"
-          >
-            {navItems.map((item) => {
-              const active = item.id === activeTab;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => handleSelectTab(item.id)}
-                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-display text-xs whitespace-nowrap transition-colors ${
-                    active
-                      ? "bg-[#080B11] text-white font-semibold"
-                      : "text-slate-600 hover:text-[#080B11] hover:bg-slate-100 font-medium"
-                  }`}
-                >
-                  {item.icon}
-                  <span>{item.label}</span>
-                  {typeof item.count === "number" && (
-                    <span
-                      className={`font-mono text-[11px] tabular-nums ${
-                        active ? "text-slate-300 font-semibold" : "text-slate-400"
-                      }`}
-                    >
-                      {item.count}
-                    </span>
-                  )}
-                </button>
-              );
-            })}
-          </nav>
-
-          {/* Right: Site Link & Logout */}
-          <div className="flex items-center gap-1.5 shrink-0">
-            <Link
-              href="/"
-              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-display text-xs font-medium text-slate-600 hover:text-[#080B11] hover:bg-slate-100 transition-colors"
-            >
-              <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
-              <span>ดูหน้าเว็บ</span>
-            </Link>
-
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-display text-xs font-medium text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-            >
-              <LogOut className="h-3.5 w-3.5 shrink-0" />
-              <span className="hidden sm:inline">ออกจากระบบ</span>
-            </button>
-          </div>
+    <div className="admin-surface min-h-screen bg-white text-[#080B11] flex flex-col md:flex-row">
+      {/* Desktop Left Sidebar (Linear/Notion Minimal) */}
+      <aside className="hidden md:flex md:flex-col md:sticky md:top-0 md:h-screen w-60 shrink-0 bg-slate-50/70 border-r border-slate-200/80">
+        {/* Brand */}
+        <div className="px-4 h-16 flex items-center gap-2 border-b border-slate-200/60 shrink-0">
+          <img
+            src="/assets/logo-text.svg"
+            alt="SAMO SCI PSU"
+            className="h-6 w-auto object-contain"
+          />
+          <span className="rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500">
+            CMS
+          </span>
         </div>
 
-        {/* Mobile Nav Pills */}
+        {/* Navigation */}
         <nav
           role="tablist"
-          aria-label="หมวดหมู่การจัดการระบบหลังบ้านมือถือ"
-          className="md:hidden border-t border-slate-100 px-4 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar"
+          aria-orientation="vertical"
+          aria-label="หมวดหมู่การจัดการระบบหลังบ้าน"
+          className="flex-1 overflow-y-auto px-3 py-4 space-y-1"
         >
           {navItems.map((item) => {
             const active = item.id === activeTab;
@@ -393,10 +335,104 @@ function AdminConsoleInner() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => handleSelectTab(item.id)}
-                className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-display text-xs whitespace-nowrap transition-colors ${
+                className={`w-full flex items-center justify-between gap-2 rounded-md px-3 py-2 font-display text-xs transition-colors ${
                   active
-                    ? "bg-[#080B11] text-white font-semibold"
-                    : "text-slate-600 hover:text-[#080B11] hover:bg-slate-100 font-medium"
+                    ? "bg-slate-200/75 text-slate-900 font-semibold"
+                    : "text-slate-600 hover:bg-slate-200/40 hover:text-slate-900 font-medium"
+                }`}
+              >
+                <span className="flex items-center gap-2.5 min-w-0 truncate">
+                  {item.icon}
+                  <span className="truncate">{item.label}</span>
+                </span>
+                {typeof item.count === "number" && (
+                  <span
+                    className={`font-mono text-[11px] tabular-nums ${
+                      active ? "text-slate-700 font-semibold" : "text-slate-400"
+                    }`}
+                  >
+                    {item.count}
+                  </span>
+                )}
+              </button>
+            );
+          })}
+        </nav>
+
+        {/* Bottom Actions */}
+        <div className="px-3 py-3 border-t border-slate-200/60 space-y-1 shrink-0">
+          <Link
+            href="/"
+            className="w-full flex items-center gap-2.5 rounded-md px-3 py-2 font-display text-xs font-medium text-slate-600 hover:bg-slate-200/50 hover:text-slate-900 transition-colors"
+          >
+            <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+            <span>ดูหน้าเว็บ</span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="w-full flex items-center gap-2.5 rounded-md px-3 py-2 font-display text-xs font-medium text-slate-500 hover:bg-rose-50 hover:text-rose-600 transition-colors"
+          >
+            <LogOut className="h-3.5 w-3.5 shrink-0" />
+            <span>ออกจากระบบ</span>
+          </button>
+        </div>
+      </aside>
+
+      {/* Mobile Top Header */}
+      <header className="md:hidden sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200/80">
+        <div className="px-4 h-14 flex items-center justify-between gap-3">
+          <div className="flex items-center gap-2 shrink-0">
+            <img
+              src="/assets/logo-text.svg"
+              alt="SAMO SCI PSU"
+              className="h-6 w-auto object-contain"
+            />
+            <span className="rounded border border-slate-200 bg-slate-50 px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500">
+              CMS
+            </span>
+          </div>
+
+          <div className="flex items-center gap-1 shrink-0">
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-display text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+              <span>ดูหน้าเว็บ</span>
+            </Link>
+
+            <button
+              type="button"
+              onClick={handleLogout}
+              aria-label="ออกจากระบบ"
+              className="inline-flex items-center justify-center rounded-md p-2 text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+            >
+              <LogOut className="h-4 w-4 shrink-0" />
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Nav Tabs */}
+        <nav
+          role="tablist"
+          aria-label="หมวดหมู่การจัดการระบบหลังบ้านมือถือ"
+          className="border-t border-slate-100 px-3 py-2 flex items-center gap-1 overflow-x-auto no-scrollbar"
+        >
+          {navItems.map((item) => {
+            const active = item.id === activeTab;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => handleSelectTab(item.id)}
+                className={`shrink-0 inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 font-display text-xs whitespace-nowrap transition-colors ${
+                  active
+                    ? "bg-slate-200/75 text-slate-900 font-semibold"
+                    : "text-slate-600 hover:bg-slate-100 hover:text-slate-900 font-medium"
                 }`}
               >
                 {item.icon}
@@ -404,7 +440,7 @@ function AdminConsoleInner() {
                 {typeof item.count === "number" && (
                   <span
                     className={`font-mono text-[11px] tabular-nums ${
-                      active ? "text-slate-300 font-semibold" : "text-slate-400"
+                      active ? "text-slate-700 font-semibold" : "text-slate-400"
                     }`}
                   >
                     {item.count}
@@ -435,8 +471,8 @@ function AdminConsoleInner() {
       )}
 
       {/* Clean Pure-White Workspace */}
-      <main className="flex-1 min-w-0">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 py-8 sm:py-10">
+      <main className="flex-1 min-w-0 bg-white">
+        <div className="mx-auto max-w-4xl px-5 sm:px-8 py-8 sm:py-10">
           {/* Active Tab Content */}
           {!hubData ? (
             loadError ? (
