@@ -72,6 +72,7 @@ export function MembersTab({
   const [groupFilter, setGroupFilter] = useState<
     "all" | "committee" | "subcommittee"
   >("all");
+  const [departmentFilter, setDepartmentFilter] = useState<string>("all");
   const [saving, setSaving] = useState(false);
   const [reordering, setReordering] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<{
@@ -96,13 +97,30 @@ export function MembersTab({
     };
   }, [drawerOpen]);
 
-  const { committeeCount, subcommitteeCount, visibleMembers } = useMemo(() => {
+  const {
+    committeeCount,
+    subcommitteeCount,
+    departments,
+    activeDepartment,
+    visibleMembers,
+  } = useMemo(() => {
     const committeeTotal = members.filter(
       (m) => m.group !== "subcommittee"
     ).length;
     const subcommitteeTotal = members.filter(
       (m) => m.group === "subcommittee"
     ).length;
+
+    const deptSet = new Set<string>();
+    for (const m of members) {
+      const dept = m.department.trim();
+      if (dept) deptSet.add(dept);
+    }
+    const departmentList = Array.from(deptSet);
+    const resolvedDept =
+      departmentFilter !== "all" && departmentList.includes(departmentFilter)
+        ? departmentFilter
+        : "all";
 
     const q = searchQuery.trim().toLowerCase();
     const byGroup =
@@ -114,8 +132,13 @@ export function MembersTab({
               : m.group !== "subcommittee"
           );
 
+    const byDept =
+      resolvedDept === "all"
+        ? byGroup
+        : byGroup.filter((m) => m.department.trim() === resolvedDept);
+
     const filtered = q
-      ? byGroup.filter(
+      ? byDept.filter(
           (m) =>
             m.name.toLowerCase().includes(q) ||
             m.nickname.toLowerCase().includes(q) ||
@@ -123,14 +146,16 @@ export function MembersTab({
             m.department.toLowerCase().includes(q) ||
             m.yearAndMajor.toLowerCase().includes(q)
         )
-      : byGroup;
+      : byDept;
 
     return {
       committeeCount: committeeTotal,
       subcommitteeCount: subcommitteeTotal,
+      departments: departmentList,
+      activeDepartment: resolvedDept,
       visibleMembers: filtered,
     };
-  }, [members, searchQuery, groupFilter]);
+  }, [members, searchQuery, groupFilter, departmentFilter]);
 
   const editingIndex = editingId
     ? members.findIndex((m) => m.id === editingId)
@@ -300,52 +325,70 @@ export function MembersTab({
           </div>
         </div>
 
-        {/* Clean Group Filter Tabs */}
-        <div
-          role="tablist"
-          aria-label="ตัวกรองหมวดหมู่ทำเนียบสโมสร"
-          className="mt-4 flex flex-wrap items-center gap-1.5"
-        >
-          {(
-            [
-              { id: "all", label: "ทั้งหมด", count: members.length },
-              {
-                id: "committee",
-                label: "กรรมการสโมสรฯ",
-                count: committeeCount,
-              },
-              {
-                id: "subcommittee",
-                label: "อนุกรรมการ",
-                count: subcommitteeCount,
-              },
-            ] as const
-          ).map((tab) => {
-            const active = groupFilter === tab.id;
-            return (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => setGroupFilter(tab.id)}
-                className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 font-display text-sm transition-colors ${
-                  active
-                    ? "bg-slate-100 text-slate-900 font-semibold"
-                    : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 font-medium"
-                }`}
-              >
-                <span>{tab.label}</span>
-                <span
-                  className={`font-mono text-xs tabular-nums ${
-                    active ? "text-slate-700" : "text-slate-400"
+        {/* Clean Group Filter Tabs & Department Dropdown */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <div
+            role="tablist"
+            aria-label="ตัวกรองหมวดหมู่ทำเนียบสโมสร"
+            className="flex flex-wrap items-center gap-1.5"
+          >
+            {(
+              [
+                { id: "all", label: "ทั้งหมด", count: members.length },
+                {
+                  id: "committee",
+                  label: "กรรมการสโมสรฯ",
+                  count: committeeCount,
+                },
+                {
+                  id: "subcommittee",
+                  label: "อนุกรรมการ",
+                  count: subcommitteeCount,
+                },
+              ] as const
+            ).map((tab) => {
+              const active = groupFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setGroupFilter(tab.id)}
+                  className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 font-display text-sm transition-colors ${
+                    active
+                      ? "bg-slate-100 text-slate-900 font-semibold"
+                      : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 font-medium"
                   }`}
                 >
-                  {tab.count}
-                </span>
-              </button>
-            );
-          })}
+                  <span>{tab.label}</span>
+                  <span
+                    className={`font-mono text-xs tabular-nums ${
+                      active ? "text-slate-700" : "text-slate-400"
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <select
+              aria-label="กรองตามฝ่าย"
+              value={activeDepartment}
+              onChange={(e) => setDepartmentFilter(e.target.value)}
+              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-display text-sm text-slate-700 hover:border-slate-300 transition-colors"
+            >
+              <option value="all">ทุกฝ่าย</option>
+              {departments.map((dept) => (
+                <option key={dept} value={dept}>
+                  {dept}
+                </option>
+              ))}
+            </select>
+          </div>
         </div>
 
         {/* Clean Minimal Directory Table */}
@@ -354,10 +397,25 @@ export function MembersTab({
             <div className="py-16 text-center space-y-2.5 border-t border-slate-100">
               <Users className="mx-auto h-7 w-7 text-slate-300" />
               <p className="text-sm text-slate-500">
-                {searchQuery.trim()
-                  ? "ไม่พบรายชื่อที่ตรงกับคำค้นหา"
+                {searchQuery.trim() || activeDepartment !== "all"
+                  ? "ไม่พบรายชื่อที่ตรงกับตัวกรอง"
                   : "ยังไม่มีรายชื่อในหมวดนี้"}
               </p>
+              {(searchQuery.trim() ||
+                activeDepartment !== "all" ||
+                groupFilter !== "all") && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSearchQuery("");
+                    setGroupFilter("all");
+                    setDepartmentFilter("all");
+                  }}
+                  className="inline-flex items-center rounded-md px-3 py-1.5 font-display text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+                >
+                  ล้างตัวกรอง
+                </button>
+              )}
             </div>
           ) : (
             <table className="w-full text-left border-collapse">
