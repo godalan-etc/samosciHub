@@ -49,6 +49,17 @@ const DEPARTMENT_SUGGESTIONS = [
   "ฝ่ายพัสดุและสถานที่",
 ];
 
+function getMemberInitials(name: string): string {
+  const letters = name.match(/[ก-ฮA-Za-z]/g);
+  if (!letters || letters.length === 0) return "?";
+  return letters.slice(0, 2).join("").toUpperCase();
+}
+
+function isPlaceholderAvatar(url: string): boolean {
+  const trimmed = url.trim().toLowerCase();
+  return !trimmed || trimmed.endsWith(".svg");
+}
+
 export function MembersTab({
   members,
   onUpdated,
@@ -58,6 +69,9 @@ export function MembersTab({
   const [form, setForm] = useState(EMPTY_MEMBER);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [groupFilter, setGroupFilter] = useState<
+    "all" | "committee" | "subcommittee"
+  >("all");
   const [saving, setSaving] = useState(false);
   const [reordering, setReordering] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<{
@@ -82,23 +96,41 @@ export function MembersTab({
     };
   }, [drawerOpen]);
 
-  const { committeeMembers, subcommitteeMembers } = useMemo(() => {
+  const { committeeCount, subcommitteeCount, visibleMembers } = useMemo(() => {
+    const committeeTotal = members.filter(
+      (m) => m.group !== "subcommittee"
+    ).length;
+    const subcommitteeTotal = members.filter(
+      (m) => m.group === "subcommittee"
+    ).length;
+
     const q = searchQuery.trim().toLowerCase();
+    const byGroup =
+      groupFilter === "all"
+        ? members
+        : members.filter((m) =>
+            groupFilter === "subcommittee"
+              ? m.group === "subcommittee"
+              : m.group !== "subcommittee"
+          );
+
     const filtered = q
-      ? members.filter(
+      ? byGroup.filter(
           (m) =>
             m.name.toLowerCase().includes(q) ||
             m.nickname.toLowerCase().includes(q) ||
             m.role.toLowerCase().includes(q) ||
-            m.department.toLowerCase().includes(q)
+            m.department.toLowerCase().includes(q) ||
+            m.yearAndMajor.toLowerCase().includes(q)
         )
-      : members;
+      : byGroup;
 
     return {
-      committeeMembers: filtered.filter((m) => m.group !== "subcommittee"),
-      subcommitteeMembers: filtered.filter((m) => m.group === "subcommittee"),
+      committeeCount: committeeTotal,
+      subcommitteeCount: subcommitteeTotal,
+      visibleMembers: filtered,
     };
-  }, [members, searchQuery]);
+  }, [members, searchQuery, groupFilter]);
 
   const editingIndex = editingId
     ? members.findIndex((m) => m.id === editingId)
@@ -230,80 +262,17 @@ export function MembersTab({
     }
   };
 
-  const renderSection = (title: string, list: Member[]) => (
-    <section className="space-y-2">
-      <div className="flex items-center gap-2 pb-2 border-b border-slate-100">
-        <h2 className="font-display text-base font-bold text-[#080B11]">
-          {title}
-        </h2>
-        <span className="rounded-full bg-slate-100 px-2 py-0.5 font-mono text-xs tabular-nums text-slate-600">
-          {list.length}
-        </span>
-      </div>
-
-      <div className="divide-y divide-slate-100">
-        {list.length === 0 ? (
-          <div className="py-8 text-center space-y-2">
-            <Users className="mx-auto h-6 w-6 text-slate-300" />
-            <p className="text-xs text-slate-500">
-              {searchQuery.trim()
-                ? "ไม่พบรายชื่อที่ตรงกับคำค้นหาในหมวดนี้"
-                : "ยังไม่มีรายชื่อในหมวดนี้"}
-            </p>
-          </div>
-        ) : (
-          list.map((mem) => {
-            const isSvg = mem.imageUrl.toLowerCase().endsWith(".svg");
-            return (
-              <button
-                key={mem.id}
-                type="button"
-                onClick={() => startEdit(mem)}
-                className="w-full text-left -mx-3 px-3 py-3.5 rounded-xl flex items-center justify-between gap-4 hover:bg-slate-50 transition-colors"
-              >
-                <div className="flex items-center gap-3.5 min-w-0 flex-1">
-                  <div className="h-10 w-10 shrink-0 rounded-full border border-slate-200/80 bg-[#080B11] overflow-hidden flex items-center justify-center">
-                    <img
-                      src={mem.imageUrl}
-                      alt={mem.name}
-                      className={`h-full w-full ${
-                        isSvg
-                          ? "object-contain p-1"
-                          : "object-cover object-top"
-                      }`}
-                    />
-                  </div>
-                  <div className="min-w-0 flex-1 space-y-0.5">
-                    <p className="font-display text-base font-semibold text-[#080B11] truncate">
-                      {mem.name} {mem.nickname ? `(${mem.nickname})` : ""}
-                    </p>
-                    <p className="text-sm text-slate-500 truncate">
-                      {mem.role}
-                      {mem.department ? ` · ${mem.department}` : ""}
-                    </p>
-                  </div>
-                </div>
-
-                <ChevronRight className="h-4 w-4 shrink-0 text-slate-300" />
-              </button>
-            );
-          })
-        )}
-      </div>
-    </section>
-  );
-
   return (
     <>
       <div>
         {/* Balanced Page Header Row */}
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200/80">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-200/80">
           <div>
             <h1 className="font-display text-2xl font-bold text-[#080B11]">
               ทำเนียบสโมสรฯ
             </h1>
             <p className="mt-1 text-sm text-slate-500">
-              {members.length} คน · แยกกรรมการสโมสรฯ และอนุกรรมการ
+              {members.length} คน · คลิกที่รายชื่อเพื่อแก้ไขหรือจัดลำดับ
             </p>
           </div>
 
@@ -331,10 +300,157 @@ export function MembersTab({
           </div>
         </div>
 
-        {/* Two Borderless Sections */}
-        <div className="space-y-8 mt-6">
-          {renderSection("กรรมการสโมสรฯ", committeeMembers)}
-          {renderSection("อนุกรรมการ", subcommitteeMembers)}
+        {/* Clean Group Filter Tabs */}
+        <div
+          role="tablist"
+          aria-label="ตัวกรองหมวดหมู่ทำเนียบสโมสร"
+          className="mt-4 flex flex-wrap items-center gap-1.5"
+        >
+          {(
+            [
+              { id: "all", label: "ทั้งหมด", count: members.length },
+              {
+                id: "committee",
+                label: "กรรมการสโมสรฯ",
+                count: committeeCount,
+              },
+              {
+                id: "subcommittee",
+                label: "อนุกรรมการ",
+                count: subcommitteeCount,
+              },
+            ] as const
+          ).map((tab) => {
+            const active = groupFilter === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={active}
+                onClick={() => setGroupFilter(tab.id)}
+                className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 font-display text-sm transition-colors ${
+                  active
+                    ? "bg-slate-100 text-slate-900 font-semibold"
+                    : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 font-medium"
+                }`}
+              >
+                <span>{tab.label}</span>
+                <span
+                  className={`font-mono text-xs tabular-nums ${
+                    active ? "text-slate-700" : "text-slate-400"
+                  }`}
+                >
+                  {tab.count}
+                </span>
+              </button>
+            );
+          })}
+        </div>
+
+        {/* Clean Minimal Directory Table */}
+        <div className="mt-4 overflow-x-auto">
+          {visibleMembers.length === 0 ? (
+            <div className="py-16 text-center space-y-2.5 border-t border-slate-100">
+              <Users className="mx-auto h-7 w-7 text-slate-300" />
+              <p className="text-sm text-slate-500">
+                {searchQuery.trim()
+                  ? "ไม่พบรายชื่อที่ตรงกับคำค้นหา"
+                  : "ยังไม่มีรายชื่อในหมวดนี้"}
+              </p>
+            </div>
+          ) : (
+            <table className="w-full text-left border-collapse">
+              <thead>
+                <tr className="border-b border-slate-200/80 font-display text-xs font-semibold text-slate-500">
+                  <th className="py-3 pr-4">ชื่อ - ตำแหน่ง</th>
+                  <th className="py-3 px-4 hidden md:table-cell">ฝ่าย</th>
+                  <th className="py-3 px-4 hidden lg:table-cell">
+                    ชั้นปี / สาขา
+                  </th>
+                  <th className="py-3 pl-4 text-right w-36">หมวดหมู่</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-slate-100">
+                {visibleMembers.map((mem) => {
+                  const placeholder = isPlaceholderAvatar(mem.imageUrl);
+                  const isSub = mem.group === "subcommittee";
+                  return (
+                    <tr
+                      key={mem.id}
+                      tabIndex={0}
+                      role="button"
+                      onClick={() => startEdit(mem)}
+                      onKeyDown={(e) => {
+                        if (e.key === "Enter" || e.key === " ") {
+                          e.preventDefault();
+                          startEdit(mem);
+                        }
+                      }}
+                      className="group cursor-pointer hover:bg-slate-50/90 transition-colors"
+                    >
+                      <td className="py-3.5 pr-4">
+                        <div className="flex items-center gap-3.5 min-w-0">
+                          {placeholder ? (
+                            <div className="h-10 w-10 shrink-0 rounded-full border border-slate-200/80 bg-slate-100 flex items-center justify-center font-display text-xs font-bold text-slate-700">
+                              {getMemberInitials(mem.name)}
+                            </div>
+                          ) : (
+                            <div className="h-10 w-10 shrink-0 rounded-full border border-slate-200/80 bg-slate-100 overflow-hidden">
+                              <img
+                                src={mem.imageUrl}
+                                alt={mem.name}
+                                className="h-full w-full object-cover object-top"
+                              />
+                            </div>
+                          )}
+
+                          <div className="min-w-0 flex-1 space-y-0.5">
+                            <p className="font-display text-base font-semibold text-[#080B11] truncate">
+                              {mem.name}{" "}
+                              {mem.nickname ? `(${mem.nickname})` : ""}
+                            </p>
+                            <p className="text-sm text-slate-500 truncate">
+                              {mem.role}
+                              {mem.department && (
+                                <span className="md:hidden">
+                                  {" "}
+                                  · {mem.department}
+                                </span>
+                              )}
+                            </p>
+                          </div>
+                        </div>
+                      </td>
+
+                      <td className="py-3.5 px-4 hidden md:table-cell text-sm text-slate-600 whitespace-nowrap">
+                        {mem.department || "-"}
+                      </td>
+
+                      <td className="py-3.5 px-4 hidden lg:table-cell text-sm text-slate-500 truncate max-w-[220px]">
+                        {mem.yearAndMajor || "-"}
+                      </td>
+
+                      <td className="py-3.5 pl-4 text-right whitespace-nowrap">
+                        <div className="inline-flex items-center justify-end gap-2.5">
+                          <span
+                            className={`rounded-full px-2.5 py-0.5 font-display text-xs font-medium ${
+                              isSub
+                                ? "border border-slate-200 bg-white text-slate-600"
+                                : "bg-slate-100 text-slate-800"
+                            }`}
+                          >
+                            {isSub ? "อนุกรรมการ" : "กรรมการฯ"}
+                          </span>
+                          <ChevronRight className="h-4 w-4 text-slate-300 group-hover:text-slate-500 transition-colors" />
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          )}
         </div>
       </div>
 
