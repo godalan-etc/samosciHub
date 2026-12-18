@@ -126,464 +126,483 @@ export function SiteConfigTab({
   };
 
   return (
-    <form onSubmit={handleSave} className="max-w-3xl mx-auto space-y-3">
-      {/* 1. Contact Channels & LINE SCI PSU XX Batches (Open by default) */}
-      <section className="border border-[#080B11]/10 bg-white">
-        <button
-          type="button"
-          aria-expanded={openSection === "contact"}
-          onClick={() => toggleSection("contact")}
-          className="w-full px-6 py-4 flex items-center justify-between gap-4 text-left hover:bg-[#F4F4F0]/45 transition-colors"
-        >
-          <div className="min-w-0">
-            <h2 className="font-display text-sm sm:text-base font-bold text-[#080B11]">
-              ช่องทางติดต่อ &amp; รุ่น LINE (SCI PSU XX)
-            </h2>
-            <p className="mt-0.5 text-xs text-[#64748B] truncate">
-              จัดการลิงก์ IG / FB เวลาตอบกลับ และรายการรุ่น LINE ({form.lineBatches.length} รุ่น)
-            </p>
-          </div>
-          <ChevronDown
-            className={`h-4 w-4 shrink-0 text-[#64748B] transition-transform duration-200 ${
-              openSection === "contact" ? "rotate-180 text-[#080B11]" : ""
-            }`}
-          />
-        </button>
+    <form onSubmit={handleSave} className="space-y-6">
+      {/* Balanced Page Header */}
+      <div className="pb-6 border-b border-slate-200/80">
+        <h1 className="font-display text-xl font-bold text-[#080B11]">
+          เนื้อหา &amp; ช่องทางติดต่อ
+        </h1>
+        <p className="mt-1 text-xs text-slate-500">
+          คลิกหัวข้อเพื่อเปิดแก้ไขข้อความหน้าเว็บไซต์หรือรายการรุ่น LINE
+        </p>
+      </div>
 
-        {openSection === "contact" && (
-          <div className="px-6 pb-6 pt-2 border-t border-[#080B11]/[0.08] space-y-6">
-            {/* Global LINE / IG / FB settings */}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
-              <div className="border border-[#080B11]/10 border-t-2 border-t-[#FFE600] bg-[#F4F4F0]/45 p-4 space-y-2.5">
-                <p className="font-mono text-xs font-bold text-[#080B11]">
-                  PRIORITY 01 · LINE
-                </p>
-                <input
-                  type="text"
-                  value={form.lineTitle}
-                  onChange={(e) =>
-                    setForm({ ...form, lineTitle: e.target.value })
-                  }
-                  placeholder="SCI PSU XX"
-                  className="w-full border border-[#080B11]/15 bg-white px-3 py-2 text-sm font-semibold text-[#080B11] focus:border-[#080B11]"
-                />
-                <input
-                  type="text"
-                  value={form.lineSubtitle}
-                  onChange={(e) =>
-                    setForm({ ...form, lineSubtitle: e.target.value })
-                  }
-                  placeholder="XX คือรุ่นวิทยาศาสตร์ที่เข้าเรียน"
-                  className="w-full border border-[#080B11]/15 bg-white px-3 py-2 text-xs text-[#475569] focus:border-[#080B11] focus:text-[#080B11]"
-                />
-                <input
-                  type="text"
-                  value={form.lineResponseTime}
-                  onChange={(e) =>
-                    setForm({ ...form, lineResponseTime: e.target.value })
-                  }
-                  placeholder="ส่วนใหญ่ตอบทันที หรือภายใน 1 ชั่วโมง"
-                  className="w-full border border-[#080B11]/15 bg-white px-3 py-2 text-xs font-medium text-[#080B11] focus:border-[#080B11]"
-                />
-              </div>
-
-              <div className="border border-[#080B11]/10 bg-[#F4F4F0]/45 p-4 space-y-2.5">
-                <p className="font-mono text-xs font-bold text-[#64748B]">
-                  PRIORITY 02 · INSTAGRAM
-                </p>
-                <input
-                  type="text"
-                  value={form.igHandle}
-                  onChange={(e) =>
-                    setForm({ ...form, igHandle: e.target.value })
-                  }
-                  placeholder="samosci.psu_official"
-                  className="w-full border border-[#080B11]/15 bg-white px-3 py-2 text-sm font-semibold text-[#080B11] focus:border-[#080B11]"
-                />
-                <input
-                  type="url"
-                  value={form.igUrl}
-                  onChange={(e) => setForm({ ...form, igUrl: e.target.value })}
-                  placeholder="https://www.instagram.com/..."
-                  className="w-full border border-[#080B11]/15 bg-white px-3 py-2 text-xs text-[#475569] focus:border-[#080B11] focus:text-[#080B11]"
-                />
-                <input
-                  type="text"
-                  value={form.igResponseTime}
-                  onChange={(e) =>
-                    setForm({ ...form, igResponseTime: e.target.value })
-                  }
-                  placeholder="ภายใน 1 สัปดาห์"
-                  className="w-full border border-[#080B11]/15 bg-white px-3 py-2 text-xs font-medium text-[#080B11] focus:border-[#080B11]"
-                />
-              </div>
-
-              <div className="border border-[#080B11]/10 bg-[#F4F4F0]/45 p-4 space-y-2.5">
-                <p className="font-mono text-xs font-bold text-[#64748B]">
-                  PRIORITY 03 · FACEBOOK
-                </p>
-                <input
-                  type="text"
-                  value={form.fbName}
-                  onChange={(e) => setForm({ ...form, fbName: e.target.value })}
-                  placeholder="SCIstudentPSU"
-                  className="w-full border border-[#080B11]/15 bg-white px-3 py-2 text-sm font-semibold text-[#080B11] focus:border-[#080B11]"
-                />
-                <input
-                  type="url"
-                  value={form.fbUrl}
-                  onChange={(e) => setForm({ ...form, fbUrl: e.target.value })}
-                  placeholder="https://www.facebook.com/..."
-                  className="w-full border border-[#080B11]/15 bg-white px-3 py-2 text-xs text-[#475569] focus:border-[#080B11] focus:text-[#080B11]"
-                />
-                <input
-                  type="text"
-                  value={form.fbResponseTime}
-                  onChange={(e) =>
-                    setForm({ ...form, fbResponseTime: e.target.value })
-                  }
-                  placeholder="ภายใน 2 สัปดาห์"
-                  className="w-full border border-[#080B11]/15 bg-white px-3 py-2 text-xs font-medium text-[#080B11] focus:border-[#080B11]"
-                />
-              </div>
+      {/* Borderless Hairline Accordions */}
+      <div className="divide-y divide-slate-200/80">
+        {/* 1. Contact Channels & LINE SCI PSU XX Batches (Open by default) */}
+        <section>
+          <button
+            type="button"
+            aria-expanded={openSection === "contact"}
+            onClick={() => toggleSection("contact")}
+            className="w-full -mx-3 px-3 py-4 rounded-xl flex items-center justify-between gap-4 text-left hover:bg-slate-50 transition-colors"
+          >
+            <div className="min-w-0">
+              <h2 className="font-display text-sm sm:text-base font-bold text-[#080B11]">
+                ช่องทางติดต่อ &amp; รุ่น LINE (SCI PSU XX)
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-500 truncate">
+                จัดการลิงก์ IG / FB เวลาตอบกลับ และรายการรุ่น LINE ({form.lineBatches.length} รุ่น)
+              </p>
             </div>
+            <ChevronDown
+              className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 ${
+                openSection === "contact" ? "rotate-180 text-[#080B11]" : ""
+              }`}
+            />
+          </button>
 
-            {/* LINE Batches List */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <p className="font-display text-xs font-semibold text-[#475569]">
-                  รายการรุ่น LINE (SCI PSU XX) · {form.lineBatches.length} รุ่น
-                </p>
-                <button
-                  type="button"
-                  onClick={addBatch}
-                  className="inline-flex items-center gap-1.5 bg-[#080B11] px-3 py-1.5 font-display text-xs font-semibold text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] transition-colors"
-                >
-                  <Plus className="h-3.5 w-3.5" />
-                  <span>เพิ่มรุ่น LINE</span>
-                </button>
-              </div>
-
-              {form.lineBatches.map((batch, idx) => (
-                <div
-                  key={batch.id}
-                  className="grid grid-cols-1 md:grid-cols-12 gap-2.5 border border-[#080B11]/10 bg-[#F4F4F0]/45 p-3 items-center"
-                >
+          {openSection === "contact" && (
+            <div className="pb-6 pt-3 space-y-6">
+              {/* Global LINE / IG / FB settings */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="rounded-xl bg-slate-50/70 p-4 space-y-2.5 border border-slate-200/60">
+                  <p className="font-mono text-xs font-bold text-[#080B11]">
+                    PRIORITY 01 · LINE
+                  </p>
                   <input
                     type="text"
-                    value={batch.batchNumber}
+                    value={form.lineTitle}
                     onChange={(e) =>
-                      updateBatch(idx, { batchNumber: e.target.value })
+                      setForm({ ...form, lineTitle: e.target.value })
                     }
-                    placeholder="รุ่น XX"
-                    className="md:col-span-1 border border-[#080B11]/15 bg-white px-2.5 py-2 text-xs font-mono font-semibold text-[#080B11] focus:border-[#080B11]"
+                    placeholder="SCI PSU XX"
+                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-[#080B11] focus:border-[#080B11]"
                   />
                   <input
                     type="text"
-                    value={batch.title}
+                    value={form.lineSubtitle}
                     onChange={(e) =>
-                      updateBatch(idx, { title: e.target.value })
+                      setForm({ ...form, lineSubtitle: e.target.value })
                     }
-                    placeholder="ชื่อปุ่ม (SCI PSU 59)"
-                    className="md:col-span-2 border border-[#080B11]/15 bg-white px-2.5 py-2 text-xs font-semibold text-[#080B11] focus:border-[#080B11]"
+                    placeholder="XX คือรุ่นวิทยาศาสตร์ที่เข้าเรียน"
+                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 focus:border-[#080B11] focus:text-[#080B11]"
                   />
                   <input
                     type="text"
-                    value={batch.lineId}
+                    value={form.lineResponseTime}
                     onChange={(e) =>
-                      updateBatch(idx, { lineId: e.target.value })
+                      setForm({ ...form, lineResponseTime: e.target.value })
                     }
-                    placeholder="Line ID / ชื่อกลุ่ม"
-                    className="md:col-span-2 border border-[#080B11]/15 bg-white px-2.5 py-2 text-xs font-mono text-[#080B11] focus:border-[#080B11]"
+                    placeholder="ส่วนใหญ่ตอบทันที หรือภายใน 1 ชั่วโมง"
+                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-[#080B11] focus:border-[#080B11]"
+                  />
+                </div>
+
+                <div className="rounded-xl bg-slate-50/70 p-4 space-y-2.5 border border-slate-200/60">
+                  <p className="font-mono text-xs font-bold text-slate-500">
+                    PRIORITY 02 · INSTAGRAM
+                  </p>
+                  <input
+                    type="text"
+                    value={form.igHandle}
+                    onChange={(e) =>
+                      setForm({ ...form, igHandle: e.target.value })
+                    }
+                    placeholder="samosci.psu_official"
+                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-[#080B11] focus:border-[#080B11]"
                   />
                   <input
                     type="url"
-                    value={batch.lineUrl}
+                    value={form.igUrl}
                     onChange={(e) =>
-                      updateBatch(idx, { lineUrl: e.target.value })
+                      setForm({ ...form, igUrl: e.target.value })
                     }
-                    placeholder="ลิงก์ LINE (https://line.me/...)"
-                    className="md:col-span-3 border border-[#080B11]/15 bg-white px-2.5 py-2 text-xs text-[#475569] focus:border-[#080B11] focus:text-[#080B11]"
+                    placeholder="https://www.instagram.com/..."
+                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 focus:border-[#080B11] focus:text-[#080B11]"
                   />
                   <input
                     type="text"
-                    value={batch.description}
+                    value={form.igResponseTime}
                     onChange={(e) =>
-                      updateBatch(idx, { description: e.target.value })
+                      setForm({ ...form, igResponseTime: e.target.value })
                     }
-                    placeholder="คำอธิบายสั้น ๆ"
-                    className="md:col-span-3 border border-[#080B11]/15 bg-white px-2.5 py-2 text-xs text-[#475569] focus:border-[#080B11] focus:text-[#080B11]"
+                    placeholder="ภายใน 1 สัปดาห์"
+                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-[#080B11] focus:border-[#080B11]"
                   />
-                  <div className="md:col-span-1 flex justify-end">
-                    <button
-                      type="button"
-                      onClick={() => removeBatch(idx)}
-                      aria-label="ลบรุ่นนี้"
-                      className="flex h-8 w-8 items-center justify-center text-[#64748B] hover:text-rose-600 hover:bg-rose-50 transition-colors"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
                 </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </section>
 
-      {/* 2. Hero Section */}
-      <section className="border border-[#080B11]/10 bg-white">
-        <button
-          type="button"
-          aria-expanded={openSection === "hero"}
-          onClick={() => toggleSection("hero")}
-          className="w-full px-6 py-4 flex items-center justify-between gap-4 text-left hover:bg-[#F4F4F0]/45 transition-colors"
-        >
-          <div className="min-w-0">
-            <h2 className="font-display text-sm sm:text-base font-bold text-[#080B11]">
-              ข้อความหน้าแรก (Hero)
-            </h2>
-            <p className="mt-0.5 text-xs text-[#64748B] truncate">
-              หัวข้อหลัก คำโปรย และชื่อย่อสโมสรฯ คู่กับอาคาร 3 มิติ
-            </p>
-          </div>
-          <ChevronDown
-            className={`h-4 w-4 shrink-0 text-[#64748B] transition-transform duration-200 ${
-              openSection === "hero" ? "rotate-180 text-[#080B11]" : ""
-            }`}
-          />
-        </button>
-
-        {openSection === "hero" && (
-          <div className="px-6 pb-6 pt-4 border-t border-[#080B11]/[0.08] grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
-                หัวข้อหลัก (Hero Title)
-              </label>
-              <input
-                type="text"
-                value={form.heroTitle}
-                onChange={(e) =>
-                  setForm({ ...form, heroTitle: e.target.value })
-                }
-                className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
-              />
-            </div>
-            <div>
-              <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
-                หัวข้อรอง (Hero Subtitle)
-              </label>
-              <input
-                type="text"
-                value={form.heroSubtitle}
-                onChange={(e) =>
-                  setForm({ ...form, heroSubtitle: e.target.value })
-                }
-                className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
-              />
-            </div>
-            <div className="sm:col-span-2">
-              <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
-                คำโปรยหน้าแรก (Hero Tagline)
-              </label>
-              <input
-                type="text"
-                value={form.heroTagline}
-                onChange={(e) =>
-                  setForm({ ...form, heroTagline: e.target.value })
-                }
-                className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
-              />
-            </div>
-          </div>
-        )}
-      </section>
-
-      {/* 3. About Section */}
-      <section className="border border-[#080B11]/10 bg-white">
-        <button
-          type="button"
-          aria-expanded={openSection === "about"}
-          onClick={() => toggleSection("about")}
-          className="w-full px-6 py-4 flex items-center justify-between gap-4 text-left hover:bg-[#F4F4F0]/45 transition-colors"
-        >
-          <div className="min-w-0">
-            <h2 className="font-display text-sm sm:text-base font-bold text-[#080B11]">
-              เกี่ยวกับสโมสร (เราคือใคร)
-            </h2>
-            <p className="mt-0.5 text-xs text-[#64748B] truncate">
-              เนื้อหาแนะนำองค์กรที่แสดงคู่กับแผนผังลานคณะวิทยาศาสตร์
-            </p>
-          </div>
-          <ChevronDown
-            className={`h-4 w-4 shrink-0 text-[#64748B] transition-transform duration-200 ${
-              openSection === "about" ? "rotate-180 text-[#080B11]" : ""
-            }`}
-          />
-        </button>
-
-        {openSection === "about" && (
-          <div className="px-6 pb-6 pt-4 border-t border-[#080B11]/[0.08] space-y-4">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
-                  หัวข้อ &ldquo;เราคือใคร&rdquo;
-                </label>
-                <input
-                  type="text"
-                  value={form.whoWeAreTitle}
-                  onChange={(e) =>
-                    setForm({ ...form, whoWeAreTitle: e.target.value })
-                  }
-                  className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
-                />
+                <div className="rounded-xl bg-slate-50/70 p-4 space-y-2.5 border border-slate-200/60">
+                  <p className="font-mono text-xs font-bold text-slate-500">
+                    PRIORITY 03 · FACEBOOK
+                  </p>
+                  <input
+                    type="text"
+                    value={form.fbName}
+                    onChange={(e) =>
+                      setForm({ ...form, fbName: e.target.value })
+                    }
+                    placeholder="SCIstudentPSU"
+                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-[#080B11] focus:border-[#080B11]"
+                  />
+                  <input
+                    type="url"
+                    value={form.fbUrl}
+                    onChange={(e) =>
+                      setForm({ ...form, fbUrl: e.target.value })
+                    }
+                    placeholder="https://www.facebook.com/..."
+                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 focus:border-[#080B11] focus:text-[#080B11]"
+                  />
+                  <input
+                    type="text"
+                    value={form.fbResponseTime}
+                    onChange={(e) =>
+                      setForm({ ...form, fbResponseTime: e.target.value })
+                    }
+                    placeholder="ภายใน 2 สัปดาห์"
+                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-[#080B11] focus:border-[#080B11]"
+                  />
+                </div>
               </div>
-              <div>
-                <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
-                  คำโปรยย่อย &ldquo;เราคือใคร&rdquo;
-                </label>
-                <input
-                  type="text"
-                  value={form.whoWeAreSubtitle}
-                  onChange={(e) =>
-                    setForm({ ...form, whoWeAreSubtitle: e.target.value })
-                  }
-                  className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
-                />
-              </div>
-            </div>
 
-            <div>
-              <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
-                คำอธิบาย &ldquo;เราคือใคร&rdquo;
-              </label>
-              <textarea
-                rows={3}
-                value={form.whoWeAreDescription}
-                onChange={(e) =>
-                  setForm({ ...form, whoWeAreDescription: e.target.value })
-                }
-                className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
-              />
-            </div>
-          </div>
-        )}
-      </section>
+              {/* LINE Batches List */}
+              <div className="space-y-3">
+                <div className="flex items-center justify-between gap-2">
+                  <p className="font-display text-xs font-semibold text-slate-500">
+                    รายการรุ่น LINE (SCI PSU XX) · {form.lineBatches.length} รุ่น
+                  </p>
+                  <button
+                    type="button"
+                    onClick={addBatch}
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-[#080B11] px-3 py-1.5 font-display text-xs font-semibold text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] transition-colors"
+                  >
+                    <Plus className="h-3.5 w-3.5" />
+                    <span>เพิ่มรุ่น LINE</span>
+                  </button>
+                </div>
 
-      {/* 4. What We Do / Missions */}
-      <section className="border border-[#080B11]/10 bg-white">
-        <button
-          type="button"
-          aria-expanded={openSection === "missions"}
-          onClick={() => toggleSection("missions")}
-          className="w-full px-6 py-4 flex items-center justify-between gap-4 text-left hover:bg-[#F4F4F0]/45 transition-colors"
-        >
-          <div className="min-w-0">
-            <h2 className="font-display text-sm sm:text-base font-bold text-[#080B11]">
-              พันธกิจหลัก 4 ข้อ
-            </h2>
-            <p className="mt-0.5 text-xs text-[#64748B] truncate">
-              หัวข้อและคำอธิบายแต่ละคอลัมน์ในส่วน &ldquo;สโมสรนักศึกษาทำอะไร&rdquo;
-            </p>
-          </div>
-          <ChevronDown
-            className={`h-4 w-4 shrink-0 text-[#64748B] transition-transform duration-200 ${
-              openSection === "missions" ? "rotate-180 text-[#080B11]" : ""
-            }`}
-          />
-        </button>
-
-        {openSection === "missions" && (
-          <div className="px-6 pb-6 pt-4 border-t border-[#080B11]/[0.08] space-y-5">
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div>
-                <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
-                  หัวข้อหลัก
-                </label>
-                <input
-                  type="text"
-                  value={form.whatWeDoTitle}
-                  onChange={(e) =>
-                    setForm({ ...form, whatWeDoTitle: e.target.value })
-                  }
-                  className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
-                />
-              </div>
-              <div>
-                <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
-                  คำอธิบายรอง
-                </label>
-                <input
-                  type="text"
-                  value={form.whatWeDoSubtitle}
-                  onChange={(e) =>
-                    setForm({ ...form, whatWeDoSubtitle: e.target.value })
-                  }
-                  className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
-                />
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              {form.whatWeDoItems.map((item, idx) => (
-                <div
-                  key={item.id}
-                  className="border border-[#080B11]/10 bg-[#F4F4F0]/45 p-4 space-y-2.5"
-                >
-                  <div className="flex items-center justify-between gap-2">
-                    <span className="font-display text-xs font-bold text-[#080B11]">
-                      พันธกิจ #{idx + 1}
-                    </span>
+                {form.lineBatches.map((batch, idx) => (
+                  <div
+                    key={batch.id}
+                    className="grid grid-cols-1 md:grid-cols-12 gap-2.5 rounded-xl bg-slate-50/70 border border-slate-200/60 p-3 items-center"
+                  >
                     <input
                       type="text"
-                      value={item.badge}
+                      value={batch.batchNumber}
                       onChange={(e) =>
-                        updateMission(idx, { badge: e.target.value })
+                        updateBatch(idx, { batchNumber: e.target.value })
                       }
-                      className="w-40 border border-[#080B11]/15 bg-white px-2.5 py-1 text-[11px] font-mono text-[#080B11] focus:border-[#080B11]"
+                      placeholder="รุ่น XX"
+                      className="md:col-span-1 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-mono font-semibold text-[#080B11] focus:border-[#080B11]"
                     />
+                    <input
+                      type="text"
+                      value={batch.title}
+                      onChange={(e) =>
+                        updateBatch(idx, { title: e.target.value })
+                      }
+                      placeholder="ชื่อปุ่ม (SCI PSU 59)"
+                      className="md:col-span-2 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-[#080B11] focus:border-[#080B11]"
+                    />
+                    <input
+                      type="text"
+                      value={batch.lineId}
+                      onChange={(e) =>
+                        updateBatch(idx, { lineId: e.target.value })
+                      }
+                      placeholder="Line ID / ชื่อกลุ่ม"
+                      className="md:col-span-2 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-mono text-[#080B11] focus:border-[#080B11]"
+                    />
+                    <input
+                      type="url"
+                      value={batch.lineUrl}
+                      onChange={(e) =>
+                        updateBatch(idx, { lineUrl: e.target.value })
+                      }
+                      placeholder="ลิงก์ LINE (https://line.me/...)"
+                      className="md:col-span-3 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-600 focus:border-[#080B11] focus:text-[#080B11]"
+                    />
+                    <input
+                      type="text"
+                      value={batch.description}
+                      onChange={(e) =>
+                        updateBatch(idx, { description: e.target.value })
+                      }
+                      placeholder="คำอธิบายสั้น ๆ"
+                      className="md:col-span-3 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-600 focus:border-[#080B11] focus:text-[#080B11]"
+                    />
+                    <div className="md:col-span-1 flex justify-end">
+                      <button
+                        type="button"
+                        onClick={() => removeBatch(idx)}
+                        aria-label="ลบรุ่นนี้"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
+                    </div>
                   </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* 2. Hero Section */}
+        <section>
+          <button
+            type="button"
+            aria-expanded={openSection === "hero"}
+            onClick={() => toggleSection("hero")}
+            className="w-full -mx-3 px-3 py-4 rounded-xl flex items-center justify-between gap-4 text-left hover:bg-slate-50 transition-colors"
+          >
+            <div className="min-w-0">
+              <h2 className="font-display text-sm sm:text-base font-bold text-[#080B11]">
+                ข้อความหน้าแรก (Hero)
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-500 truncate">
+                หัวข้อหลัก คำโปรย และชื่อย่อสโมสรฯ คู่กับอาคาร 3 มิติ
+              </p>
+            </div>
+            <ChevronDown
+              className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 ${
+                openSection === "hero" ? "rotate-180 text-[#080B11]" : ""
+              }`}
+            />
+          </button>
+
+          {openSection === "hero" && (
+            <div className="pb-6 pt-3 grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div>
+                <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                  หัวข้อหลัก (Hero Title)
+                </label>
+                <input
+                  type="text"
+                  value={form.heroTitle}
+                  onChange={(e) =>
+                    setForm({ ...form, heroTitle: e.target.value })
+                  }
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+                />
+              </div>
+              <div>
+                <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                  หัวข้อรอง (Hero Subtitle)
+                </label>
+                <input
+                  type="text"
+                  value={form.heroSubtitle}
+                  onChange={(e) =>
+                    setForm({ ...form, heroSubtitle: e.target.value })
+                  }
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                  คำโปรยหน้าแรก (Hero Tagline)
+                </label>
+                <input
+                  type="text"
+                  value={form.heroTagline}
+                  onChange={(e) =>
+                    setForm({ ...form, heroTagline: e.target.value })
+                  }
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+                />
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* 3. About Section */}
+        <section>
+          <button
+            type="button"
+            aria-expanded={openSection === "about"}
+            onClick={() => toggleSection("about")}
+            className="w-full -mx-3 px-3 py-4 rounded-xl flex items-center justify-between gap-4 text-left hover:bg-slate-50 transition-colors"
+          >
+            <div className="min-w-0">
+              <h2 className="font-display text-sm sm:text-base font-bold text-[#080B11]">
+                เกี่ยวกับสโมสร (เราคือใคร)
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-500 truncate">
+                เนื้อหาแนะนำองค์กรที่แสดงคู่กับแผนผังลานคณะวิทยาศาสตร์
+              </p>
+            </div>
+            <ChevronDown
+              className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 ${
+                openSection === "about" ? "rotate-180 text-[#080B11]" : ""
+              }`}
+            />
+          </button>
+
+          {openSection === "about" && (
+            <div className="pb-6 pt-3 space-y-4">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                    หัวข้อ &ldquo;เราคือใคร&rdquo;
+                  </label>
                   <input
                     type="text"
-                    value={item.title}
+                    value={form.whoWeAreTitle}
                     onChange={(e) =>
-                      updateMission(idx, { title: e.target.value })
+                      setForm({ ...form, whoWeAreTitle: e.target.value })
                     }
-                    className="w-full border border-[#080B11]/15 bg-white px-3 py-2 text-sm font-semibold text-[#080B11] focus:border-[#080B11]"
-                  />
-                  <textarea
-                    rows={2}
-                    value={item.description}
-                    onChange={(e) =>
-                      updateMission(idx, { description: e.target.value })
-                    }
-                    className="w-full border border-[#080B11]/15 bg-white px-3 py-2 text-xs text-[#475569] focus:border-[#080B11] focus:text-[#080B11]"
+                    className="w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
                   />
                 </div>
-              ))}
-            </div>
-          </div>
-        )}
-      </section>
+                <div>
+                  <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                    คำโปรยย่อย &ldquo;เราคือใคร&rdquo;
+                  </label>
+                  <input
+                    type="text"
+                    value={form.whoWeAreSubtitle}
+                    onChange={(e) =>
+                      setForm({ ...form, whoWeAreSubtitle: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+                  />
+                </div>
+              </div>
 
-      {/* Sticky Save Action Bar */}
+              <div>
+                <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                  คำอธิบาย &ldquo;เราคือใคร&rdquo;
+                </label>
+                <textarea
+                  rows={3}
+                  value={form.whoWeAreDescription}
+                  onChange={(e) =>
+                    setForm({ ...form, whoWeAreDescription: e.target.value })
+                  }
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+                />
+              </div>
+            </div>
+          )}
+        </section>
+
+        {/* 4. What We Do / Missions */}
+        <section>
+          <button
+            type="button"
+            aria-expanded={openSection === "missions"}
+            onClick={() => toggleSection("missions")}
+            className="w-full -mx-3 px-3 py-4 rounded-xl flex items-center justify-between gap-4 text-left hover:bg-slate-50 transition-colors"
+          >
+            <div className="min-w-0">
+              <h2 className="font-display text-sm sm:text-base font-bold text-[#080B11]">
+                พันธกิจหลัก 4 ข้อ
+              </h2>
+              <p className="mt-0.5 text-xs text-slate-500 truncate">
+                หัวข้อและคำอธิบายแต่ละคอลัมน์ในส่วน &ldquo;สโมสรนักศึกษาทำอะไร&rdquo;
+              </p>
+            </div>
+            <ChevronDown
+              className={`h-4 w-4 shrink-0 text-slate-400 transition-transform duration-200 ${
+                openSection === "missions" ? "rotate-180 text-[#080B11]" : ""
+              }`}
+            />
+          </button>
+
+          {openSection === "missions" && (
+            <div className="pb-6 pt-3 space-y-5">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                    หัวข้อหลัก
+                  </label>
+                  <input
+                    type="text"
+                    value={form.whatWeDoTitle}
+                    onChange={(e) =>
+                      setForm({ ...form, whatWeDoTitle: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+                  />
+                </div>
+                <div>
+                  <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                    คำอธิบายรอง
+                  </label>
+                  <input
+                    type="text"
+                    value={form.whatWeDoSubtitle}
+                    onChange={(e) =>
+                      setForm({ ...form, whatWeDoSubtitle: e.target.value })
+                    }
+                    className="w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                {form.whatWeDoItems.map((item, idx) => (
+                  <div
+                    key={item.id}
+                    className="rounded-xl bg-slate-50/70 border border-slate-200/60 p-4 space-y-2.5"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-display text-xs font-bold text-[#080B11]">
+                        พันธกิจ #{idx + 1}
+                      </span>
+                      <input
+                        type="text"
+                        value={item.badge}
+                        onChange={(e) =>
+                          updateMission(idx, { badge: e.target.value })
+                        }
+                        className="w-40 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-[11px] font-mono text-[#080B11] focus:border-[#080B11]"
+                      />
+                    </div>
+                    <input
+                      type="text"
+                      value={item.title}
+                      onChange={(e) =>
+                        updateMission(idx, { title: e.target.value })
+                      }
+                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-[#080B11] focus:border-[#080B11]"
+                    />
+                    <textarea
+                      rows={2}
+                      value={item.description}
+                      onChange={(e) =>
+                        updateMission(idx, { description: e.target.value })
+                      }
+                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 focus:border-[#080B11] focus:text-[#080B11]"
+                    />
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+        </section>
+      </div>
+
+      {/* Floating / Calm Sticky Save Action Bar */}
       <div
-        className={`sticky bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 border p-3.5 transition-colors shadow-sm ${
+        className={`sticky bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5 transition-colors ${
           hasUnsavedChanges
             ? "border-[#080B11] bg-[#080B11] text-white shadow-lg"
-            : "border-[#080B11]/10 bg-white text-[#080B11]"
+            : "border-slate-200/80 bg-white/95 backdrop-blur-sm text-[#080B11] shadow-sm"
         }`}
       >
         <div>
           {hasUnsavedChanges ? (
             <span
               role="status"
-              className="bg-[#FFE600] px-2.5 py-1 font-display text-xs font-bold text-[#080B11]"
+              className="rounded-full bg-[#FFE600] px-3 py-1 font-display text-xs font-bold text-[#080B11]"
             >
               มีการแก้ไขที่ยังไม่บันทึก
             </span>
           ) : (
-            <span className="font-display text-xs text-[#64748B]">
+            <span className="font-display text-xs text-slate-500">
               ข้อมูลตั้งค่าตรงกับฐานข้อมูลล่าสุด
             </span>
           )}
@@ -595,7 +614,7 @@ export function SiteConfigTab({
               type="button"
               disabled={saving}
               onClick={() => setForm(config)}
-              className="inline-flex items-center gap-1.5 border border-white/25 bg-white/10 px-4 py-2 font-display text-xs font-semibold text-white hover:bg-white/20 disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-4 py-2 font-display text-xs font-semibold text-white hover:bg-white/20 disabled:opacity-50 transition-colors"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>ยกเลิกการแก้ไข</span>
@@ -605,7 +624,7 @@ export function SiteConfigTab({
           <button
             type="submit"
             disabled={saving}
-            className={`inline-flex items-center gap-2 px-5 py-2 font-display text-xs sm:text-sm font-semibold disabled:opacity-50 transition-colors ${
+            className={`inline-flex items-center gap-2 rounded-lg px-5 py-2 font-display text-xs sm:text-sm font-semibold disabled:opacity-50 transition-colors ${
               hasUnsavedChanges
                 ? "bg-[#FFE600] text-[#080B11] hover:bg-white"
                 : "bg-[#080B11] text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11]"

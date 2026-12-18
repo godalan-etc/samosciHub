@@ -44,11 +44,23 @@ const CATEGORY_SUGGESTIONS = [
 function getStatusMeta(status: ServiceStatus) {
   switch (status) {
     case "active":
-      return { label: "เปิดใช้งาน", dotClass: "bg-emerald-500" };
+      return {
+        label: "เปิดใช้งาน",
+        dotClass: "bg-emerald-500",
+        pillClass: "bg-emerald-50 text-emerald-700",
+      };
     case "coming_soon":
-      return { label: "เร็ว ๆ นี้", dotClass: "bg-amber-500" };
+      return {
+        label: "เร็ว ๆ นี้",
+        dotClass: "bg-amber-500",
+        pillClass: "bg-amber-50 text-amber-700",
+      };
     case "maintenance":
-      return { label: "ปิดปรับปรุง", dotClass: "bg-rose-500" };
+      return {
+        label: "ปิดปรับปรุง",
+        dotClass: "bg-rose-500",
+        pillClass: "bg-rose-50 text-rose-700",
+      };
   }
 }
 
@@ -230,36 +242,47 @@ export function ServicesTab({
   return (
     <>
       <div>
-        {/* Minimal 2-Control Toolbar */}
-        <div className="flex items-center justify-between gap-3 mb-4">
-          <div className="relative flex-1 max-w-xs">
-            <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B]" />
-            <input
-              type="search"
-              aria-label="ค้นหาเว็บไซต์บริการ"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="ค้นหาบริการ..."
-              className="w-full border border-[#080B11]/15 bg-white pl-9 pr-3 py-2 text-xs text-[#080B11] placeholder:text-slate-400 focus:border-[#080B11] transition-colors"
-            />
+        {/* Balanced Page Header Row */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200/80">
+          <div>
+            <h1 className="font-display text-xl font-bold text-[#080B11]">
+              เว็บไซต์บริการ
+            </h1>
+            <p className="mt-1 text-xs text-slate-500">
+              {services.length} รายการ · คลิกที่รายการเพื่อแก้ไขหรือจัดลำดับ
+            </p>
           </div>
 
-          <button
-            type="button"
-            onClick={openCreateDrawer}
-            className="inline-flex shrink-0 items-center gap-1.5 bg-[#080B11] px-4 py-2 font-display text-xs font-semibold text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] transition-colors"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            <span>เพิ่มบริการ</span>
-          </button>
+          <div className="flex items-center gap-2.5">
+            <div className="relative flex-1 sm:w-56">
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+              <input
+                type="search"
+                aria-label="ค้นหาเว็บไซต์บริการ"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="ค้นหาบริการ..."
+                className="w-full rounded-lg border border-slate-200 bg-slate-50/70 pl-9 pr-3 py-2 text-xs text-[#080B11] placeholder:text-slate-400 focus:border-[#080B11] focus:bg-white transition-colors"
+              />
+            </div>
+
+            <button
+              type="button"
+              onClick={openCreateDrawer}
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-[#080B11] px-4 py-2 font-display text-xs font-semibold text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] transition-colors"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>เพิ่มบริการ</span>
+            </button>
+          </div>
         </div>
 
-        {/* Clean Clickable List */}
-        <div className="bg-white border border-[#080B11]/10 divide-y divide-[#080B11]/[0.08]">
+        {/* Borderless Clean List */}
+        <div className="divide-y divide-slate-100 mt-2">
           {visibleServices.length === 0 ? (
-            <div className="p-12 text-center space-y-3">
-              <Globe className="mx-auto h-8 w-8 text-slate-400" />
-              <p className="text-sm text-[#475569]">
+            <div className="py-16 text-center space-y-3">
+              <Globe className="mx-auto h-8 w-8 text-slate-300" />
+              <p className="text-sm text-slate-500">
                 {services.length === 0
                   ? "ยังไม่มีเว็บไซต์บริการ กดปุ่ม '+ เพิ่มบริการ' ด้านบน"
                   : "ไม่พบเว็บไซต์บริการที่ตรงกับคำค้นหา"}
@@ -275,10 +298,10 @@ export function ServicesTab({
                   key={srv.id}
                   type="button"
                   onClick={() => startEdit(srv)}
-                  className="w-full text-left px-5 py-4 flex items-center justify-between gap-4 hover:bg-[#F4F4F0]/55 transition-colors"
+                  className="w-full text-left -mx-3 px-3 py-4 rounded-xl flex items-center justify-between gap-4 hover:bg-slate-50 transition-colors"
                 >
                   <div className="flex items-center gap-4 min-w-0 flex-1">
-                    <div className="h-11 w-14 shrink-0 border border-[#080B11]/10 bg-[#F4F4F0] overflow-hidden flex items-center justify-center">
+                    <div className="h-11 w-14 shrink-0 rounded-lg border border-slate-200/70 bg-slate-50 overflow-hidden flex items-center justify-center">
                       <img
                         src={srv.imageUrl}
                         alt={srv.title}
@@ -294,27 +317,29 @@ export function ServicesTab({
                           {srv.title}
                         </span>
                         {srv.featured && (
-                          <span className="bg-[#FFE600]/80 text-[#080B11] px-1.5 py-0.5 font-display text-[10px] font-bold shrink-0">
+                          <span className="rounded-full bg-[#FFE600]/80 px-2 py-0.5 font-display text-[10px] font-bold text-[#080B11] shrink-0">
                             แนะนำ
                           </span>
                         )}
                       </div>
 
-                      <p className="text-xs text-[#64748B] line-clamp-1">
+                      <p className="text-xs text-slate-500 line-clamp-1">
                         {srv.description || srv.url}
                       </p>
                     </div>
                   </div>
 
                   <div className="flex items-center gap-3 shrink-0">
-                    <span className="inline-flex items-center gap-1.5 font-display text-xs font-medium text-[#475569]">
+                    <span
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-display text-[11px] font-medium ${statusMeta.pillClass}`}
+                    >
                       <span
                         aria-hidden="true"
-                        className={`h-2 w-2 shrink-0 ${statusMeta.dotClass}`}
+                        className={`h-1.5 w-1.5 rounded-full shrink-0 ${statusMeta.dotClass}`}
                       />
                       <span className="hidden sm:inline">{statusMeta.label}</span>
                     </span>
-                    <ChevronRight className="h-4 w-4 text-[#94A3B8]" />
+                    <ChevronRight className="h-4 w-4 text-slate-300" />
                   </div>
                 </button>
               );
@@ -323,7 +348,7 @@ export function ServicesTab({
         </div>
       </div>
 
-      {/* Right Slide-Over Form Drawer (Calm White Header) */}
+      {/* Right Slide-Over Form Drawer */}
       {drawerOpen && (
         <div
           role="dialog"
@@ -334,19 +359,18 @@ export function ServicesTab({
           onClick={(e) => {
             if (e.target === e.currentTarget) closeDrawer();
           }}
-          className="fixed inset-0 z-50 flex justify-end bg-[#080B11]/40 backdrop-blur-[2px] animate-modal-backdrop"
+          className="fixed inset-0 z-50 flex justify-end bg-[#080B11]/35 backdrop-blur-[2px] animate-modal-backdrop"
         >
-          <div className="w-full max-w-lg bg-white border-l border-[#080B11]/10 h-full flex flex-col shadow-2xl">
+          <div className="w-full max-w-lg bg-white md:rounded-l-2xl h-full flex flex-col shadow-2xl overflow-hidden">
             <form onSubmit={handleSubmit} className="flex flex-col h-full">
-              {/* Calm White Drawer Header */}
-              <div className="px-6 py-5 bg-white border-b border-[#080B11]/10 flex items-center justify-between gap-3 shrink-0">
+              <div className="px-6 py-5 bg-white border-b border-slate-200/80 flex items-center justify-between gap-3 shrink-0">
                 <div>
                   <h3 className="font-display text-base sm:text-lg font-bold text-[#080B11]">
                     {editingId
                       ? "แก้ไขเว็บไซต์บริการ"
                       : "เพิ่มเว็บไซต์บริการใหม่"}
                   </h3>
-                  <p className="mt-0.5 text-xs text-[#64748B]">
+                  <p className="mt-0.5 text-xs text-slate-500">
                     กรอกรายละเอียดบริการที่จะแสดงบนหน้าเว็บไซต์สโมสร
                   </p>
                 </div>
@@ -355,16 +379,15 @@ export function ServicesTab({
                   type="button"
                   onClick={closeDrawer}
                   aria-label="ปิดหน้าต่าง"
-                  className="flex h-8 w-8 items-center justify-center text-[#64748B] hover:text-[#080B11] hover:bg-[#F4F4F0] transition-colors"
+                  className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:text-[#080B11] hover:bg-slate-100 transition-colors"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
-              {/* Drawer Scrollable Body */}
               <div className="flex-1 overflow-y-auto p-6 space-y-6">
                 <div className="space-y-3.5">
-                  <p className="font-display text-xs font-semibold text-[#64748B] border-b border-[#080B11]/[0.08] pb-2">
+                  <p className="font-display text-xs font-semibold text-slate-500 border-b border-slate-100 pb-2">
                     ข้อมูลบริการ
                   </p>
 
@@ -380,7 +403,7 @@ export function ServicesTab({
                         setForm({ ...form, title: e.target.value })
                       }
                       placeholder="เช่น ระบบจองห้องและยืมพัสดุสโมสร"
-                      className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 px-3.5 py-2.5 text-sm text-[#080B11] placeholder:text-slate-400 focus:border-[#080B11] focus:bg-white transition-colors"
+                      className="w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-[#080B11] placeholder:text-slate-400 focus:border-[#080B11] focus:bg-white transition-colors"
                     />
                   </div>
 
@@ -395,7 +418,7 @@ export function ServicesTab({
                       onChange={(e) =>
                         setForm({ ...form, category: e.target.value })
                       }
-                      className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+                      className="w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
                     />
                     <datalist id="service-categories">
                       {CATEGORY_SUGGESTIONS.map((c) => (
@@ -415,13 +438,13 @@ export function ServicesTab({
                         setForm({ ...form, description: e.target.value })
                       }
                       placeholder="อธิบายจุดประสงค์และวิธีใช้งานสำหรับนักศึกษา..."
-                      className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 px-3.5 py-2.5 text-sm text-[#080B11] placeholder:text-slate-400 focus:border-[#080B11] focus:bg-white transition-colors"
+                      className="w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-[#080B11] placeholder:text-slate-400 focus:border-[#080B11] focus:bg-white transition-colors"
                     />
                   </div>
                 </div>
 
                 <div className="space-y-3.5">
-                  <p className="font-display text-xs font-semibold text-[#64748B] border-b border-[#080B11]/[0.08] pb-2">
+                  <p className="font-display text-xs font-semibold text-slate-500 border-b border-slate-100 pb-2">
                     ลิงก์และรูปภาพ
                   </p>
 
@@ -437,7 +460,7 @@ export function ServicesTab({
                         setForm({ ...form, url: e.target.value })
                       }
                       placeholder="https://service.samosci.psu.ac.th"
-                      className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 px-3.5 py-2.5 text-sm text-[#080B11] placeholder:text-slate-400 focus:border-[#080B11] focus:bg-white transition-colors"
+                      className="w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-[#080B11] placeholder:text-slate-400 focus:border-[#080B11] focus:bg-white transition-colors"
                     />
                   </div>
 
@@ -449,7 +472,7 @@ export function ServicesTab({
                 </div>
 
                 <div className="space-y-3.5">
-                  <p className="font-display text-xs font-semibold text-[#64748B] border-b border-[#080B11]/[0.08] pb-2">
+                  <p className="font-display text-xs font-semibold text-slate-500 border-b border-slate-100 pb-2">
                     สถานะและการแสดงผล
                   </p>
 
@@ -465,7 +488,7 @@ export function ServicesTab({
                           status: e.target.value as ServiceStatus,
                         })
                       }
-                      className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+                      className="w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
                     >
                       <option value="active">เปิดใช้งาน</option>
                       <option value="coming_soon">เร็ว ๆ นี้</option>
@@ -480,14 +503,14 @@ export function ServicesTab({
                       onChange={(e) =>
                         setForm({ ...form, featured: e.target.checked })
                       }
-                      className="h-4 w-4 accent-[#080B11]"
+                      className="h-4 w-4 rounded accent-[#080B11]"
                     />
                     <span>ปักหมุดเป็นบริการแนะนำ (Featured)</span>
                   </label>
 
                   {editingId && editingIndex !== -1 && (
-                    <div className="pt-2 flex items-center justify-between gap-3 border-t border-[#080B11]/[0.08]">
-                      <span className="font-display text-xs font-medium text-[#475569]">
+                    <div className="pt-3 flex items-center justify-between gap-3 border-t border-slate-100">
+                      <span className="font-display text-xs font-medium text-slate-500">
                         ลำดับการแสดงผล ({editingIndex + 1} / {services.length})
                       </span>
                       <div className="flex items-center gap-1.5">
@@ -495,7 +518,7 @@ export function ServicesTab({
                           type="button"
                           disabled={reordering || editingIndex === 0}
                           onClick={() => void handleMoveEditing(-1)}
-                          className="inline-flex items-center gap-1 border border-[#080B11]/15 bg-white px-2.5 py-1.5 font-display text-xs font-medium text-[#080B11] hover:border-[#080B11] hover:bg-[#F4F4F0] disabled:opacity-35 transition-colors"
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-display text-xs font-medium text-[#080B11] hover:border-slate-300 hover:bg-slate-50 disabled:opacity-35 transition-colors"
                         >
                           <ArrowUp className="h-3.5 w-3.5" />
                           <span>เลื่อนขึ้น</span>
@@ -506,7 +529,7 @@ export function ServicesTab({
                             reordering || editingIndex === services.length - 1
                           }
                           onClick={() => void handleMoveEditing(1)}
-                          className="inline-flex items-center gap-1 border border-[#080B11]/15 bg-white px-2.5 py-1.5 font-display text-xs font-medium text-[#080B11] hover:border-[#080B11] hover:bg-[#F4F4F0] disabled:opacity-35 transition-colors"
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-2.5 py-1.5 font-display text-xs font-medium text-[#080B11] hover:border-slate-300 hover:bg-slate-50 disabled:opacity-35 transition-colors"
                         >
                           <ArrowDown className="h-3.5 w-3.5" />
                           <span>เลื่อนลง</span>
@@ -517,8 +540,7 @@ export function ServicesTab({
                 </div>
               </div>
 
-              {/* Drawer Sticky White Footer */}
-              <div className="px-6 py-4 border-t border-[#080B11]/10 bg-white flex items-center justify-between gap-2.5 shrink-0">
+              <div className="px-6 py-4 border-t border-slate-200/80 bg-white flex items-center justify-between gap-2.5 shrink-0">
                 <div>
                   {editingId && (
                     <button
@@ -527,7 +549,7 @@ export function ServicesTab({
                       onClick={() =>
                         setDeleteTarget({ id: editingId, title: form.title })
                       }
-                      className="inline-flex items-center gap-1.5 px-3 py-2 font-display text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-40 transition-colors"
+                      className="inline-flex items-center gap-1.5 rounded-lg px-3 py-2 font-display text-xs font-semibold text-rose-600 hover:bg-rose-50 disabled:opacity-40 transition-colors"
                     >
                       <Trash2 className="h-3.5 w-3.5" />
                       <span>ลบบริการนี้</span>
@@ -539,14 +561,14 @@ export function ServicesTab({
                   <button
                     type="button"
                     onClick={closeDrawer}
-                    className="border border-[#080B11]/15 bg-white px-4 py-2 font-display text-xs sm:text-sm font-medium text-[#475569] hover:border-[#080B11] hover:text-[#080B11] transition-colors"
+                    className="rounded-lg border border-slate-200 bg-white px-4 py-2 font-display text-xs sm:text-sm font-medium text-slate-600 hover:border-slate-300 hover:text-[#080B11] transition-colors"
                   >
                     ยกเลิก
                   </button>
                   <button
                     type="submit"
                     disabled={saving}
-                    className="inline-flex items-center justify-center gap-2 bg-[#080B11] px-5 py-2 font-display text-xs sm:text-sm font-semibold text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] disabled:opacity-50 transition-colors"
+                    className="inline-flex items-center justify-center gap-2 rounded-lg bg-[#080B11] px-5 py-2 font-display text-xs sm:text-sm font-semibold text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] disabled:opacity-50 transition-colors"
                   >
                     {saving ? (
                       <Loader2 className="h-4 w-4 animate-spin" />

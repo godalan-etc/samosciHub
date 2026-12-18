@@ -176,8 +176,8 @@ function AdminConsoleInner() {
 
   if (checkingAuth) {
     return (
-      <div className="min-h-screen bg-[#F4F4F0] text-[#080B11] flex items-center justify-center p-4">
-        <div className="flex items-center gap-3 border border-[#080B11]/10 bg-white px-5 py-3.5 shadow-sm">
+      <div className="min-h-screen bg-slate-50/60 text-[#080B11] flex items-center justify-center p-4">
+        <div className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-white px-5 py-3.5 shadow-sm">
           <Loader2 className="h-5 w-5 animate-spin text-[#080B11]" />
           <span className="font-display text-sm font-medium text-[#080B11]">
             กำลังตรวจสอบสิทธิ์ระบบหลังบ้าน...
@@ -189,9 +189,9 @@ function AdminConsoleInner() {
 
   if (!authenticated) {
     return (
-      <div className="min-h-screen bg-[#F4F4F0] text-[#080B11] flex items-center justify-center p-4">
-        <div className="w-full max-w-sm border border-[#080B11]/10 border-t-2 border-t-[#FFE600] bg-white p-7 sm:p-8 shadow-sm space-y-6">
-          <div className="flex items-center justify-between border-b border-[#080B11]/10 pb-4">
+      <div className="min-h-screen bg-slate-50/60 text-[#080B11] flex items-center justify-center p-4">
+        <div className="w-full max-w-sm rounded-2xl border border-slate-200/80 bg-white p-8 shadow-sm space-y-6">
+          <div className="flex items-center justify-between border-b border-slate-100 pb-4">
             <img
               src="/assets/logo-text.svg"
               alt="SAMO SCI PSU"
@@ -199,7 +199,7 @@ function AdminConsoleInner() {
             />
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 font-display text-xs font-medium text-[#475569] hover:text-[#080B11] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 font-display text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-[#080B11] transition-colors"
             >
               <ArrowLeft className="h-3.5 w-3.5" />
               <span>กลับหน้าหลัก</span>
@@ -208,12 +208,12 @@ function AdminConsoleInner() {
 
           <div>
             <h1 className="font-display text-xl font-bold text-[#080B11] flex items-center gap-2.5">
-              <span className="flex h-7 w-7 shrink-0 items-center justify-center bg-[#FFE600] text-[#080B11]">
-                <Lock className="h-3.5 w-3.5" />
+              <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-[#FFE600] text-[#080B11]">
+                <Lock className="h-4 w-4" />
               </span>
               <span>เข้าสู่ระบบหลังบ้านสโมสร</span>
             </h1>
-            <p className="mt-2 text-xs sm:text-sm text-[#475569]">
+            <p className="mt-2 text-xs sm:text-sm text-slate-500">
               จัดการเว็บไซต์บริการ รายชื่อกรรมการ และช่องทางติดต่อ
             </p>
           </div>
@@ -234,13 +234,13 @@ function AdminConsoleInner() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="กรอกรหัสผ่านแอดมิน..."
-                  className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 pl-4 pr-11 py-2.5 text-sm text-[#080B11] placeholder:text-slate-500 focus:border-[#080B11] focus:bg-white transition-colors"
+                  className="w-full rounded-lg border border-slate-200 bg-slate-50/60 pl-4 pr-11 py-2.5 text-sm text-[#080B11] placeholder:text-slate-400 focus:border-[#080B11] focus:bg-white transition-colors"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword((prev) => !prev)}
                   aria-label={showPassword ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center text-[#64748B] hover:text-[#080B11] transition-colors"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center rounded-md text-slate-400 hover:text-[#080B11] transition-colors"
                 >
                   {showPassword ? (
                     <EyeOff className="h-4 w-4" />
@@ -252,7 +252,7 @@ function AdminConsoleInner() {
             </div>
 
             {loginError && (
-              <p className="border border-rose-500/30 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
+              <p className="rounded-lg border border-rose-200 bg-rose-50 px-3.5 py-2.5 text-xs font-medium text-rose-700">
                 {loginError}
               </p>
             )}
@@ -260,7 +260,7 @@ function AdminConsoleInner() {
             <button
               type="submit"
               disabled={loggingIn}
-              className="w-full inline-flex items-center justify-center gap-2 bg-[#080B11] px-5 py-2.5 font-display text-sm font-semibold text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] disabled:opacity-50 transition-colors"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#080B11] px-5 py-2.5 font-display text-sm font-semibold text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] disabled:opacity-50 transition-colors"
             >
               {loggingIn && <Loader2 className="h-4 w-4 animate-spin" />}
               <span>
@@ -282,47 +282,86 @@ function AdminConsoleInner() {
     {
       id: "services",
       label: "เว็บไซต์บริการ",
-      icon: <Globe className="h-4 w-4 shrink-0" />,
+      icon: <Globe className="h-3.5 w-3.5 shrink-0" />,
       count: hubData?.services.length,
     },
     {
       id: "members",
       label: "ทำเนียบสโมสรฯ",
-      icon: <Users className="h-4 w-4 shrink-0" />,
+      icon: <Users className="h-3.5 w-3.5 shrink-0" />,
       count: hubData?.members.length,
     },
     {
       id: "config",
       label: "เนื้อหา & ติดต่อ",
-      icon: <Settings className="h-4 w-4 shrink-0" />,
+      icon: <Settings className="h-3.5 w-3.5 shrink-0" />,
     },
     {
       id: "security",
       label: "ตั้งค่าระบบ",
-      icon: <KeyRound className="h-4 w-4 shrink-0" />,
+      icon: <KeyRound className="h-3.5 w-3.5 shrink-0" />,
     },
   ];
 
   return (
-    <div className="min-h-screen bg-[#F4F4F0] text-[#080B11] flex flex-col">
-      {/* Clean Sticky Top Header & Navigation */}
-      <header className="sticky top-0 z-30 bg-white border-b border-[#080B11]/10">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
-          <div className="flex items-center gap-2.5 min-w-0">
+    <div className="min-h-screen bg-white text-[#080B11] flex flex-col">
+      {/* Balanced Single-Row Sticky Top Header */}
+      <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200/80">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+          {/* Left: Brand */}
+          <div className="flex items-center gap-2 shrink-0">
             <img
               src="/assets/logo-text.svg"
               alt="SAMO SCI PSU"
               className="h-7 w-auto object-contain"
             />
-            <span className="bg-[#FFE600] text-[#080B11] px-1.5 py-0.5 font-mono text-[10px] font-bold">
+            <span className="rounded-full bg-[#FFE600] px-2 py-0.5 font-mono text-[10px] font-bold text-[#080B11]">
               CMS
             </span>
           </div>
 
-          <div className="flex items-center gap-2 shrink-0">
+          {/* Center: Desktop Nav Pills */}
+          <nav
+            role="tablist"
+            aria-label="หมวดหมู่การจัดการระบบหลังบ้าน"
+            className="hidden md:flex items-center gap-1"
+          >
+            {navItems.map((item) => {
+              const active = item.id === activeTab;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => handleSelectTab(item.id)}
+                  className={`inline-flex items-center gap-1.5 rounded-full px-3.5 py-1.5 font-display text-xs whitespace-nowrap transition-colors ${
+                    active
+                      ? "bg-[#080B11] text-white font-semibold"
+                      : "text-slate-600 hover:text-[#080B11] hover:bg-slate-100 font-medium"
+                  }`}
+                >
+                  {item.icon}
+                  <span>{item.label}</span>
+                  {typeof item.count === "number" && (
+                    <span
+                      className={`font-mono text-[11px] tabular-nums ${
+                        active ? "text-[#FFE600] font-bold" : "text-slate-400"
+                      }`}
+                    >
+                      {item.count}
+                    </span>
+                  )}
+                </button>
+              );
+            })}
+          </nav>
+
+          {/* Right: Site Link & Logout */}
+          <div className="flex items-center gap-1.5 shrink-0">
             <Link
               href="/"
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 font-display text-xs font-medium text-[#475569] hover:text-[#080B11] hover:bg-[#F4F4F0] transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-display text-xs font-medium text-slate-600 hover:text-[#080B11] hover:bg-slate-100 transition-colors"
             >
               <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
               <span>ดูหน้าเว็บ</span>
@@ -331,7 +370,7 @@ function AdminConsoleInner() {
             <button
               type="button"
               onClick={handleLogout}
-              className="inline-flex items-center gap-1.5 px-2.5 py-1.5 font-display text-xs font-medium text-[#64748B] hover:text-rose-600 hover:bg-rose-50 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg px-3 py-1.5 font-display text-xs font-medium text-slate-500 hover:text-rose-600 hover:bg-rose-50 transition-colors"
             >
               <LogOut className="h-3.5 w-3.5 shrink-0" />
               <span className="hidden sm:inline">ออกจากระบบ</span>
@@ -339,10 +378,11 @@ function AdminConsoleInner() {
           </div>
         </div>
 
+        {/* Mobile Nav Pills */}
         <nav
           role="tablist"
-          aria-label="หมวดหมู่การจัดการระบบหลังบ้าน"
-          className="mx-auto max-w-4xl px-4 sm:px-6 flex items-center gap-6 overflow-x-auto no-scrollbar border-t border-[#080B11]/[0.08]"
+          aria-label="หมวดหมู่การจัดการระบบหลังบ้านมือถือ"
+          className="md:hidden border-t border-slate-100 px-4 py-2 flex items-center gap-1.5 overflow-x-auto no-scrollbar"
         >
           {navItems.map((item) => {
             const active = item.id === activeTab;
@@ -353,20 +393,18 @@ function AdminConsoleInner() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => handleSelectTab(item.id)}
-                className={`shrink-0 inline-flex items-center gap-2 py-3 border-b-2 font-display text-xs sm:text-sm whitespace-nowrap transition-colors ${
+                className={`shrink-0 inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 font-display text-xs whitespace-nowrap transition-colors ${
                   active
-                    ? "border-[#080B11] font-semibold text-[#080B11]"
-                    : "border-transparent font-medium text-[#64748B] hover:text-[#080B11]"
+                    ? "bg-[#080B11] text-white font-semibold"
+                    : "text-slate-600 hover:text-[#080B11] hover:bg-slate-100 font-medium"
                 }`}
               >
                 {item.icon}
                 <span>{item.label}</span>
                 {typeof item.count === "number" && (
                   <span
-                    className={`font-mono text-[11px] tabular-nums px-1.5 py-0.5 ${
-                      active
-                        ? "bg-[#FFE600] text-[#080B11] font-bold"
-                        : "bg-[#F4F4F0] text-[#64748B]"
+                    className={`font-mono text-[11px] tabular-nums ${
+                      active ? "text-[#FFE600] font-bold" : "text-slate-400"
                     }`}
                   >
                     {item.count}
@@ -385,7 +423,7 @@ function AdminConsoleInner() {
           aria-live="polite"
           className="fixed top-4 right-4 z-50 max-w-sm"
         >
-          <div className="flex items-center gap-2.5 border border-[#080B11] bg-[#080B11] px-4 py-3 text-sm text-white shadow-xl">
+          <div className="flex items-center gap-2.5 rounded-xl bg-[#080B11] px-4 py-3 text-sm text-white shadow-xl">
             {toast.type === "success" ? (
               <CheckCircle2 className="h-4 w-4 shrink-0 text-[#FFE600]" />
             ) : (
@@ -396,25 +434,25 @@ function AdminConsoleInner() {
         </div>
       )}
 
-      {/* Workspace */}
+      {/* Clean Pure-White Workspace */}
       <main className="flex-1 min-w-0">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 py-7 sm:py-8">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 py-8 sm:py-10">
           {/* Active Tab Content */}
           {!hubData ? (
             loadError ? (
-              <div className="border border-[#080B11]/10 bg-white p-8 text-center space-y-4">
+              <div className="rounded-xl border border-slate-200 bg-slate-50/50 p-8 text-center space-y-4">
                 <p className="text-sm font-medium text-rose-700">{loadError}</p>
                 <button
                   type="button"
                   onClick={() => void loadHubData()}
-                  className="inline-flex items-center gap-2 bg-[#080B11] px-5 py-2.5 font-display text-xs font-semibold text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] transition-colors"
+                  className="inline-flex items-center gap-2 rounded-lg bg-[#080B11] px-5 py-2.5 font-display text-xs font-semibold text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] transition-colors"
                 >
                   <span>ลองโหลดใหม่</span>
                 </button>
               </div>
             ) : (
-              <div className="border border-[#080B11]/10 bg-white py-16 flex items-center justify-center text-[#080B11] gap-2">
-                <Loader2 className="h-5 w-5 animate-spin" />
+              <div className="py-20 flex items-center justify-center text-slate-500 gap-2.5">
+                <Loader2 className="h-5 w-5 animate-spin text-[#080B11]" />
                 <span className="font-display text-sm font-medium">
                   กำลังโหลดข้อมูล...
                 </span>
@@ -493,7 +531,7 @@ export default function AdminPage() {
   return (
     <Suspense
       fallback={
-        <div className="min-h-screen bg-[#F4F4F0] flex items-center justify-center text-[#080B11]">
+        <div className="min-h-screen bg-white flex items-center justify-center text-[#080B11]">
           <Loader2 className="h-6 w-6 animate-spin" />
         </div>
       }
