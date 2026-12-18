@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
   ArrowLeft,
+  BookOpen,
   CheckCircle2,
   Eye,
   EyeOff,
@@ -17,6 +18,7 @@ import {
   Users,
   XCircle,
 } from "lucide-react";
+import { AdminGuideDrawer } from "@/components/admin/AdminGuideDrawer";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { MembersTab } from "@/components/admin/MembersTab";
 import { SecurityTab } from "@/components/admin/SecurityTab";
@@ -46,6 +48,7 @@ function AdminConsoleInner() {
   const [loadError, setLoadError] = useState<string | null>(null);
   const [configDirty, setConfigDirty] = useState(false);
   const [pendingTab, setPendingTab] = useState<AdminTab | null>(null);
+  const [guideOpen, setGuideOpen] = useState(false);
   const [toast, setToast] = useState<{
     type: "success" | "error";
     text: string;
@@ -362,6 +365,15 @@ function AdminConsoleInner() {
 
         {/* Bottom Actions */}
         <div className="px-3 py-3 border-t border-slate-200/60 space-y-1 shrink-0">
+          <button
+            type="button"
+            onClick={() => setGuideOpen(true)}
+            className="w-full flex items-center gap-2.5 rounded-md px-3 py-2.5 font-display text-sm font-medium text-slate-600 hover:bg-slate-200/50 hover:text-slate-900 transition-colors"
+          >
+            <BookOpen className="h-4 w-4 shrink-0" />
+            <span>คู่มือการใช้งาน</span>
+          </button>
+
           <Link
             href="/"
             className="w-full flex items-center gap-2.5 rounded-md px-3 py-2.5 font-display text-sm font-medium text-slate-600 hover:bg-slate-200/50 hover:text-slate-900 transition-colors"
@@ -396,6 +408,16 @@ function AdminConsoleInner() {
           </div>
 
           <div className="flex items-center gap-1 shrink-0">
+            <button
+              type="button"
+              onClick={() => setGuideOpen(true)}
+              aria-label="คู่มือการใช้งาน"
+              title="คู่มือการใช้งาน"
+              className="inline-flex items-center justify-center rounded-md p-2 text-slate-500 hover:text-slate-900 hover:bg-slate-100 transition-colors"
+            >
+              <BookOpen className="h-4 w-4 shrink-0" />
+            </button>
+
             <Link
               href="/"
               className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-display text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
@@ -544,6 +566,11 @@ function AdminConsoleInner() {
           )}
         </div>
       </main>
+      <AdminGuideDrawer
+        open={guideOpen}
+        initialSection={activeTab}
+        onClose={() => setGuideOpen(false)}
+      />
       <ConfirmDialog
         open={Boolean(pendingTab)}
         tone="warning"
