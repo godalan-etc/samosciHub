@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
-import { BookOpen, CheckCircle2, X } from "lucide-react";
+import { BookOpen, Check, RotateCcw, X } from "lucide-react";
 
 type GuideSectionId =
   | "services"
@@ -17,11 +17,41 @@ interface AdminGuideDrawerProps {
 }
 
 const GUIDE_TABS: { id: GuideSectionId; label: string }[] = [
-  { id: "services", label: "เว็บไซต์บริการ" },
-  { id: "members", label: "ทำเนียบสโมสรฯ" },
-  { id: "config", label: "เนื้อหา & ติดต่อ" },
-  { id: "security", label: "ตั้งค่าระบบ" },
-  { id: "handover", label: "ส่งต่อรุ่นถัดไป" },
+  { id: "services", label: "บริการ" },
+  { id: "members", label: "ทำเนียบ" },
+  { id: "config", label: "เนื้อหา" },
+  { id: "security", label: "ตั้งค่า" },
+  { id: "handover", label: "ส่งต่อรุ่น" },
+];
+
+const HANDOVER_STORAGE_KEY = "samosci_handover_checklist_v1";
+
+const HANDOVER_STEPS: { id: string; title: string; desc: string }[] = [
+  {
+    id: "backup-json",
+    title: "1. สำรองข้อมูลชุดปัจจุบันเก็บไว้ก่อน",
+    desc: "ไปที่ ตั้งค่าระบบ > สำรองข้อมูล (JSON) เพื่อดาวน์โหลดไฟล์สำรองของรุ่นก่อนหน้าเก็บไว้ในไดรฟ์กลางของสโมสร",
+  },
+  {
+    id: "rotate-password",
+    title: "2. เปลี่ยนรหัสผ่านผู้ดูแลระบบสำหรับรุ่นใหม่",
+    desc: "ไปที่ ตั้งค่าระบบ > เปลี่ยนรหัสผ่าน แล้วส่งต่อรหัสใหม่ให้แอดมิน/ฝ่ายประชาสัมพันธ์ชุดใหม่เท่านั้น",
+  },
+  {
+    id: "import-members",
+    title: "3. อัปเดตทำเนียบสโมสรฯ รุ่นใหม่และอัปโหลดรูปจริง",
+    desc: "นำเข้ารายชื่อรุ่นใหม่ผ่านไฟล์ CSV (แบบแทนที่ทั้งหมด) แล้วทยอยอัปโหลดรูปโปรไฟล์จริงในหน้า ทำเนียบสโมสรฯ",
+  },
+  {
+    id: "update-line-services",
+    title: "4. เพิ่มรุ่น LINE ใหม่และตรวจลิงก์บริการ",
+    desc: "เพิ่มรุ่น LINE ใหม่ใน เนื้อหา & ติดต่อ (SCI PSU XX) และตรวจสอบลิงก์/สถานะในหน้า เว็บไซต์บริการ ให้เป็นปัจจุบัน",
+  },
+  {
+    id: "qa-live-site",
+    title: "5. เปิดดูหน้าเว็บจริงทั้งบนคอมพิวเตอร์และมือถือ",
+    desc: "กดปุ่ม ดูหน้าเว็บ ด้านล่างซ้ายของเมนูเพื่อตรวจเช็กความถูกต้องของการ์ดทำเนียบ ลิงก์บริการ และช่องทางติดต่อทั้งหมด",
+  },
 ];
 
 export function AdminGuideDrawer({
@@ -30,6 +60,23 @@ export function AdminGuideDrawer({
   onClose,
 }: AdminGuideDrawerProps) {
   const [section, setSection] = useState<GuideSectionId>(initialSection);
+  const [checkedIds, setCheckedIds] = useState<string[]>([]);
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(HANDOVER_STORAGE_KEY);
+      if (saved) {
+        const parsed = JSON.parse(saved) as unknown;
+        if (Array.isArray(parsed)) {
+          setCheckedIds(
+            parsed.filter((item): item is string => typeof item === "string")
+          );
+        }
+      }
+    } catch {
+      // Ignore storage access errors
+    }
+  }, []);
 
   useEffect(() => {
     if (open) {
@@ -52,6 +99,26 @@ export function AdminGuideDrawer({
       window.removeEventListener("keydown", onKeyDown);
     };
   }, [open, onClose]);
+
+  const persistChecked = (next: string[]) => {
+    setCheckedIds(next);
+    try {
+      window.localStorage.setItem(HANDOVER_STORAGE_KEY, JSON.stringify(next));
+    } catch {
+      // Ignore storage access errors
+    }
+  };
+
+  const toggleStep = (id: string) => {
+    const next = checkedIds.includes(id)
+      ? checkedIds.filter((item) => item !== id)
+      : [...checkedIds, id];
+    persistChecked(next);
+  };
+
+  const resetChecklist = () => {
+    persistChecked([]);
+  };
 
   if (!open) return null;
 
@@ -92,11 +159,11 @@ export function AdminGuideDrawer({
           </button>
         </div>
 
-        {/* 5-Tab Section Selector */}
+        {/* Single-Row 5-Tab Section Selector */}
         <div
           role="tablist"
           aria-label="หมวดหมู่คู่มือการใช้งาน"
-          className="px-6 py-3 border-b border-slate-100 flex flex-wrap items-center gap-1.5 shrink-0"
+          className="px-6 py-3 border-b border-slate-100 flex items-center gap-1 overflow-x-auto no-scrollbar shrink-0"
         >
           {GUIDE_TABS.map((tab) => {
             const active = section === tab.id;
@@ -107,7 +174,7 @@ export function AdminGuideDrawer({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setSection(tab.id)}
-                className={`rounded-md px-3 py-1.5 font-display text-xs sm:text-sm transition-colors ${
+                className={`shrink-0 whitespace-nowrap rounded-md px-3 py-1.5 font-display text-sm transition-colors ${
                   active
                     ? "bg-slate-100 text-slate-900 font-semibold"
                     : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 font-medium"
@@ -122,11 +189,11 @@ export function AdminGuideDrawer({
         {/* Guide Content */}
         <div
           role="tabpanel"
-          className="flex-1 overflow-y-auto p-6 space-y-5 text-sm text-slate-600 leading-relaxed"
+          className="flex-1 overflow-y-auto p-6 text-sm text-slate-600 leading-relaxed"
         >
           {section === "services" && (
-            <>
-              <div className="space-y-1">
+            <div className="divide-y divide-slate-100">
+              <div className="pb-4 space-y-1">
                 <h3 className="font-display text-base font-bold text-[#080B11]">
                   การจัดการเว็บไซต์บริการ
                 </h3>
@@ -135,7 +202,7 @@ export function AdminGuideDrawer({
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4 space-y-2.5">
+              <div className="py-4 space-y-2">
                 <p className="font-display text-sm font-semibold text-[#080B11]">
                   ขั้นตอนหลัก
                 </p>
@@ -158,7 +225,7 @@ export function AdminGuideDrawer({
                 </ul>
               </div>
 
-              <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4 space-y-2.5">
+              <div className="pt-4 space-y-2">
                 <p className="font-display text-sm font-semibold text-[#080B11]">
                   สถานะและการอัปโหลดรูปภาพ
                 </p>
@@ -179,12 +246,12 @@ export function AdminGuideDrawer({
                   </li>
                 </ul>
               </div>
-            </>
+            </div>
           )}
 
           {section === "members" && (
-            <>
-              <div className="space-y-1">
+            <div className="divide-y divide-slate-100">
+              <div className="pb-4 space-y-1">
                 <h3 className="font-display text-base font-bold text-[#080B11]">
                   การจัดการทำเนียบสโมสรฯ
                 </h3>
@@ -193,7 +260,7 @@ export function AdminGuideDrawer({
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4 space-y-2.5">
+              <div className="py-4 space-y-2">
                 <p className="font-display text-sm font-semibold text-[#080B11]">
                   การแบ่งกลุ่มและการกรองรายชื่อ
                 </p>
@@ -212,7 +279,7 @@ export function AdminGuideDrawer({
                 </ul>
               </div>
 
-              <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4 space-y-2.5">
+              <div className="pt-4 space-y-2">
                 <p className="font-display text-sm font-semibold text-[#080B11]">
                   รูปโปรไฟล์และการนำเข้าแบบกลุ่ม
                 </p>
@@ -231,12 +298,12 @@ export function AdminGuideDrawer({
                   </li>
                 </ul>
               </div>
-            </>
+            </div>
           )}
 
           {section === "config" && (
-            <>
-              <div className="space-y-1">
+            <div className="divide-y divide-slate-100">
+              <div className="pb-4 space-y-1">
                 <h3 className="font-display text-base font-bold text-[#080B11]">
                   การแก้ไขเนื้อหา &amp; ช่องทางติดต่อ
                 </h3>
@@ -245,7 +312,7 @@ export function AdminGuideDrawer({
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4 space-y-2.5">
+              <div className="py-4 space-y-2">
                 <p className="font-display text-sm font-semibold text-[#080B11]">
                   หมวดย่อยทั้ง 4 แท็บ
                 </p>
@@ -265,7 +332,7 @@ export function AdminGuideDrawer({
                 </ul>
               </div>
 
-              <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4 space-y-2.5">
+              <div className="pt-4 space-y-2">
                 <p className="font-display text-sm font-semibold text-[#080B11]">
                   แนวทางเวลาตอบกลับและการบันทึก
                 </p>
@@ -282,12 +349,12 @@ export function AdminGuideDrawer({
                   </li>
                 </ul>
               </div>
-            </>
+            </div>
           )}
 
           {section === "security" && (
-            <>
-              <div className="space-y-1">
+            <div className="divide-y divide-slate-100">
+              <div className="pb-4 space-y-1">
                 <h3 className="font-display text-base font-bold text-[#080B11]">
                   การใช้งานหน้าตั้งค่าระบบ
                 </h3>
@@ -296,7 +363,7 @@ export function AdminGuideDrawer({
                 </p>
               </div>
 
-              <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4 space-y-2.5">
+              <div className="py-4 space-y-2">
                 <p className="font-display text-sm font-semibold text-[#080B11]">
                   รหัสผ่านผู้ดูแลระบบ
                 </p>
@@ -312,7 +379,7 @@ export function AdminGuideDrawer({
                 </ul>
               </div>
 
-              <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4 space-y-2.5">
+              <div className="pt-4 space-y-2">
                 <p className="font-display text-sm font-semibold text-[#080B11]">
                   นำเข้า CSV และสำรองข้อมูล JSON
                 </p>
@@ -329,58 +396,85 @@ export function AdminGuideDrawer({
                   </li>
                 </ul>
               </div>
-            </>
+            </div>
           )}
 
           {section === "handover" && (
-            <>
-              <div className="space-y-1">
-                <h3 className="font-display text-base font-bold text-[#080B11]">
-                  เช็กลิสต์ส่งต่อระบบให้กรรมการรุ่นถัดไป
-                </h3>
-                <p className="text-sm text-slate-500">
-                  ทำตาม 5 ขั้นตอนตามลำดับเพื่อให้เปลี่ยนผ่านข้อมูลประจำปีได้อย่างปลอดภัย
-                </p>
+            <div className="space-y-4">
+              <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-100">
+                <div className="space-y-1">
+                  <h3 className="font-display text-base font-bold text-[#080B11]">
+                    เช็กลิสต์ส่งต่อระบบให้กรรมการรุ่นถัดไป
+                  </h3>
+                  <p className="text-sm text-slate-500">
+                    คลิกติ๊กแต่ละข้อเมื่อทำเสร็จ (สถานะถูกบันทึกไว้ในเครื่องนี้)
+                  </p>
+                </div>
+
+                <div className="flex items-center gap-2 shrink-0">
+                  <span className="rounded-full bg-slate-100 px-2.5 py-0.5 font-mono text-xs font-semibold tabular-nums text-slate-700">
+                    {checkedIds.length} / {HANDOVER_STEPS.length}
+                  </span>
+                  {checkedIds.length > 0 && (
+                    <button
+                      type="button"
+                      onClick={resetChecklist}
+                      aria-label="รีเซ็ตเช็กลิสต์"
+                      title="รีเซ็ตเช็กลิสต์"
+                      className="inline-flex items-center gap-1 rounded-md px-2 py-1 font-display text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+                    >
+                      <RotateCcw className="h-3.5 w-3.5" />
+                      <span>รีเซ็ต</span>
+                    </button>
+                  )}
+                </div>
               </div>
 
-              <ol className="space-y-2.5">
-                {[
-                  {
-                    title: "1. สำรองข้อมูลชุดปัจจุบันเก็บไว้ก่อน",
-                    desc: "เข้าไปที่ ตั้งค่าระบบ > สำรองข้อมูล (JSON) เพื่อดาวน์โหลดไฟล์สำรองของรุ่นก่อนหน้าเก็บไว้ในไดรฟ์กลางของสโมสร",
-                  },
-                  {
-                    title: "2. เปลี่ยนรหัสผ่านผู้ดูแลระบบสำหรับรุ่นใหม่",
-                    desc: "เข้าไปที่ ตั้งค่าระบบ > เปลี่ยนรหัสผ่าน แล้วส่งต่อรหัสใหม่ให้แอดมิน/ฝ่ายประชาสัมพันธ์ชุดใหม่เท่านั้น",
-                  },
-                  {
-                    title: "3. อัปเดตทำเนียบสโมสรฯ รุ่นใหม่และอัปโหลดรูปจริง",
-                    desc: "นำเข้ารายชื่อรุ่นใหม่ผ่านไฟล์ CSV (แบบแทนที่ทั้งหมด) แล้วทยอยอัปโหลดรูปโปรไฟล์จริงในหน้า ทำเนียบสโมสรฯ",
-                  },
-                  {
-                    title: "4. เพิ่มรุ่น LINE ใหม่และตรวจลิงก์บริการ",
-                    desc: "เพิ่มรุ่น LINE ใหม่ใน เนื้อหา & ติดต่อ (SCI PSU XX) และตรวจสอบลิงก์/สถานะในหน้า เว็บไซต์บริการ ให้เป็นปัจจุบัน",
-                  },
-                  {
-                    title: "5. เปิดดูหน้าเว็บจริงทั้งบนคอมพิวเตอร์และมือถือ",
-                    desc: "กดปุ่ม ดูหน้าเว็บ ด้านล่างซ้ายของเมนูเพื่อตรวจเช็กความถูกต้องของการ์ดทำเนียบ ลิงก์บริการ และช่องทางติดต่อทั้งหมด",
-                  },
-                ].map((step) => (
-                  <li
-                    key={step.title}
-                    className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4 space-y-1"
-                  >
-                    <p className="flex items-center gap-2 font-display text-sm font-bold text-[#080B11]">
-                      <CheckCircle2 className="h-4 w-4 text-emerald-600 shrink-0" />
-                      <span>{step.title}</span>
-                    </p>
-                    <p className="text-xs sm:text-sm text-slate-600 pl-6">
-                      {step.desc}
-                    </p>
-                  </li>
-                ))}
-              </ol>
-            </>
+              <div className="divide-y divide-slate-100">
+                {HANDOVER_STEPS.map((step) => {
+                  const done = checkedIds.includes(step.id);
+                  return (
+                    <button
+                      key={step.id}
+                      type="button"
+                      role="checkbox"
+                      aria-checked={done}
+                      onClick={() => toggleStep(step.id)}
+                      className="w-full py-3.5 text-left flex items-start gap-3.5 group hover:bg-slate-50/70 -mx-2 px-2 rounded-lg transition-colors"
+                    >
+                      <span
+                        className={`mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-md border transition-colors ${
+                          done
+                            ? "border-emerald-600 bg-emerald-600 text-white"
+                            : "border-slate-300 bg-white group-hover:border-slate-400"
+                        }`}
+                      >
+                        {done && <Check className="h-3.5 w-3.5" />}
+                      </span>
+
+                      <span className="min-w-0 flex-1 space-y-0.5">
+                        <span
+                          className={`block font-display text-sm font-semibold transition-colors ${
+                            done
+                              ? "line-through text-slate-400"
+                              : "text-[#080B11]"
+                          }`}
+                        >
+                          {step.title}
+                        </span>
+                        <span
+                          className={`block text-sm transition-colors ${
+                            done ? "text-slate-400" : "text-slate-500"
+                          }`}
+                        >
+                          {step.desc}
+                        </span>
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
           )}
         </div>
 
