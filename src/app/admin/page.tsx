@@ -13,7 +13,6 @@ import {
   Loader2,
   Lock,
   LogOut,
-  RefreshCw,
   Settings,
   Users,
   XCircle,
@@ -45,7 +44,6 @@ function AdminConsoleInner() {
   );
   const [hubData, setHubData] = useState<PublicHubData | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
-  const [refreshing, setRefreshing] = useState(false);
   const [configDirty, setConfigDirty] = useState(false);
   const [pendingTab, setPendingTab] = useState<AdminTab | null>(null);
   const [toast, setToast] = useState<{
@@ -75,7 +73,6 @@ function AdminConsoleInner() {
 
   const loadHubData = useCallback(async () => {
     setLoadError(null);
-    setRefreshing(true);
     try {
       const res = await fetch("/api/hub", { cache: "no-store" });
       if (!res.ok) {
@@ -88,8 +85,6 @@ function AdminConsoleInner() {
     } catch {
       setLoadError("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์เพื่อโหลดข้อมูลได้");
       notify("error", "โหลดข้อมูลเว็บไซต์ไม่สำเร็จ");
-    } finally {
-      setRefreshing(false);
     }
   }, [notify]);
 
@@ -298,28 +293,21 @@ function AdminConsoleInner() {
     },
     {
       id: "config",
-      label: "เนื้อหา & ช่องทางติดต่อ",
+      label: "เนื้อหา & ติดต่อ",
       icon: <Settings className="h-4 w-4 shrink-0" />,
     },
     {
       id: "security",
-      label: "ความปลอดภัย & สำรองข้อมูล",
+      label: "ตั้งค่าระบบ",
       icon: <KeyRound className="h-4 w-4 shrink-0" />,
     },
   ];
-
-  const formattedUpdatedAt = hubData?.updatedAt
-    ? new Intl.DateTimeFormat("th-TH", {
-        dateStyle: "medium",
-        timeStyle: "short",
-      }).format(new Date(hubData.updatedAt))
-    : null;
 
   return (
     <div className="min-h-screen bg-[#F4F4F0] text-[#080B11] flex flex-col">
       {/* Clean Sticky Top Header & Navigation */}
       <header className="sticky top-0 z-30 bg-white border-b border-[#080B11]/10">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-4">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 h-14 flex items-center justify-between gap-4">
           <div className="flex items-center gap-2.5 min-w-0">
             <img
               src="/assets/logo-text.svg"
@@ -331,35 +319,13 @@ function AdminConsoleInner() {
             </span>
           </div>
 
-          <div className="flex items-center gap-2 sm:gap-3 shrink-0">
-            {formattedUpdatedAt && (
-              <span className="hidden md:inline text-xs text-[#64748B]">
-                อัปเดตล่าสุด {formattedUpdatedAt}
-              </span>
-            )}
-
-            {hubData && (
-              <button
-                type="button"
-                disabled={refreshing}
-                onClick={() => void loadHubData()}
-                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 font-display text-xs font-medium text-[#475569] hover:text-[#080B11] hover:bg-[#F4F4F0] disabled:opacity-50 transition-colors"
-              >
-                <RefreshCw
-                  className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`}
-                />
-                <span className="hidden sm:inline">
-                  {refreshing ? "กำลังโหลด..." : "รีเฟรช"}
-                </span>
-              </button>
-            )}
-
+          <div className="flex items-center gap-2 shrink-0">
             <Link
               href="/"
               className="inline-flex items-center gap-1.5 px-2.5 py-1.5 font-display text-xs font-medium text-[#475569] hover:text-[#080B11] hover:bg-[#F4F4F0] transition-colors"
             >
               <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
-              <span>หน้าเว็บจริง</span>
+              <span>ดูหน้าเว็บ</span>
             </Link>
 
             <button
@@ -376,7 +342,7 @@ function AdminConsoleInner() {
         <nav
           role="tablist"
           aria-label="หมวดหมู่การจัดการระบบหลังบ้าน"
-          className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 flex items-center gap-6 overflow-x-auto no-scrollbar border-t border-[#080B11]/[0.08]"
+          className="mx-auto max-w-4xl px-4 sm:px-6 flex items-center gap-6 overflow-x-auto no-scrollbar border-t border-[#080B11]/[0.08]"
         >
           {navItems.map((item) => {
             const active = item.id === activeTab;
@@ -430,9 +396,9 @@ function AdminConsoleInner() {
         </div>
       )}
 
-      {/* Full-Width Airy Workspace */}
+      {/* Workspace */}
       <main className="flex-1 min-w-0">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8 py-6 sm:py-8">
+        <div className="mx-auto max-w-4xl px-4 sm:px-6 py-7 sm:py-8">
           {/* Active Tab Content */}
           {!hubData ? (
             loadError ? (
@@ -493,6 +459,9 @@ function AdminConsoleInner() {
                 <SecurityTab
                   hubData={hubData}
                   onHubRestored={(restored) => setHubData(restored)}
+                  onMembersUpdated={(members) =>
+                    setHubData((prev) => (prev ? { ...prev, members } : prev))
+                  }
                   onNotify={notify}
                 />
               )}
