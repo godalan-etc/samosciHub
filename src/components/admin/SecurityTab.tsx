@@ -71,7 +71,7 @@ export function SecurityTab({
   const restoreInputRef = useRef<HTMLInputElement | null>(null);
 
   const [confirmAction, setConfirmAction] = useState<
-    null | "csv-replace" | "json-restore"
+    null | "csv-replace" | "json-restore" | "password-change"
   >(null);
 
   const trimmedNewPassword = newPassword.trim();
@@ -104,7 +104,7 @@ export function SecurityTab({
     if (restoreInputRef.current) restoreInputRef.current.value = "";
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
+  const handlePasswordFormSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (!hasMinLength) {
       onNotify("error", "รหัสผ่านใหม่ต้องมีอย่างน้อย 6 ตัวอักษร");
@@ -114,7 +114,10 @@ export function SecurityTab({
       onNotify("error", "รหัสผ่านใหม่และการยืนยันรหัสผ่านไม่ตรงกัน");
       return;
     }
+    setConfirmAction("password-change");
+  };
 
+  const executePasswordChange = async () => {
     setSaving(true);
     try {
       const res = await fetch("/api/auth", {
@@ -136,6 +139,7 @@ export function SecurityTab({
       onNotify("error", "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้");
     } finally {
       setSaving(false);
+      setConfirmAction(null);
     }
   };
 
@@ -381,15 +385,9 @@ export function SecurityTab({
 
             <div className="flex items-center sm:justify-end shrink-0">
               {passwordFormOpen ? (
-                <button
-                  type="button"
-                  disabled={saving}
-                  onClick={resetPasswordForm}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 py-2 font-display text-sm font-medium text-slate-600 hover:border-slate-300 hover:text-slate-900 transition-colors"
-                >
-                  <X className="h-4 w-4" />
-                  <span>ยกเลิก</span>
-                </button>
+                <span className="inline-flex items-center rounded-md bg-slate-100 px-2.5 py-1 font-display text-xs font-medium text-slate-600">
+                  กำลังแก้ไข
+                </span>
               ) : (
                 <button
                   type="button"
@@ -405,7 +403,7 @@ export function SecurityTab({
 
           {passwordFormOpen && (
             <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-5">
-              <form onSubmit={handleSubmit} className="space-y-4">
+              <form onSubmit={handlePasswordFormSubmit} className="space-y-4">
                 <div>
                   <label
                     htmlFor="sec-current-password"
@@ -526,7 +524,11 @@ export function SecurityTab({
                     <button
                       type="submit"
                       disabled={!canSubmitPassword}
-                      className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 font-display text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-45 transition-colors"
+                      className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 font-display text-sm font-semibold transition-colors ${
+                        canSubmitPassword
+                          ? "bg-slate-900 text-white hover:bg-slate-800"
+                          : "bg-slate-100 text-slate-400 cursor-not-allowed"
+                      }`}
                     >
                       {saving ? (
                         <Loader2 className="h-4 w-4 animate-spin" />
@@ -882,32 +884,42 @@ export function SecurityTab({
 
       <ConfirmDialog
         open={confirmAction !== null}
-        tone="danger"
+        tone={confirmAction === "password-change" ? "warning" : "danger"}
         busy={
-          confirmAction === "csv-replace"
-            ? importingCsv
-            : confirmAction === "json-restore"
-              ? restoring
-              : false
+          confirmAction === "password-change"
+            ? saving
+            : confirmAction === "csv-replace"
+              ? importingCsv
+              : confirmAction === "json-restore"
+                ? restoring
+                : false
         }
         title={
-          confirmAction === "csv-replace"
-            ? "ยืนยันแทนที่รายชื่อทำเนียบทั้งหมด?"
-            : "ยืนยันกู้คืนข้อมูลทั้งระบบ?"
+          confirmAction === "password-change"
+            ? "ยืนยันเปลี่ยนรหัสผ่านผู้ดูแลระบบ?"
+            : confirmAction === "csv-replace"
+              ? "ยืนยันแทนที่รายชื่อทำเนียบทั้งหมด?"
+              : "ยืนยันกู้คืนข้อมูลทั้งระบบ?"
         }
         description={
-          confirmAction === "csv-replace"
-            ? `รายชื่อสมาชิกเดิมทั้งหมด ${hubData.members.length} คนจะถูกลบและแทนที่ด้วยข้อมูลใหม่ ${csvParsedRows.length} คนจากไฟล์ ${csvFileName}`
-            : `ข้อมูลหน้าเว็บ ทำเนียบ และบริการทั้งหมดจะถูกเขียนทับด้วยไฟล์ ${restoreFileName} ทันที (ไม่เปลี่ยนรหัสผ่านแอดมิน)`
+          confirmAction === "password-change"
+            ? "กรุณาจดบันทึกรหัสผ่านใหม่ไว้ในที่ปลอดภัย หลังบันทึกแล้วรหัสผ่านเดิมจะไม่สามารถใช้เข้าสู่ระบบได้อีก"
+            : confirmAction === "csv-replace"
+              ? `รายชื่อสมาชิกเดิมทั้งหมด ${hubData.members.length} คนจะถูกลบและแทนที่ด้วยข้อมูลใหม่ ${csvParsedRows.length} คนจากไฟล์ ${csvFileName}`
+              : `ข้อมูลหน้าเว็บ ทำเนียบ และบริการทั้งหมดจะถูกเขียนทับด้วยไฟล์ ${restoreFileName} ทันที (ไม่เปลี่ยนรหัสผ่านแอดมิน)`
         }
         confirmLabel={
-          confirmAction === "csv-replace"
-            ? "ยืนยันแทนที่ทั้งหมด"
-            : "ยืนยันกู้คืนข้อมูล"
+          confirmAction === "password-change"
+            ? "ยืนยันเปลี่ยนรหัสผ่าน"
+            : confirmAction === "csv-replace"
+              ? "ยืนยันแทนที่ทั้งหมด"
+              : "ยืนยันกู้คืนข้อมูล"
         }
         onCancel={() => setConfirmAction(null)}
         onConfirm={() => {
-          if (confirmAction === "csv-replace") {
+          if (confirmAction === "password-change") {
+            void executePasswordChange();
+          } else if (confirmAction === "csv-replace") {
             void handleConfirmCsvImport();
           } else if (confirmAction === "json-restore") {
             void handleConfirmRestore();
