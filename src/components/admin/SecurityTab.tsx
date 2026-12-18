@@ -45,6 +45,7 @@ export function SecurityTab({
   onMembersUpdated,
   onNotify,
 }: SecurityTabProps) {
+  const [passwordFormOpen, setPasswordFormOpen] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
   const [newPassword, setNewPassword] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
@@ -79,6 +80,14 @@ export function SecurityTab({
   const passwordsMatch = hasConfirmInput && newPassword === confirmPassword;
   const canSubmitPassword =
     currentPassword.length > 0 && hasMinLength && passwordsMatch && !saving;
+
+  const resetPasswordForm = () => {
+    setCurrentPassword("");
+    setNewPassword("");
+    setConfirmPassword("");
+    setShowPasswords(false);
+    setPasswordFormOpen(false);
+  };
 
   const resetCsvSelection = () => {
     setCsvFileName("");
@@ -121,10 +130,7 @@ export function SecurityTab({
         onNotify("error", data.error || "เปลี่ยนรหัสผ่านไม่สำเร็จ");
         return;
       }
-      setCurrentPassword("");
-      setNewPassword("");
-      setConfirmPassword("");
-      setShowPasswords(false);
+      resetPasswordForm();
       onNotify("success", data.message || "เปลี่ยนรหัสผ่านแอดมินเรียบร้อยแล้ว");
     } catch {
       onNotify("error", "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้");
@@ -358,169 +364,208 @@ export function SecurityTab({
         </p>
       </div>
 
-      {/* 2-Column Settings Sections */}
+      {/* Uniform 3-Row Settings Sections */}
       <div className="divide-y divide-slate-200/80">
         {/* 1. Password Change Section */}
-        <section className="py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
-          <div className="lg:col-span-4 space-y-1.5">
-            <h2 className="font-display text-base font-bold text-[#080B11]">
-              รหัสผ่านผู้ดูแลระบบ
-            </h2>
-            <p className="text-sm text-slate-500 leading-relaxed">
-              เปลี่ยนรหัสผ่านสำหรับการเข้าสู่ระบบหลังบ้าน
-              หรือส่งต่อให้กรรมการรุ่นถัดไป
-            </p>
+        <section className="py-7 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1 max-w-md">
+              <h2 className="font-display text-base font-bold text-[#080B11]">
+                รหัสผ่านผู้ดูแลระบบ
+              </h2>
+              <p className="text-sm text-slate-500 leading-relaxed">
+                เปลี่ยนรหัสผ่านสำหรับการเข้าสู่ระบบหลังบ้าน
+                หรือส่งต่อให้กรรมการรุ่นถัดไป
+              </p>
+            </div>
+
+            <div className="flex items-center sm:justify-end shrink-0">
+              {passwordFormOpen ? (
+                <button
+                  type="button"
+                  disabled={saving}
+                  onClick={resetPasswordForm}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 py-2 font-display text-sm font-medium text-slate-600 hover:border-slate-300 hover:text-slate-900 transition-colors"
+                >
+                  <X className="h-4 w-4" />
+                  <span>ยกเลิก</span>
+                </button>
+              ) : (
+                <button
+                  type="button"
+                  onClick={() => setPasswordFormOpen(true)}
+                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-4 py-2 font-display text-sm font-medium text-slate-800 hover:border-slate-300 hover:bg-slate-50 transition-colors"
+                >
+                  <ShieldCheck className="h-4 w-4" />
+                  <span>เปลี่ยนรหัสผ่าน</span>
+                </button>
+              )}
+            </div>
           </div>
 
-          <div className="lg:col-span-8">
-            <form onSubmit={handleSubmit} className="space-y-4">
-              <div>
-                <label
-                  htmlFor="sec-current-password"
-                  className="block font-display text-sm font-semibold text-[#080B11] mb-1.5"
-                >
-                  รหัสผ่านปัจจุบัน
-                </label>
-                <div className="relative">
-                  <input
-                    id="sec-current-password"
-                    type={showPasswords ? "text" : "password"}
-                    autoComplete="current-password"
-                    required
-                    value={currentPassword}
-                    onChange={(e) => setCurrentPassword(e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 bg-slate-50/60 pl-3.5 pr-10 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPasswords((prev) => !prev)}
-                    aria-label={showPasswords ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"}
-                    title={showPasswords ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"}
-                    className="absolute right-2 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:text-slate-900 hover:bg-slate-200/60 transition-colors"
-                  >
-                    {showPasswords ? (
-                      <EyeOff className="h-4 w-4" />
-                    ) : (
-                      <Eye className="h-4 w-4" />
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+          {passwordFormOpen && (
+            <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-5">
+              <form onSubmit={handleSubmit} className="space-y-4">
                 <div>
                   <label
-                    htmlFor="sec-new-password"
+                    htmlFor="sec-current-password"
                     className="block font-display text-sm font-semibold text-[#080B11] mb-1.5"
                   >
-                    รหัสผ่านใหม่
+                    รหัสผ่านปัจจุบัน
                   </label>
-                  <input
-                    id="sec-new-password"
-                    type={showPasswords ? "text" : "password"}
-                    autoComplete="new-password"
-                    required
-                    value={newPassword}
-                    onChange={(e) => setNewPassword(e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
-                  />
-                </div>
-
-                <div>
-                  <label
-                    htmlFor="sec-confirm-password"
-                    className="block font-display text-sm font-semibold text-[#080B11] mb-1.5"
-                  >
-                    ยืนยันรหัสผ่านใหม่
-                  </label>
-                  <input
-                    id="sec-confirm-password"
-                    type={showPasswords ? "text" : "password"}
-                    autoComplete="new-password"
-                    required
-                    value={confirmPassword}
-                    onChange={(e) => setConfirmPassword(e.target.value)}
-                    className="w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
-                  />
-                </div>
-              </div>
-
-              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
-                {(newPassword.length > 0 || confirmPassword.length > 0) && (
-                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-                    <span
-                      className={`inline-flex items-center gap-1 ${
-                        hasMinLength ? "text-emerald-700" : "text-slate-500"
-                      }`}
+                  <div className="relative">
+                    <input
+                      id="sec-current-password"
+                      type={showPasswords ? "text" : "password"}
+                      autoComplete="current-password"
+                      required
+                      value={currentPassword}
+                      onChange={(e) => setCurrentPassword(e.target.value)}
+                      className="w-full rounded-lg border border-slate-200 bg-white pl-3.5 pr-10 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] transition-colors"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPasswords((prev) => !prev)}
+                      aria-label={showPasswords ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"}
+                      title={showPasswords ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"}
+                      className="absolute right-2 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:text-slate-900 hover:bg-slate-100 transition-colors"
                     >
-                      {hasMinLength ? (
-                        <Check className="h-3.5 w-3.5 shrink-0" />
+                      {showPasswords ? (
+                        <EyeOff className="h-4 w-4" />
                       ) : (
-                        <span className="inline-block h-1.5 w-1.5 rounded-full bg-slate-300 mx-1" />
+                        <Eye className="h-4 w-4" />
                       )}
-                      <span>อย่างน้อย 6 ตัวอักษร</span>
-                    </span>
+                    </button>
+                  </div>
+                </div>
 
-                    {hasConfirmInput && (
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                  <div>
+                    <label
+                      htmlFor="sec-new-password"
+                      className="block font-display text-sm font-semibold text-[#080B11] mb-1.5"
+                    >
+                      รหัสผ่านใหม่
+                    </label>
+                    <input
+                      id="sec-new-password"
+                      type={showPasswords ? "text" : "password"}
+                      autoComplete="new-password"
+                      required
+                      value={newPassword}
+                      onChange={(e) => setNewPassword(e.target.value)}
+                      className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] transition-colors"
+                    />
+                  </div>
+
+                  <div>
+                    <label
+                      htmlFor="sec-confirm-password"
+                      className="block font-display text-sm font-semibold text-[#080B11] mb-1.5"
+                    >
+                      ยืนยันรหัสผ่านใหม่
+                    </label>
+                    <input
+                      id="sec-confirm-password"
+                      type={showPasswords ? "text" : "password"}
+                      autoComplete="new-password"
+                      required
+                      value={confirmPassword}
+                      onChange={(e) => setConfirmPassword(e.target.value)}
+                      className="w-full rounded-lg border border-slate-200 bg-white px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] transition-colors"
+                    />
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                  {(newPassword.length > 0 || confirmPassword.length > 0) && (
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
                       <span
                         className={`inline-flex items-center gap-1 ${
-                          passwordsMatch ? "text-emerald-700" : "text-rose-600"
+                          hasMinLength ? "text-emerald-700" : "text-slate-500"
                         }`}
                       >
-                        {passwordsMatch ? (
+                        {hasMinLength ? (
                           <Check className="h-3.5 w-3.5 shrink-0" />
                         ) : (
-                          <X className="h-3.5 w-3.5 shrink-0" />
+                          <span className="inline-block h-1.5 w-1.5 rounded-full bg-slate-300 mx-1" />
                         )}
-                        <span>
-                          {passwordsMatch
-                            ? "รหัสผ่านตรงกัน"
-                            : "รหัสผ่านไม่ตรงกัน"}
-                        </span>
+                        <span>อย่างน้อย 6 ตัวอักษร</span>
                       </span>
-                    )}
-                  </div>
-                )}
 
-                <button
-                  type="submit"
-                  disabled={!canSubmitPassword}
-                  className="ml-auto inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 font-display text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-45 transition-colors"
-                >
-                  {saving ? (
-                    <Loader2 className="h-4 w-4 animate-spin" />
-                  ) : (
-                    <ShieldCheck className="h-4 w-4" />
+                      {hasConfirmInput && (
+                        <span
+                          className={`inline-flex items-center gap-1 ${
+                            passwordsMatch ? "text-emerald-700" : "text-rose-600"
+                          }`}
+                        >
+                          {passwordsMatch ? (
+                            <Check className="h-3.5 w-3.5 shrink-0" />
+                          ) : (
+                            <X className="h-3.5 w-3.5 shrink-0" />
+                          )}
+                          <span>
+                            {passwordsMatch
+                              ? "รหัสผ่านตรงกัน"
+                              : "รหัสผ่านไม่ตรงกัน"}
+                          </span>
+                        </span>
+                      )}
+                    </div>
                   )}
-                  <span>{saving ? "กำลังบันทึก..." : "บันทึกรหัสผ่านใหม่"}</span>
-                </button>
-              </div>
-            </form>
-          </div>
+
+                  <div className="flex items-center gap-2 ml-auto">
+                    <button
+                      type="button"
+                      disabled={saving}
+                      onClick={resetPasswordForm}
+                      className="rounded-lg border border-slate-200 bg-white px-4 py-2 font-display text-sm font-medium text-slate-600 hover:border-slate-300 hover:text-slate-900 transition-colors"
+                    >
+                      ยกเลิก
+                    </button>
+                    <button
+                      type="submit"
+                      disabled={!canSubmitPassword}
+                      className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 font-display text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-45 transition-colors"
+                    >
+                      {saving ? (
+                        <Loader2 className="h-4 w-4 animate-spin" />
+                      ) : (
+                        <ShieldCheck className="h-4 w-4" />
+                      )}
+                      <span>
+                        {saving ? "กำลังบันทึก..." : "บันทึกรหัสผ่านใหม่"}
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              </form>
+            </div>
+          )}
         </section>
 
         {/* 2. CSV Import / Export Members Section */}
-        <section className="py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
-          <div className="lg:col-span-4 space-y-1.5">
-            <h2 className="font-display text-base font-bold text-[#080B11]">
-              รายชื่อทำเนียบ (CSV)
-            </h2>
-            <p className="text-sm text-slate-500 leading-relaxed">
-              ส่งออกรายชื่อเป็นไฟล์ Excel/CSV
-              หรือนำเข้าชุดรายชื่อกรรมการรุ่นใหม่ทีละหลายคน
-            </p>
-          </div>
+        <section className="py-7 space-y-4">
+          <input
+            ref={csvInputRef}
+            type="file"
+            accept=".csv,text/csv"
+            onChange={handleCsvFileChange}
+            className="hidden"
+          />
 
-          <div className="lg:col-span-8 space-y-4">
-            <input
-              ref={csvInputRef}
-              type="file"
-              accept=".csv,text/csv"
-              onChange={handleCsvFileChange}
-              className="hidden"
-            />
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1 max-w-md">
+              <h2 className="font-display text-base font-bold text-[#080B11]">
+                รายชื่อทำเนียบ (CSV)
+              </h2>
+              <p className="text-sm text-slate-500 leading-relaxed">
+                ส่งออกรายชื่อเป็นไฟล์ Excel/CSV
+                หรือนำเข้าชุดรายชื่อกรรมการรุ่นใหม่ทีละหลายคน
+              </p>
+            </div>
 
-            <div className="flex flex-wrap items-center lg:justify-end gap-2">
+            <div className="flex flex-wrap items-center sm:justify-end gap-2 shrink-0">
               <button
                 type="button"
                 onClick={handleDownloadCsvTemplate}
@@ -549,8 +594,9 @@ export function SecurityTab({
                 <span>นำเข้า CSV</span>
               </button>
             </div>
+          </div>
 
-            {csvFileName && (
+          {csvFileName && (
               <div className="rounded-xl border border-slate-200/80 bg-slate-50/50 p-4 space-y-4">
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
@@ -715,32 +761,31 @@ export function SecurityTab({
                   </>
                 )}
               </div>
-            )}
-          </div>
+          )}
         </section>
 
         {/* 3. Backup & Restore JSON Section */}
-        <section className="py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-10 items-start">
-          <div className="lg:col-span-4 space-y-1.5">
-            <h2 className="font-display text-base font-bold text-[#080B11]">
-              สำรองและกู้คืนข้อมูล
-            </h2>
-            <p className="text-sm text-slate-500 leading-relaxed">
-              บันทึกไฟล์สำรองข้อมูลทั้งเว็บไซต์ (ไม่รวมรหัสผ่าน)
-              หรือกู้คืนจากไฟล์ที่เคยสำรองไว้
-            </p>
-          </div>
+        <section className="py-7 space-y-4">
+          <input
+            ref={restoreInputRef}
+            type="file"
+            accept="application/json,.json"
+            onChange={handleSelectRestoreFile}
+            className="hidden"
+          />
 
-          <div className="lg:col-span-8 space-y-4">
-            <input
-              ref={restoreInputRef}
-              type="file"
-              accept="application/json,.json"
-              onChange={handleSelectRestoreFile}
-              className="hidden"
-            />
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="space-y-1 max-w-md">
+              <h2 className="font-display text-base font-bold text-[#080B11]">
+                สำรองและกู้คืนข้อมูล
+              </h2>
+              <p className="text-sm text-slate-500 leading-relaxed">
+                บันทึกไฟล์สำรองข้อมูลทั้งเว็บไซต์ (ไม่รวมรหัสผ่าน)
+                หรือกู้คืนจากไฟล์ที่เคยสำรองไว้
+              </p>
+            </div>
 
-            <div className="flex flex-wrap items-center lg:justify-end gap-2">
+            <div className="flex flex-wrap items-center sm:justify-end gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => restoreInputRef.current?.click()}
@@ -759,8 +804,9 @@ export function SecurityTab({
                 <span>สำรองข้อมูล (JSON)</span>
               </button>
             </div>
+          </div>
 
-            {restoreError && (
+          {restoreError && (
               <div className="rounded-xl border border-rose-200 bg-rose-50/70 px-4 py-3 flex items-start justify-between gap-3">
                 <p className="flex items-center gap-2 text-xs font-medium text-rose-700">
                   <AlertTriangle className="h-4 w-4 shrink-0" />
@@ -831,7 +877,6 @@ export function SecurityTab({
                 </div>
               </div>
             )}
-          </div>
         </section>
       </div>
 
