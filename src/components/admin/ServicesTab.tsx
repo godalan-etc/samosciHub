@@ -14,6 +14,7 @@ import {
   Trash2,
   X,
 } from "lucide-react";
+import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { ImageField } from "@/components/admin/ImageField";
 import { ServiceStatus, ServiceWebsite } from "@/types/hub";
 
@@ -69,8 +70,15 @@ export function ServicesTab({
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(EMPTY_SERVICE);
   const [drawerOpen, setDrawerOpen] = useState(false);
+  const [statusFilter, setStatusFilter] = useState<"all" | ServiceStatus>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [saving, setSaving] = useState(false);
+  const [statusBusyId, setStatusBusyId] = useState<string | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<{
+    id: string;
+    title: string;
+  } | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -88,17 +96,32 @@ export function ServicesTab({
     };
   }, [drawerOpen]);
 
+  const activeCount = useMemo(
+    () => services.filter((s) => s.status === "active").length,
+    [services]
+  );
+  const comingSoonCount = useMemo(
+    () => services.filter((s) => s.status === "coming_soon").length,
+    [services]
+  );
+  const maintenanceCount = useMemo(
+    () => services.filter((s) => s.status === "maintenance").length,
+    [services]
+  );
+
   const visibleServices = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return services;
-    return services.filter(
-      (s) =>
+    return services.filter((s) => {
+      const matchStatus = statusFilter === "all" || s.status === statusFilter;
+      const matchSearch =
+        !q ||
         s.title.toLowerCase().includes(q) ||
         s.category.toLowerCase().includes(q) ||
         s.description.toLowerCase().includes(q) ||
-        s.url.toLowerCase().includes(q)
-    );
-  }, [services, searchQuery]);
+        s.url.toLowerCase().includes(q);
+      return matchStatus && matchSearch;
+    });
+  }, [services, statusFilter, searchQuery]);
 
   const openCreateDrawer = () => {
     setEditingId(null);
@@ -163,17 +186,14 @@ export function ServicesTab({
     }
   };
 
-  const handleDelete = async (id: string, title: string) => {
-    if (
-      !confirm(`ต้องการลบ "${title}" ออกจากรายการเว็บไซต์บริการใช่หรือไม่?`)
-    ) {
-      return;
-    }
-
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     try {
-      const res = await fetch(`/api/services?id=${encodeURIComponent(id)}`, {
-        method: "DELETE",
-      });
+      const res = await fetch(
+        `/api/services?id=${encodeURIComponent(deleteTarget.id)}`,
+        { method: "DELETE" }
+      );
       const data = (await res.json()) as {
         services?: ServiceWebsite[];
         error?: string;
@@ -182,11 +202,49 @@ export function ServicesTab({
         onNotify("error", data.error || "ลบข้อมูลไม่สำเร็จ");
         return;
       }
-      if (editingId === id) closeDrawer();
+      if (editingId === deleteTarget.id) closeDrawer();
       onUpdated(data.services);
       onNotify("success", "ลบเว็บไซต์บริการแล้ว");
+      setDeleteTarget(null);
     } catch {
       onNotify("error", "เกิดข้อผิดพลาดในการลบข้อมูล");
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const handleQuickStatusChange = async (
+    id: string,
+    nextStatus: ServiceStatus
+  ) => {
+    const previousServices = services;
+    const optimistic = services.map((s) =>
+      s.id === id ? { ...s, status: nextStatus } : s
+    );
+    onUpdated(optimistic);
+    setStatusBusyId(id);
+    try {
+      const res = await fetch("/api/services", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ id, status: nextStatus }),
+      });
+      const data = (await res.json()) as {
+        services?: ServiceWebsite[];
+        error?: string;
+      };
+      if (!res.ok || !data.services) {
+        onUpdated(previousServices);
+        onNotify("error", data.error || "เปลี่ยนสถานะบริการไม่สำเร็จ");
+        return;
+      }
+      onUpdated(data.services);
+      onNotify("success", "อัปเดตสถานะเว็บไซต์บริการแล้ว");
+    } catch {
+      onUpdated(previousServices);
+      onNotify("error", "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้");
+    } finally {
+      setStatusBusyId(null);
     }
   };
 
@@ -234,38 +292,87 @@ export function ServicesTab({
     <>
       {/* Full-Width Proportional List Card */}
       <div className="border border-[#080B11]/[0.12] bg-white">
-        {/* Toolbar Header */}
-        <div className="p-5 sm:p-6 border-b border-[#080B11]/[0.12] flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div>
-            <h2 className="font-display text-lg font-bold text-[#080B11]">
-              เว็บไซต์บริการทั้งหมด ({visibleServices.length} / {services.length})
-            </h2>
-            <p className="mt-0.5 text-xs text-[#475569]">
-              กดลูกศรขึ้น-ลงเพื่อจัดลำดับ หรือคลิกปุ่มแก้ไขเพื่อเปิดหน้าต่างจัดการ
-            </p>
-          </div>
-
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="relative flex-1 sm:w-60 sm:flex-none">
-              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#475569]" />
-              <input
-                type="search"
-                aria-label="ค้นหาเว็บไซต์บริการ"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="ค้นหาชื่อบริการ..."
-                className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 pl-9 pr-3 py-2 text-xs text-[#080B11] placeholder:text-slate-500 focus:border-[#080B11] focus:bg-white focus:outline-none transition-colors"
-              />
+        {/* Toolbar Header + Status Filter Strip */}
+        <div className="p-5 sm:p-6 pb-0 border-b border-[#080B11]/[0.12] space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <h2 className="font-display text-lg font-bold text-[#080B11]">
+                เว็บไซต์บริการทั้งหมด ({visibleServices.length} / {services.length})
+              </h2>
+              <p className="mt-0.5 text-xs text-[#475569]">
+                สลับสถานะด่วนจากแถวรายการ กดลูกศรขึ้น-ลงเพื่อจัดลำดับ หรือเปิดแก้ไขรายละเอียด
+              </p>
             </div>
 
-            <button
-              type="button"
-              onClick={openCreateDrawer}
-              className="inline-flex shrink-0 items-center gap-1.5 bg-[#080B11] px-4 py-2 font-display text-xs sm:text-sm font-semibold text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] transition-colors"
-            >
-              <Plus className="h-4 w-4" />
-              <span>เพิ่มเว็บไซต์บริการ</span>
-            </button>
+            <div className="flex flex-wrap items-center gap-2.5">
+              <div className="relative flex-1 sm:w-60 sm:flex-none">
+                <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#475569]" />
+                <input
+                  type="search"
+                  aria-label="ค้นหาเว็บไซต์บริการ"
+                  value={searchQuery}
+                  onChange={(e) => setSearchQuery(e.target.value)}
+                  placeholder="ค้นหาชื่อบริการ..."
+                  className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 pl-9 pr-3 py-2 text-xs text-[#080B11] placeholder:text-slate-500 focus:border-[#080B11] focus:bg-white transition-colors"
+                />
+              </div>
+
+              <button
+                type="button"
+                onClick={openCreateDrawer}
+                className="inline-flex shrink-0 items-center gap-1.5 bg-[#080B11] px-4 py-2 font-display text-xs sm:text-sm font-semibold text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] transition-colors"
+              >
+                <Plus className="h-4 w-4" />
+                <span>เพิ่มเว็บไซต์บริการ</span>
+              </button>
+            </div>
+          </div>
+
+          <div
+            role="group"
+            aria-label="กรองตามสถานะบริการ"
+            className="flex items-center gap-6 overflow-x-auto no-scrollbar"
+          >
+            {[
+              { id: "all" as const, label: "ทั้งหมด", count: services.length },
+              { id: "active" as const, label: "เปิดใช้งาน", count: activeCount },
+              {
+                id: "coming_soon" as const,
+                label: "เร็ว ๆ นี้",
+                count: comingSoonCount,
+              },
+              {
+                id: "maintenance" as const,
+                label: "ปิดปรับปรุง",
+                count: maintenanceCount,
+              },
+            ].map((tab) => {
+              const active = statusFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  aria-pressed={active}
+                  onClick={() => setStatusFilter(tab.id)}
+                  className={`relative shrink-0 inline-flex items-baseline gap-1.5 pb-3 pt-1 font-display text-xs sm:text-sm transition-colors ${
+                    active
+                      ? "font-semibold text-[#080B11]"
+                      : "font-medium text-[#475569] hover:text-[#080B11]"
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span className="font-mono text-[11px] tabular-nums text-[#475569]">
+                    {tab.count}
+                  </span>
+                  {active && (
+                    <span
+                      aria-hidden="true"
+                      className="absolute inset-x-0 bottom-0 h-[2px] bg-[#080B11]"
+                    />
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -343,7 +450,23 @@ export function ServicesTab({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-1.5 self-end sm:self-center shrink-0">
+                  <div className="flex flex-wrap items-center gap-1.5 self-end sm:self-center shrink-0">
+                    <select
+                      aria-label={`เปลี่ยนสถานะของ ${srv.title}`}
+                      disabled={statusBusyId === srv.id}
+                      value={srv.status}
+                      onChange={(e) =>
+                        void handleQuickStatusChange(
+                          srv.id,
+                          e.target.value as ServiceStatus
+                        )
+                      }
+                      className="h-9 border border-[#080B11]/15 bg-white px-2.5 font-display text-xs font-medium text-[#080B11] hover:border-[#080B11] disabled:opacity-50 transition-colors cursor-pointer"
+                    >
+                      <option value="active">เปิดใช้งาน</option>
+                      <option value="coming_soon">เร็ว ๆ นี้</option>
+                      <option value="maintenance">ปิดปรับปรุง</option>
+                    </select>
                     <button
                       type="button"
                       disabled={idx === 0}
@@ -372,7 +495,9 @@ export function ServicesTab({
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleDelete(srv.id, srv.title)}
+                      onClick={() =>
+                        setDeleteTarget({ id: srv.id, title: srv.title })
+                      }
                       aria-label="ลบ"
                       className="flex h-9 w-9 items-center justify-center border border-rose-500/30 bg-rose-50 text-rose-700 hover:bg-rose-100 transition-colors"
                     >
@@ -566,6 +691,16 @@ export function ServicesTab({
           </div>
         </div>
       )}
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        tone="danger"
+        busy={deleting}
+        title="ยืนยันลบเว็บไซต์บริการ"
+        description={`ต้องการลบ "${deleteTarget?.title || ""}" ออกจากรายการเว็บไซต์บริการใช่หรือไม่?`}
+        confirmLabel="ยืนยันการลบ"
+        onCancel={() => !deleting && setDeleteTarget(null)}
+        onConfirm={() => void confirmDelete()}
+      />
     </>
   );
 }

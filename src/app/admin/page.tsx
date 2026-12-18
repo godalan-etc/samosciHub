@@ -13,10 +13,12 @@ import {
   Loader2,
   Lock,
   LogOut,
+  RefreshCw,
   Settings,
   Users,
   XCircle,
 } from "lucide-react";
+import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { MembersTab } from "@/components/admin/MembersTab";
 import { SecurityTab } from "@/components/admin/SecurityTab";
 import { ServicesTab } from "@/components/admin/ServicesTab";
@@ -43,6 +45,9 @@ function AdminConsoleInner() {
   );
   const [hubData, setHubData] = useState<PublicHubData | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [refreshing, setRefreshing] = useState(false);
+  const [configDirty, setConfigDirty] = useState(false);
+  const [pendingTab, setPendingTab] = useState<AdminTab | null>(null);
   const [toast, setToast] = useState<{
     type: "success" | "error";
     text: string;
@@ -70,6 +75,7 @@ function AdminConsoleInner() {
 
   const loadHubData = useCallback(async () => {
     setLoadError(null);
+    setRefreshing(true);
     try {
       const res = await fetch("/api/hub", { cache: "no-store" });
       if (!res.ok) {
@@ -82,8 +88,31 @@ function AdminConsoleInner() {
     } catch {
       setLoadError("ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์เพื่อโหลดข้อมูลได้");
       notify("error", "โหลดข้อมูลเว็บไซต์ไม่สำเร็จ");
+    } finally {
+      setRefreshing(false);
     }
   }, [notify]);
+
+  const applyTabChange = useCallback((nextTab: AdminTab) => {
+    setActiveTab(nextTab);
+    if (typeof window !== "undefined") {
+      const url = new URL(window.location.href);
+      url.searchParams.set("tab", nextTab);
+      window.history.replaceState(null, "", url.toString());
+    }
+  }, []);
+
+  const handleSelectTab = useCallback(
+    (nextTab: AdminTab) => {
+      if (nextTab === activeTab) return;
+      if (activeTab === "config" && configDirty) {
+        setPendingTab(nextTab);
+        return;
+      }
+      applyTabChange(nextTab);
+    },
+    [activeTab, configDirty, applyTabChange]
+  );
 
   useEffect(() => {
     const check = async () => {
@@ -210,7 +239,7 @@ function AdminConsoleInner() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   placeholder="กรอกรหัสผ่านแอดมิน..."
-                  className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 pl-4 pr-11 py-3 text-sm text-[#080B11] placeholder:text-slate-500 focus:border-[#080B11] focus:bg-white focus:outline-none transition-colors"
+                  className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 pl-4 pr-11 py-3 text-sm text-[#080B11] placeholder:text-slate-500 focus:border-[#080B11] focus:bg-white transition-colors"
                 />
                 <button
                   type="button"
@@ -281,13 +310,20 @@ function AdminConsoleInner() {
     },
     {
       id: "security",
-      label: "รหัสผ่านแอดมิน",
+      label: "ความปลอดภัย & สำรองข้อมูล",
       icon: <KeyRound className="h-4 w-4 shrink-0" />,
     },
   ];
 
   const activeNavMeta =
     navItems.find((item) => item.id === activeTab) || navItems[0];
+
+  const formattedUpdatedAt = hubData?.updatedAt
+    ? new Intl.DateTimeFormat("th-TH", {
+        dateStyle: "medium",
+        timeStyle: "short",
+      }).format(new Date(hubData.updatedAt))
+    : null;
 
   return (
     <div className="min-h-screen bg-[#F4F4F0] bg-architectural-grid text-[#080B11] flex flex-col">
@@ -314,7 +350,7 @@ function AdminConsoleInner() {
               <button
                 key={item.id}
                 type="button"
-                onClick={() => setActiveTab(item.id)}
+                onClick={() => handleSelectTab(item.id)}
                 aria-current={active ? "page" : undefined}
                 className={`w-full flex items-center justify-between gap-2 px-3 py-2.5 font-display text-sm transition-colors ${
                   active
@@ -409,7 +445,7 @@ function AdminConsoleInner() {
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setActiveTab(item.id)}
+                onClick={() => handleSelectTab(item.id)}
                 className={`relative shrink-0 inline-flex items-center gap-1.5 py-2.5 font-display text-xs sm:text-sm whitespace-nowrap transition-colors ${
                   active
                     ? "font-semibold text-[#080B11]"
@@ -467,48 +503,83 @@ function AdminConsoleInner() {
               </h1>
               <p className="mt-1 text-xs sm:text-sm text-[#475569]">
                 ระบบจัดการข้อมูล SAMO SCI 69 · สโมสรนักศึกษาคณะวิทยาศาสตร์ ม.อ.
+                {formattedUpdatedAt && (
+                  <span className="block sm:inline sm:ml-2 text-[11px] font-medium text-[#475569]">
+                    · อัปเดตล่าสุด {formattedUpdatedAt}
+                  </span>
+                )}
               </p>
             </div>
+
+            {hubData && (
+              <button
+                type="button"
+                disabled={refreshing}
+                onClick={() => void loadHubData()}
+                className="inline-flex items-center gap-1.5 border border-[#080B11]/20 bg-white px-3.5 py-2 font-display text-xs font-semibold text-[#080B11] hover:border-[#080B11] hover:bg-[#FFE600] disabled:opacity-50 transition-colors"
+              >
+                <RefreshCw
+                  className={`h-3.5 w-3.5 ${refreshing ? "animate-spin" : ""}`}
+                />
+                <span>{refreshing ? "กำลังโหลด..." : "รีเฟรชข้อมูล"}</span>
+              </button>
+            )}
           </div>
 
-          {/* Overview KPI Telemetry Strip */}
+          {/* Clickable Overview KPI Telemetry Strip */}
           {hubData && (
             <section
               aria-label="ภาพรวมข้อมูลระบบ"
               className="grid grid-cols-2 lg:grid-cols-4 border border-[#080B11]/[0.12] bg-white divide-x divide-y lg:divide-y-0 divide-[#080B11]/[0.12]"
             >
-              <div className="p-4 sm:p-5 border-t-2 border-t-[#FFE600]">
+              <button
+                type="button"
+                onClick={() => handleSelectTab("services")}
+                className="p-4 sm:p-5 text-left border-t-2 border-t-[#FFE600] hover:bg-[#F4F4F0]/70 transition-colors"
+              >
                 <p className="font-display text-xs text-[#475569]">
                   บริการที่เปิดใช้งาน
                 </p>
                 <p className="mt-1.5 font-mono text-xl sm:text-2xl font-bold text-[#080B11] tabular-nums">
                   {activeServicesCount} / {hubData.services.length}
                 </p>
-              </div>
-              <div className="p-4 sm:p-5">
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSelectTab("members")}
+                className="p-4 sm:p-5 text-left hover:bg-[#F4F4F0]/70 transition-colors"
+              >
                 <p className="font-display text-xs text-[#475569]">
                   กรรมการสโมสรฯ
                 </p>
                 <p className="mt-1.5 font-mono text-xl sm:text-2xl font-bold text-[#080B11] tabular-nums">
                   {committeeCount}
                 </p>
-              </div>
-              <div className="p-4 sm:p-5">
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSelectTab("members")}
+                className="p-4 sm:p-5 text-left hover:bg-[#F4F4F0]/70 transition-colors"
+              >
                 <p className="font-display text-xs text-[#475569]">
                   อนุกรรมการ
                 </p>
                 <p className="mt-1.5 font-mono text-xl sm:text-2xl font-bold text-[#080B11] tabular-nums">
                   {subcommitteeCount}
                 </p>
-              </div>
-              <div className="p-4 sm:p-5">
+              </button>
+              <button
+                type="button"
+                onClick={() => handleSelectTab("config")}
+                className="p-4 sm:p-5 text-left hover:bg-[#F4F4F0]/70 transition-colors"
+              >
                 <p className="font-display text-xs text-[#475569]">
                   รุ่น LINE ที่ตั้งค่า
                 </p>
                 <p className="mt-1.5 font-mono text-xl sm:text-2xl font-bold text-[#080B11] tabular-nums">
                   {hubData.siteConfig.lineBatches.length}
                 </p>
-              </div>
+              </button>
             </section>
           )}
 
@@ -556,6 +627,7 @@ function AdminConsoleInner() {
               {activeTab === "config" && (
                 <SiteConfigTab
                   config={hubData.siteConfig}
+                  onDirtyChange={setConfigDirty}
                   onUpdated={(siteConfig) =>
                     setHubData((prev) =>
                       prev ? { ...prev, siteConfig } : prev
@@ -576,6 +648,22 @@ function AdminConsoleInner() {
           )}
         </div>
       </main>
+      <ConfirmDialog
+        open={Boolean(pendingTab)}
+        tone="warning"
+        title="มีการแก้ไขที่ยังไม่บันทึก"
+        description="คุณมีการเปลี่ยนแปลงข้อมูลในแท็บเนื้อหาและช่องทางติดต่อที่ยังไม่ได้กดบันทึก ต้องการละทิ้งการแก้ไขแล้วสลับแท็บหรือไม่?"
+        confirmLabel="ละทิ้งการแก้ไขและเปลี่ยนแท็บ"
+        cancelLabel="กลับไปแก้ไขต่อ"
+        onCancel={() => setPendingTab(null)}
+        onConfirm={() => {
+          if (pendingTab) {
+            setConfigDirty(false);
+            applyTabChange(pendingTab);
+          }
+          setPendingTab(null);
+        }}
+      />
     </div>
   );
 }

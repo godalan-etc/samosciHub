@@ -117,6 +117,32 @@ export function buildMemberCsvTemplate(): string {
   return `\uFEFF${lines.join("\r\n")}`;
 }
 
+export function exportMembersToCsv(members: Member[]): string {
+  const sorted = [...members].sort((a, b) => a.order - b.order);
+  const rows = sorted.map((m) => [
+    m.name || "",
+    m.nickname || "",
+    m.role || "",
+    m.group === "subcommittee" ? "subcommittee" : "committee",
+    m.department || "",
+    m.yearAndMajor || "",
+    m.bio || "",
+    m.quote || "",
+    m.contacts?.line || "",
+    m.contacts?.instagram || "",
+    m.contacts?.facebook || "",
+    m.contacts?.email || "",
+    m.imageUrl || "",
+  ]);
+
+  const lines = [
+    MEMBER_CSV_HEADERS.join(","),
+    ...rows.map((row) => row.map(escapeCsvCell).join(",")),
+  ];
+
+  return `\uFEFF${lines.join("\r\n")}`;
+}
+
 function normalizeCsvGroup(raw: string): MemberGroup {
   const val = raw.trim().toLowerCase();
   if (val === "subcommittee" || val.includes("อนุกรรมการ") || val === "sub") {

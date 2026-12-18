@@ -17,8 +17,13 @@ import {
   Users,
   X,
 } from "lucide-react";
+import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { ImageField } from "@/components/admin/ImageField";
-import { buildMemberCsvTemplate, parseMembersFromCsv } from "@/lib/csv";
+import {
+  buildMemberCsvTemplate,
+  exportMembersToCsv,
+  parseMembersFromCsv,
+} from "@/lib/csv";
 import { Member, MemberGroup } from "@/types/hub";
 
 interface MembersTabProps {
@@ -72,6 +77,16 @@ export function MembersTab({
   const [csvErrors, setCsvErrors] = useState<string[]>([]);
   const [importingCsv, setImportingCsv] = useState(false);
   const csvInputRef = useRef<HTMLInputElement | null>(null);
+
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+  const [bulkBusy, setBulkBusy] = useState(false);
+  const [deleteTarget, setDeleteTarget] = useState<{
+    mode: "single" | "bulk";
+    id?: string;
+    name?: string;
+    count?: number;
+  } | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     if (!drawerOpen) return;
@@ -181,26 +196,121 @@ export function MembersTab({
     }
   };
 
-  const handleDelete = async (id: string, name: string) => {
-    if (!confirm(`ต้องการลบ "${name}" ออกจากรายชื่อคณะกรรมการใช่หรือไม่?`)) {
-      return;
-    }
+  useEffect(() => {
+    setSelectedIds((prev) => {
+      if (prev.size === 0) return prev;
+      const validIds = new Set(members.map((m) => m.id));
+      const next = new Set(Array.from(prev).filter((id) => validIds.has(id)));
+      return next.size === prev.size ? prev : next;
+    });
+  }, [members]);
 
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    setDeleting(true);
     try {
-      const res = await fetch(`/api/members?id=${encodeURIComponent(id)}`, {
-        method: "DELETE",
+      if (deleteTarget.mode === "single" && deleteTarget.id) {
+        const res = await fetch(
+          `/api/members?id=${encodeURIComponent(deleteTarget.id)}`,
+          { method: "DELETE" }
+        );
+        const data = (await res.json()) as { members?: Member[]; error?: string };
+        if (!res.ok || !data.members) {
+          onNotify("error", data.error || "ลบข้อมูลไม่สำเร็จ");
+          return;
+        }
+        if (editingId === deleteTarget.id) closeDrawer();
+        onUpdated(data.members);
+        onNotify("success", "ลบข้อมูลกรรมการเรียบร้อยแล้ว");
+        setDeleteTarget(null);
+        return;
+      }
+
+      if (deleteTarget.mode === "bulk") {
+        const remaining = members
+          .filter((m) => !selectedIds.has(m.id))
+          .map((m, idx) => ({ ...m, order: idx + 1 }));
+        const res = await fetch("/api/members", {
+          method: "PUT",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ members: remaining }),
+        });
+        const data = (await res.json()) as { members?: Member[]; error?: string };
+        if (!res.ok || !data.members) {
+          onNotify("error", data.error || "ลบรายชื่อที่เลือกไม่สำเร็จ");
+          return;
+        }
+        if (editingId && selectedIds.has(editingId)) closeDrawer();
+        setSelectedIds(new Set());
+        onUpdated(data.members);
+        onNotify(
+          "success",
+          `ลบรายชื่อที่เลือก ${deleteTarget.count ?? 0} คนเรียบร้อยแล้ว`
+        );
+        setDeleteTarget(null);
+      }
+    } catch {
+      onNotify("error", "เกิดข้อผิดพลาดในการลบข้อมูล");
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const handleBulkMoveGroup = async (targetGroup: MemberGroup) => {
+    if (selectedIds.size === 0) return;
+    setBulkBusy(true);
+    try {
+      const nextMembers = members.map((m) =>
+        selectedIds.has(m.id) ? { ...m, group: targetGroup } : m
+      );
+      const res = await fetch("/api/members", {
+        method: "PUT",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ members: nextMembers }),
       });
       const data = (await res.json()) as { members?: Member[]; error?: string };
       if (!res.ok || !data.members) {
-        onNotify("error", data.error || "ลบข้อมูลไม่สำเร็จ");
+        onNotify("error", data.error || "ย้ายกลุ่มสมาชิกไม่สำเร็จ");
         return;
       }
-      if (editingId === id) closeDrawer();
+      const movedCount = selectedIds.size;
+      setSelectedIds(new Set());
       onUpdated(data.members);
-      onNotify("success", "ลบข้อมูลกรรมการเรียบร้อยแล้ว");
+      onNotify(
+        "success",
+        `ย้ายสมาชิก ${movedCount} คนไปกลุ่ม${
+          targetGroup === "subcommittee" ? "อนุกรรมการ" : "กรรมการสโมสรฯ"
+        }แล้ว`
+      );
     } catch {
-      onNotify("error", "เกิดข้อผิดพลาดในการลบข้อมูล");
+      onNotify("error", "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้");
+    } finally {
+      setBulkBusy(false);
     }
+  };
+
+  const handleExportCsv = () => {
+    const csv = exportMembersToCsv(members);
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const dateSlug = new Date().toISOString().slice(0, 10);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `samosci-members-${dateSlug}.csv`;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    onNotify("success", `ส่งออกไฟล์ CSV รายชื่อ ${members.length} คนเรียบร้อยแล้ว`);
+  };
+
+  const toggleSelectId = (id: string) => {
+    setSelectedIds((prev) => {
+      const next = new Set(prev);
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
+      return next;
+    });
   };
 
   const handleMove = async (visibleIdx: number, direction: -1 | 1) => {
@@ -363,6 +473,16 @@ export function MembersTab({
 
               <button
                 type="button"
+                onClick={handleExportCsv}
+                disabled={members.length === 0}
+                className="inline-flex shrink-0 items-center gap-1.5 border border-[#080B11]/25 bg-white px-3.5 py-2 font-display text-xs sm:text-sm font-semibold text-[#080B11] hover:border-[#080B11] hover:bg-[#F4F4F0] disabled:opacity-45 transition-colors"
+              >
+                <Download className="h-4 w-4" />
+                <span>ส่งออก CSV</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={openCsvModal}
                 className="inline-flex shrink-0 items-center gap-1.5 border border-[#080B11]/25 bg-white px-3.5 py-2 font-display text-xs sm:text-sm font-semibold text-[#080B11] hover:border-[#080B11] hover:bg-[#F4F4F0] transition-colors"
               >
@@ -428,6 +548,82 @@ export function MembersTab({
           </div>
         </div>
 
+        {/* Bulk Selection Bar & Select-All Strip */}
+        {visibleMembers.length > 0 && (
+          <div className="px-5 sm:px-6 py-2.5 border-b border-[#080B11]/[0.12] bg-[#F4F4F0]/55 flex flex-wrap items-center justify-between gap-3">
+            <label className="inline-flex items-center gap-2.5 cursor-pointer select-none font-display text-xs font-medium text-[#080B11]">
+              <input
+                type="checkbox"
+                checked={
+                  visibleMembers.length > 0 &&
+                  visibleMembers.every((m) => selectedIds.has(m.id))
+                }
+                onChange={(e) => {
+                  if (e.target.checked) {
+                    setSelectedIds((prev) => {
+                      const next = new Set(prev);
+                      visibleMembers.forEach((m) => next.add(m.id));
+                      return next;
+                    });
+                  } else {
+                    setSelectedIds((prev) => {
+                      const next = new Set(prev);
+                      visibleMembers.forEach((m) => next.delete(m.id));
+                      return next;
+                    });
+                  }
+                }}
+                className="h-4 w-4 accent-[#080B11]"
+              />
+              <span>เลือกทั้งหมดในหน้านี้ ({visibleMembers.length} คน)</span>
+            </label>
+
+            {selectedIds.size > 0 && (
+              <div className="flex flex-wrap items-center gap-2">
+                <span className="bg-[#080B11] text-[#FFE600] px-2.5 py-1 font-display text-xs font-semibold">
+                  เลือกแล้ว {selectedIds.size} คน
+                </span>
+                <button
+                  type="button"
+                  disabled={bulkBusy}
+                  onClick={() => void handleBulkMoveGroup("committee")}
+                  className="border border-[#080B11]/25 bg-white px-2.5 py-1 font-display text-xs font-medium text-[#080B11] hover:border-[#080B11] hover:bg-[#FFE600] disabled:opacity-50 transition-colors"
+                >
+                  ย้ายไปกรรมการฯ
+                </button>
+                <button
+                  type="button"
+                  disabled={bulkBusy}
+                  onClick={() => void handleBulkMoveGroup("subcommittee")}
+                  className="border border-[#080B11]/25 bg-white px-2.5 py-1 font-display text-xs font-medium text-[#080B11] hover:border-[#080B11] hover:bg-[#080B11] hover:text-white disabled:opacity-50 transition-colors"
+                >
+                  ย้ายไปอนุกรรมการ
+                </button>
+                <button
+                  type="button"
+                  disabled={bulkBusy}
+                  onClick={() =>
+                    setDeleteTarget({
+                      mode: "bulk",
+                      count: selectedIds.size,
+                    })
+                  }
+                  className="border border-rose-500/35 bg-rose-50 px-2.5 py-1 font-display text-xs font-semibold text-rose-700 hover:bg-rose-600 hover:text-white disabled:opacity-50 transition-colors"
+                >
+                  ลบที่เลือก ({selectedIds.size})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setSelectedIds(new Set())}
+                  className="px-2 py-1 font-display text-xs text-[#475569] hover:text-[#080B11]"
+                >
+                  ล้างการเลือก
+                </button>
+              </div>
+            )}
+          </div>
+        )}
+
         {/* Rows */}
         {visibleMembers.length === 0 ? (
           <div className="p-12 text-center space-y-3">
@@ -442,15 +638,25 @@ export function MembersTab({
               const isSub = mem.group === "subcommittee";
               const isSvg = mem.imageUrl.toLowerCase().endsWith(".svg");
               const isEditing = editingId === mem.id && drawerOpen;
+              const isChecked = selectedIds.has(mem.id);
 
               return (
                 <div
                   key={mem.id}
                   className={`flex flex-col sm:flex-row gap-4 p-4 sm:px-6 items-start sm:items-center justify-between transition-colors ${
-                    isEditing ? "bg-[#FFE600]/10" : "hover:bg-[#F4F4F0]/50"
+                    isEditing || isChecked
+                      ? "bg-[#FFE600]/10"
+                      : "hover:bg-[#F4F4F0]/50"
                   }`}
                 >
-                  <div className="flex items-center gap-4 min-w-0">
+                  <div className="flex items-center gap-3.5 min-w-0">
+                    <input
+                      type="checkbox"
+                      checked={isChecked}
+                      onChange={() => toggleSelectId(mem.id)}
+                      aria-label={`เลือก ${mem.name}`}
+                      className="h-4 w-4 shrink-0 accent-[#080B11] cursor-pointer"
+                    />
                     <div className="h-16 w-14 shrink-0 border border-[#080B11]/[0.12] bg-[#080B11] overflow-hidden flex items-center justify-center">
                       <img
                         src={mem.imageUrl}
@@ -521,7 +727,13 @@ export function MembersTab({
                     </button>
                     <button
                       type="button"
-                      onClick={() => handleDelete(mem.id, mem.name)}
+                      onClick={() =>
+                        setDeleteTarget({
+                          mode: "single",
+                          id: mem.id,
+                          name: mem.name,
+                        })
+                      }
                       aria-label="ลบ"
                       className="flex h-9 w-9 items-center justify-center border border-rose-500/30 bg-rose-50 text-rose-700 hover:bg-rose-100 transition-colors"
                     >
@@ -1058,6 +1270,24 @@ export function MembersTab({
           </div>
         </div>
       )}
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        tone="danger"
+        busy={deleting}
+        title={
+          deleteTarget?.mode === "bulk"
+            ? `ยืนยันลบรายชื่อที่เลือก (${deleteTarget.count ?? 0} คน)`
+            : "ยืนยันลบรายชื่อสมาชิก"
+        }
+        description={
+          deleteTarget?.mode === "bulk"
+            ? `ต้องการลบสมาชิกที่เลือกทั้งหมด ${deleteTarget.count ?? 0} คน ออกจากทำเนียบสโมสรฯ ใช่หรือไม่? การกระทำนี้ไม่สามารถย้อนกลับได้`
+            : `ต้องการลบ "${deleteTarget?.name || ""}" ออกจากรายชื่อทำเนียบสโมสรฯ ใช่หรือไม่?`
+        }
+        confirmLabel="ยืนยันการลบ"
+        onCancel={() => !deleting && setDeleteTarget(null)}
+        onConfirm={() => void confirmDelete()}
+      />
     </>
   );
 }

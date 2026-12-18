@@ -1,22 +1,32 @@
 "use client";
 
-import React, { useState } from "react";
-import { Loader2, Plus, Save, Trash2 } from "lucide-react";
+import React, { useEffect, useState } from "react";
+import { Loader2, Plus, RotateCcw, Save, Trash2 } from "lucide-react";
+import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { LineBatch, SiteConfig, WhatWeDoItem } from "@/types/hub";
 
 interface SiteConfigTabProps {
   config: SiteConfig;
   onUpdated: (config: SiteConfig) => void;
   onNotify: (type: "success" | "error", text: string) => void;
+  onDirtyChange?: (dirty: boolean) => void;
 }
 
 export function SiteConfigTab({
   config,
   onUpdated,
   onNotify,
+  onDirtyChange,
 }: SiteConfigTabProps) {
   const [form, setForm] = useState<SiteConfig>(config);
   const [saving, setSaving] = useState(false);
+  const [pendingRemoveBatchIdx, setPendingRemoveBatchIdx] = useState<
+    number | null
+  >(null);
+
+  useEffect(() => {
+    setForm(config);
+  }, [config]);
 
   const updateMission = (idx: number, patch: Partial<WhatWeDoItem>) => {
     const next = form.whatWeDoItems.map((item, i) =>
@@ -45,15 +55,19 @@ export function SiteConfigTab({
   };
 
   const removeBatch = (idx: number) => {
-    const batch = form.lineBatches[idx];
-    if (!batch) return;
-    if (!window.confirm(`ต้องการลบรุ่น LINE "${batch.title}" ใช่หรือไม่?`)) {
-      return;
-    }
+    if (!form.lineBatches[idx]) return;
+    setPendingRemoveBatchIdx(idx);
+  };
+
+  const confirmRemoveBatch = () => {
+    if (pendingRemoveBatchIdx === null) return;
     setForm({
       ...form,
-      lineBatches: form.lineBatches.filter((_, i) => i !== idx),
+      lineBatches: form.lineBatches.filter(
+        (_, i) => i !== pendingRemoveBatchIdx
+      ),
     });
+    setPendingRemoveBatchIdx(null);
   };
 
   const handleSave = async (e: React.FormEvent) => {
@@ -84,6 +98,16 @@ export function SiteConfigTab({
   };
 
   const hasUnsavedChanges = JSON.stringify(form) !== JSON.stringify(config);
+
+  useEffect(() => {
+    onDirtyChange?.(hasUnsavedChanges);
+  }, [hasUnsavedChanges, onDirtyChange]);
+
+  useEffect(() => {
+    return () => {
+      onDirtyChange?.(false);
+    };
+  }, [onDirtyChange]);
 
   return (
     <form onSubmit={handleSave} className="space-y-6">
@@ -431,12 +455,23 @@ export function SiteConfigTab({
       {/* Sticky Save Action Bar */}
       <div className="sticky bottom-4 z-20 flex flex-wrap items-center justify-end gap-3">
         {hasUnsavedChanges && (
-          <span
-            role="status"
-            className="border border-[#080B11] bg-[#FFE600] px-3.5 py-2 font-mono text-xs font-bold text-[#080B11] shadow-[0_8px_24px_rgba(8,11,17,0.16)]"
-          >
-            มีการแก้ไขที่ยังไม่บันทึก
-          </span>
+          <>
+            <span
+              role="status"
+              className="border border-[#080B11] bg-[#FFE600] px-3.5 py-2 font-display text-xs font-bold text-[#080B11] shadow-[0_8px_24px_rgba(8,11,17,0.16)]"
+            >
+              มีการแก้ไขที่ยังไม่บันทึก
+            </span>
+            <button
+              type="button"
+              disabled={saving}
+              onClick={() => setForm(config)}
+              className="inline-flex items-center gap-1.5 border border-[#080B11] bg-white px-4 py-3 font-display text-xs sm:text-sm font-semibold text-[#080B11] shadow-[0_8px_24px_rgba(8,11,17,0.12)] hover:bg-[#F4F4F0] transition-colors"
+            >
+              <RotateCcw className="h-3.5 w-3.5" />
+              <span>ยกเลิกการแก้ไข</span>
+            </button>
+          </>
         )}
         <button
           type="submit"
@@ -451,6 +486,20 @@ export function SiteConfigTab({
           <span>{saving ? "กำลังบันทึก..." : "บันทึกการตั้งค่าทั้งหมด"}</span>
         </button>
       </div>
+
+      <ConfirmDialog
+        open={pendingRemoveBatchIdx !== null}
+        tone="danger"
+        title="ยืนยันลบรุ่น LINE"
+        description={`ต้องการลบรุ่น "${
+          pendingRemoveBatchIdx !== null
+            ? form.lineBatches[pendingRemoveBatchIdx]?.title || ""
+            : ""
+        }" ออกจากรายการใช่หรือไม่?`}
+        confirmLabel="ลบรุ่นนี้"
+        onCancel={() => setPendingRemoveBatchIdx(null)}
+        onConfirm={confirmRemoveBatch}
+      />
     </form>
   );
 }
