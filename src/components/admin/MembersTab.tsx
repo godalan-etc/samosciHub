@@ -426,7 +426,9 @@ export function MembersTab({
                   <th className="py-3 px-4 hidden lg:table-cell">
                     ชั้นปี / สาขา
                   </th>
-                  <th className="py-3 pl-4 text-right w-36">หมวดหมู่</th>
+                  <th className="py-3 pl-2 sm:pl-4 text-right w-24 sm:w-36">
+                    หมวดหมู่
+                  </th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-slate-100">
@@ -447,7 +449,7 @@ export function MembersTab({
                       }}
                       className="group cursor-pointer hover:bg-slate-50/90 transition-colors"
                     >
-                      <td className="py-3.5 pr-4">
+                      <td className="py-3.5 pr-3 sm:pr-4 max-w-[210px] sm:max-w-none">
                         <div className="flex items-center gap-3.5 min-w-0">
                           {placeholder ? (
                             <div className="h-10 w-10 shrink-0 rounded-full border border-slate-200/80 bg-slate-100 flex items-center justify-center font-display text-xs font-bold text-slate-700">
@@ -489,7 +491,7 @@ export function MembersTab({
                         {mem.yearAndMajor || "-"}
                       </td>
 
-                      <td className="py-3.5 pl-4 text-right whitespace-nowrap">
+                      <td className="py-3.5 pl-2 sm:pl-4 text-right whitespace-nowrap">
                         <div className="inline-flex items-center justify-end gap-2.5">
                           <span
                             className={`rounded-full px-2.5 py-0.5 font-display text-xs font-medium ${
@@ -500,7 +502,7 @@ export function MembersTab({
                           >
                             {isSub ? "อนุกรรมการ" : "กรรมการฯ"}
                           </span>
-                          <ChevronRight className="h-4 w-4 text-slate-300 group-hover:text-slate-500 transition-colors" />
+                          <ChevronRight className="hidden sm:block h-4 w-4 text-slate-300 group-hover:text-slate-500 transition-colors" />
                         </div>
                       </td>
                     </tr>

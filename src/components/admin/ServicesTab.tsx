@@ -475,9 +475,13 @@ export function ServicesTab({
                           {srv.title}
                         </span>
                         {srv.featured && (
-                          <span className="inline-flex items-center gap-1 rounded-full border border-amber-200/80 bg-amber-50 px-2 py-0.5 font-display text-[11px] font-medium text-amber-700 shrink-0">
+                          <span
+                            aria-label="แนะนำ"
+                            title="แนะนำ"
+                            className="inline-flex items-center gap-1 rounded-full border border-amber-200/80 bg-amber-50 px-1.5 sm:px-2 py-0.5 font-display text-[11px] font-medium text-amber-700 shrink-0"
+                          >
                             <Star className="h-3 w-3 fill-amber-400 text-amber-500" />
-                            <span>แนะนำ</span>
+                            <span className="hidden sm:inline">แนะนำ</span>
                           </span>
                         )}
                       </div>
@@ -508,7 +512,7 @@ export function ServicesTab({
                         onKeyDown={(e) => e.stopPropagation()}
                         aria-label={`เปิดลิงก์ ${srv.title}`}
                         title="เปิดหน้าเว็บจริง"
-                        className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-200/70 hover:text-slate-900 transition-colors"
+                        className="hidden sm:flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-200/70 hover:text-slate-900 transition-colors"
                       >
                         <ExternalLink className="h-4 w-4" />
                       </a>
