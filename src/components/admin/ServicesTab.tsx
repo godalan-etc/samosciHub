@@ -290,225 +290,252 @@ export function ServicesTab({
 
   return (
     <>
-      {/* Full-Width Proportional List Card */}
-      <div className="border border-[#080B11]/[0.12] bg-white">
-        {/* Toolbar Header + Status Filter Strip */}
-        <div className="p-5 sm:p-6 pb-0 border-b border-[#080B11]/[0.12] space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 className="font-display text-lg font-bold text-[#080B11]">
-                เว็บไซต์บริการทั้งหมด ({visibleServices.length} / {services.length})
-              </h2>
-              <p className="mt-0.5 text-xs text-[#475569]">
-                สลับสถานะด่วนจากแถวรายการ กดลูกศรขึ้น-ลงเพื่อจัดลำดับ หรือเปิดแก้ไขรายละเอียด
-              </p>
+      <div className="space-y-3">
+        {/* Unified Studio Toolbar */}
+        <div className="bg-white border border-[#080B11]/15 p-3 sm:p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div
+              role="group"
+              aria-label="กรองตามสถานะบริการ"
+              className="inline-flex flex-wrap items-center gap-1.5"
+            >
+              {[
+                { id: "all" as const, label: "ทั้งหมด", count: services.length },
+                { id: "active" as const, label: "เปิดใช้งาน", count: activeCount },
+                {
+                  id: "coming_soon" as const,
+                  label: "เร็ว ๆ นี้",
+                  count: comingSoonCount,
+                },
+                {
+                  id: "maintenance" as const,
+                  label: "ปิดปรับปรุง",
+                  count: maintenanceCount,
+                },
+              ].map((tab) => {
+                const active = statusFilter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setStatusFilter(tab.id)}
+                    className={`inline-flex items-center gap-1.5 border px-3 py-1.5 font-display text-xs font-semibold transition-colors ${
+                      active
+                        ? "border-[#080B11] bg-[#080B11] text-[#FFE600]"
+                        : "border-[#080B11]/15 bg-[#F4F4F0]/70 text-[#475569] hover:border-[#080B11] hover:text-[#080B11]"
+                    }`}
+                  >
+                    <span>{tab.label}</span>
+                    <span
+                      className={`font-mono text-[11px] tabular-nums ${
+                        active ? "text-[#FFE600]" : "text-[#475569]"
+                      }`}
+                    >
+                      {tab.count}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
-              <div className="relative flex-1 sm:w-60 sm:flex-none">
-                <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#475569]" />
-                <input
-                  type="search"
-                  aria-label="ค้นหาเว็บไซต์บริการ"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="ค้นหาชื่อบริการ..."
-                  className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 pl-9 pr-3 py-2 text-xs text-[#080B11] placeholder:text-slate-500 focus:border-[#080B11] focus:bg-white transition-colors"
-                />
-              </div>
-
-              <button
-                type="button"
-                onClick={openCreateDrawer}
-                className="inline-flex shrink-0 items-center gap-1.5 bg-[#080B11] px-4 py-2 font-display text-xs sm:text-sm font-semibold text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] transition-colors"
-              >
-                <Plus className="h-4 w-4" />
-                <span>เพิ่มเว็บไซต์บริการ</span>
-              </button>
-            </div>
+            <button
+              type="button"
+              onClick={openCreateDrawer}
+              className="inline-flex items-center gap-1.5 bg-[#080B11] px-3.5 py-1.5 font-display text-xs font-semibold text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] transition-colors"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>เพิ่มเว็บไซต์บริการ</span>
+            </button>
           </div>
 
-          <div
-            role="group"
-            aria-label="กรองตามสถานะบริการ"
-            className="flex items-center gap-6 overflow-x-auto no-scrollbar"
-          >
-            {[
-              { id: "all" as const, label: "ทั้งหมด", count: services.length },
-              { id: "active" as const, label: "เปิดใช้งาน", count: activeCount },
-              {
-                id: "coming_soon" as const,
-                label: "เร็ว ๆ นี้",
-                count: comingSoonCount,
-              },
-              {
-                id: "maintenance" as const,
-                label: "ปิดปรับปรุง",
-                count: maintenanceCount,
-              },
-            ].map((tab) => {
-              const active = statusFilter === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setStatusFilter(tab.id)}
-                  className={`relative shrink-0 inline-flex items-baseline gap-1.5 pb-3 pt-1 font-display text-xs sm:text-sm transition-colors ${
-                    active
-                      ? "font-semibold text-[#080B11]"
-                      : "font-medium text-[#475569] hover:text-[#080B11]"
-                  }`}
-                >
-                  <span>{tab.label}</span>
-                  <span className="font-mono text-[11px] tabular-nums text-[#475569]">
-                    {tab.count}
-                  </span>
-                  {active && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-x-0 bottom-0 h-[2px] bg-[#080B11]"
-                    />
-                  )}
-                </button>
-              );
-            })}
+          <div className="flex items-center gap-2.5 pt-2.5 border-t border-[#080B11]/10">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#475569]" />
+              <input
+                type="search"
+                aria-label="ค้นหาเว็บไซต์บริการ"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="ค้นหาชื่อบริการ, หมวดหมู่ หรือ URL..."
+                className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 pl-9 pr-3 py-2 text-xs text-[#080B11] placeholder:text-slate-500 focus:border-[#080B11] focus:bg-white transition-colors"
+              />
+            </div>
+
+            <span className="shrink-0 font-mono text-[11px] tabular-nums text-[#475569] px-1">
+              {visibleServices.length}/{services.length}
+            </span>
           </div>
         </div>
 
-        {/* Rows */}
-        {visibleServices.length === 0 ? (
-          <div className="p-12 text-center space-y-3">
-            <Globe className="mx-auto h-8 w-8 text-slate-400" />
-            <p className="text-sm text-[#475569]">
-              {services.length === 0
-                ? "ยังไม่มีเว็บไซต์บริการ กดปุ่ม '+ เพิ่มเว็บไซต์บริการ' ด้านบน"
-                : "ไม่พบเว็บไซต์บริการที่ตรงกับคำค้นหา"}
-            </p>
-          </div>
-        ) : (
-          <div className="divide-y divide-[#080B11]/10">
-            {visibleServices.map((srv, idx) => {
-              const statusPill = getStatusPill(srv.status);
-              const isSvg = srv.imageUrl.toLowerCase().endsWith(".svg");
-              const isEditing = editingId === srv.id && drawerOpen;
+        {/* Structured Studio Table */}
+        <div className="border border-[#080B11]/15 bg-white">
+          {visibleServices.length > 0 && (
+            <div className="hidden md:grid md:grid-cols-[44px_minmax(0,2.2fr)_minmax(0,1fr)_156px_124px] items-center gap-3 bg-[#F4F4F0] border-b border-[#080B11]/15 px-3 py-2 text-[11px] font-display font-semibold text-[#080B11]/65">
+              <div className="text-center font-mono">#</div>
+              <div>เว็บไซต์บริการ</div>
+              <div>หมวดหมู่</div>
+              <div>สถานะด่วน</div>
+              <div className="text-right pr-1">จัดการ</div>
+            </div>
+          )}
 
-              return (
-                <div
-                  key={srv.id}
-                  className={`flex flex-col sm:flex-row gap-4 p-4 sm:px-6 items-start sm:items-center justify-between transition-colors ${
-                    isEditing ? "bg-[#FFE600]/10" : "hover:bg-[#F4F4F0]/50"
-                  }`}
-                >
-                  <div className="flex items-start sm:items-center gap-4 min-w-0">
-                    <div className="h-14 w-20 sm:h-16 sm:w-24 shrink-0 border border-[#080B11]/[0.12] bg-[#F4F4F0] overflow-hidden flex items-center justify-center">
-                      <img
-                        src={srv.imageUrl}
-                        alt={srv.title}
-                        className={`h-full w-full ${
-                          isSvg ? "object-contain p-1" : "object-cover"
-                        }`}
-                      />
+          {/* Rows */}
+          {visibleServices.length === 0 ? (
+            <div className="p-12 text-center space-y-3">
+              <Globe className="mx-auto h-8 w-8 text-slate-400" />
+              <p className="text-sm text-[#475569]">
+                {services.length === 0
+                  ? "ยังไม่มีเว็บไซต์บริการ กดปุ่ม '+ เพิ่มเว็บไซต์บริการ' ด้านบน"
+                  : "ไม่พบเว็บไซต์บริการที่ตรงกับสถานะหรือคำค้นหา"}
+              </p>
+            </div>
+          ) : (
+            <div className="divide-y divide-[#080B11]/10">
+              {visibleServices.map((srv, idx) => {
+                const statusPill = getStatusPill(srv.status);
+                const isSvg = srv.imageUrl.toLowerCase().endsWith(".svg");
+                const isEditing = editingId === srv.id && drawerOpen;
+                const dotColor =
+                  srv.status === "active"
+                    ? "bg-emerald-500"
+                    : srv.status === "coming_soon"
+                      ? "bg-amber-500"
+                      : "bg-rose-500";
+
+                return (
+                  <div
+                    key={srv.id}
+                    className={`grid grid-cols-1 md:grid-cols-[44px_minmax(0,2.2fr)_minmax(0,1fr)_156px_124px] items-start md:items-center gap-3 py-2.5 px-3 transition-colors ${
+                      isEditing ? "bg-[#FFE600]/10" : "hover:bg-[#FFE600]/5"
+                    }`}
+                  >
+                    {/* Col 1: Index */}
+                    <div className="hidden md:flex items-center justify-center font-mono text-xs tabular-nums text-[#475569]">
+                      {String(idx + 1).padStart(2, "0")}
                     </div>
 
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span className="border border-[#080B11]/15 bg-[#F4F4F0] px-2 py-0.5 font-mono text-[11px] font-medium text-[#080B11]">
-                          {srv.category}
-                        </span>
-                        <span
-                          className={`border px-2 py-0.5 font-mono text-[11px] font-medium ${statusPill.className}`}
-                        >
-                          {statusPill.label}
-                        </span>
-                        {srv.featured && (
-                          <span className="bg-[#FFE600] border border-[#080B11] px-1.5 py-0.5 font-mono text-[10px] font-bold text-[#080B11]">
-                            ★ แนะนำ
-                          </span>
-                        )}
+                    {/* Col 2: Thumbnail + Service Details */}
+                    <div className="flex items-start sm:items-center gap-3 min-w-0">
+                      <div className="h-12 w-16 shrink-0 border border-[#080B11]/15 bg-[#F4F4F0] overflow-hidden flex items-center justify-center">
+                        <img
+                          src={srv.imageUrl}
+                          alt={srv.title}
+                          className={`h-full w-full ${
+                            isSvg ? "object-contain p-1" : "object-cover"
+                          }`}
+                        />
                       </div>
 
-                      <h3 className="font-display text-sm sm:text-base font-bold text-[#080B11] truncate">
-                        {srv.title}
-                      </h3>
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <div className="flex items-center gap-1.5 min-w-0">
+                          <h3 className="font-display text-sm font-bold text-[#080B11] truncate min-w-0">
+                            {srv.title}
+                          </h3>
+                          {srv.featured && (
+                            <span className="bg-[#FFE600] border border-[#080B11] px-1.5 py-0.5 font-display text-[10px] font-bold text-[#080B11] shrink-0 whitespace-nowrap">
+                              ★ แนะนำ
+                            </span>
+                          )}
+                        </div>
 
-                      <p className="text-xs text-[#475569] line-clamp-1">
-                        {srv.description}
-                      </p>
+                        <p className="text-xs text-[#475569] truncate">
+                          {srv.description}
+                        </p>
 
-                      <a
-                        href={srv.url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 font-mono text-[11px] font-medium text-[#080B11] underline underline-offset-2 hover:text-[#475569]"
+                        <a
+                          href={srv.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex max-w-full items-center gap-1 font-mono text-[11px] font-medium text-[#080B11]/80 underline underline-offset-2 hover:text-[#080B11]"
+                        >
+                          <span className="truncate">{srv.url}</span>
+                          <ExternalLink className="h-3 w-3 shrink-0" />
+                        </a>
+                      </div>
+                    </div>
+
+                    {/* Col 3: Category & Status Pill */}
+                    <div className="min-w-0 flex flex-wrap md:flex-col items-start gap-1">
+                      <span className="border border-[#080B11]/15 bg-[#F4F4F0] px-2 py-0.5 font-display text-[11px] font-medium text-[#080B11] truncate max-w-full">
+                        {srv.category}
+                      </span>
+                      <span
+                        className={`md:hidden border px-2 py-0.5 font-display text-[11px] font-medium ${statusPill.className}`}
                       >
-                        <span className="truncate max-w-[200px] sm:max-w-[340px]">
-                          {srv.url}
-                        </span>
-                        <ExternalLink className="h-3 w-3 shrink-0" />
-                      </a>
+                        {statusPill.label}
+                      </span>
+                    </div>
+
+                    {/* Col 4: Quick 1-Click Status Select with Dot */}
+                    <div className="flex items-center gap-2">
+                      <span
+                        aria-hidden="true"
+                        className={`h-2 w-2 shrink-0 ${dotColor}`}
+                      />
+                      <select
+                        aria-label={`เปลี่ยนสถานะของ ${srv.title}`}
+                        disabled={statusBusyId === srv.id}
+                        value={srv.status}
+                        onChange={(e) =>
+                          void handleQuickStatusChange(
+                            srv.id,
+                            e.target.value as ServiceStatus
+                          )
+                        }
+                        className="h-8 flex-1 border border-[#080B11]/20 bg-white px-2 font-display text-xs font-medium text-[#080B11] hover:border-[#080B11] disabled:opacity-50 transition-colors cursor-pointer"
+                      >
+                        <option value="active">เปิดใช้งาน</option>
+                        <option value="coming_soon">เร็ว ๆ นี้</option>
+                        <option value="maintenance">ปิดปรับปรุง</option>
+                      </select>
+                    </div>
+
+                    {/* Col 5: Actions */}
+                    <div className="flex items-center justify-end gap-1 shrink-0 w-full md:w-auto">
+                      <button
+                        type="button"
+                        disabled={idx === 0}
+                        onClick={() => handleMove(idx, -1)}
+                        aria-label="เลื่อนขึ้น"
+                        className="flex h-7 w-7 items-center justify-center border border-[#080B11]/15 bg-white text-[#080B11] hover:border-[#080B11] hover:bg-[#F4F4F0] disabled:opacity-30 transition-colors"
+                      >
+                        <ArrowUp className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={idx === visibleServices.length - 1}
+                        onClick={() => handleMove(idx, 1)}
+                        aria-label="เลื่อนลง"
+                        className="flex h-7 w-7 items-center justify-center border border-[#080B11]/15 bg-white text-[#080B11] hover:border-[#080B11] hover:bg-[#F4F4F0] disabled:opacity-30 transition-colors"
+                      >
+                        <ArrowDown className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => startEdit(srv)}
+                        aria-label="แก้ไข"
+                        className="flex h-7 w-7 items-center justify-center border border-[#080B11] bg-[#FFE600] text-[#080B11] hover:bg-[#080B11] hover:text-[#FFE600] transition-colors"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setDeleteTarget({ id: srv.id, title: srv.title })
+                        }
+                        aria-label="ลบ"
+                        className="flex h-7 w-7 items-center justify-center border border-rose-500/30 bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white transition-colors"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
                     </div>
                   </div>
-
-                  <div className="flex flex-wrap items-center gap-1.5 self-end sm:self-center shrink-0">
-                    <select
-                      aria-label={`เปลี่ยนสถานะของ ${srv.title}`}
-                      disabled={statusBusyId === srv.id}
-                      value={srv.status}
-                      onChange={(e) =>
-                        void handleQuickStatusChange(
-                          srv.id,
-                          e.target.value as ServiceStatus
-                        )
-                      }
-                      className="h-9 border border-[#080B11]/15 bg-white px-2.5 font-display text-xs font-medium text-[#080B11] hover:border-[#080B11] disabled:opacity-50 transition-colors cursor-pointer"
-                    >
-                      <option value="active">เปิดใช้งาน</option>
-                      <option value="coming_soon">เร็ว ๆ นี้</option>
-                      <option value="maintenance">ปิดปรับปรุง</option>
-                    </select>
-                    <button
-                      type="button"
-                      disabled={idx === 0}
-                      onClick={() => handleMove(idx, -1)}
-                      aria-label="เลื่อนขึ้น"
-                      className="flex h-9 w-9 items-center justify-center border border-[#080B11]/15 bg-white text-[#080B11] hover:border-[#080B11] hover:bg-[#F4F4F0] disabled:opacity-30 transition-colors"
-                    >
-                      <ArrowUp className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={idx === visibleServices.length - 1}
-                      onClick={() => handleMove(idx, 1)}
-                      aria-label="เลื่อนลง"
-                      className="flex h-9 w-9 items-center justify-center border border-[#080B11]/15 bg-white text-[#080B11] hover:border-[#080B11] hover:bg-[#F4F4F0] disabled:opacity-30 transition-colors"
-                    >
-                      <ArrowDown className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => startEdit(srv)}
-                      aria-label="แก้ไข"
-                      className="flex h-9 w-9 items-center justify-center border border-[#080B11] bg-[#FFE600] text-[#080B11] hover:bg-[#080B11] hover:text-[#FFE600] transition-colors"
-                    >
-                      <Pencil className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setDeleteTarget({ id: srv.id, title: srv.title })
-                      }
-                      aria-label="ลบ"
-                      className="flex h-9 w-9 items-center justify-center border border-rose-500/30 bg-rose-50 text-rose-700 hover:bg-rose-100 transition-colors"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Right Slide-Over Form Drawer */}
@@ -526,15 +553,15 @@ export function ServicesTab({
         >
           <div className="w-full max-w-lg bg-white border-l border-[#080B11]/15 h-full flex flex-col shadow-2xl">
             <form onSubmit={handleSubmit} className="flex flex-col h-full">
-              {/* Drawer Header */}
-              <div className="px-6 py-4 border-b border-[#080B11]/[0.12] flex items-center justify-between gap-3 shrink-0">
+              {/* Dark Sticky Drawer Header */}
+              <div className="px-6 py-4 bg-[#080B11] text-white border-b border-white/10 flex items-center justify-between gap-3 shrink-0">
                 <div>
-                  <h3 className="font-display text-lg font-bold text-[#080B11]">
+                  <h3 className="font-display text-base sm:text-lg font-bold text-white">
                     {editingId
                       ? "แก้ไขเว็บไซต์บริการ"
                       : "เพิ่มเว็บไซต์บริการใหม่"}
                   </h3>
-                  <p className="text-xs text-[#475569]">
+                  <p className="text-xs text-white/70">
                     กรอกรายละเอียดบริการที่จะแสดงบนหน้าเว็บไซต์สโมสร
                   </p>
                 </div>
@@ -543,45 +570,41 @@ export function ServicesTab({
                   type="button"
                   onClick={closeDrawer}
                   aria-label="ปิดหน้าต่าง"
-                  className="flex h-9 w-9 items-center justify-center border border-[#080B11]/15 bg-[#F4F4F0] text-[#080B11] hover:bg-[#080B11] hover:text-[#FFE600] transition-colors"
+                  className="flex h-9 w-9 items-center justify-center border border-white/15 bg-white/10 text-white hover:bg-[#FFE600] hover:text-[#080B11] hover:border-[#FFE600] transition-colors"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
               {/* Drawer Scrollable Body */}
-              <div className="flex-1 overflow-y-auto p-6 space-y-4">
-                <div>
-                  <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
-                    ชื่อเว็บไซต์บริการ *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={form.title}
-                    onChange={(e) =>
-                      setForm({ ...form, title: e.target.value })
-                    }
-                    placeholder="เช่น ระบบจองห้องและยืมพัสดุสโมสร"
-                    className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] placeholder:text-slate-500 focus:border-[#080B11] focus:bg-white focus:outline-none transition-colors"
-                  />
-                </div>
+              <div className="flex-1 overflow-y-auto p-6 space-y-6">
+                {/* Section 01 */}
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2 border-b border-[#080B11]/10 pb-2">
+                    <span className="bg-[#080B11] text-[#FFE600] px-1.5 py-0.5 font-mono text-[10px] font-bold">
+                      01
+                    </span>
+                    <span className="font-display text-xs font-bold text-[#080B11]">
+                      ข้อมูลบริการ
+                    </span>
+                  </div>
 
-                <div>
-                  <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
-                    ลิงก์เว็บไซต์ (URL) *
-                  </label>
-                  <input
-                    type="url"
-                    required
-                    value={form.url}
-                    onChange={(e) => setForm({ ...form, url: e.target.value })}
-                    placeholder="https://service.samosci.psu.ac.th"
-                    className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] placeholder:text-slate-500 focus:border-[#080B11] focus:bg-white focus:outline-none transition-colors"
-                  />
-                </div>
+                  <div>
+                    <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                      ชื่อเว็บไซต์บริการ *
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={form.title}
+                      onChange={(e) =>
+                        setForm({ ...form, title: e.target.value })
+                      }
+                      placeholder="เช่น ระบบจองห้องและยืมพัสดุสโมสร"
+                      className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] placeholder:text-slate-500 focus:border-[#080B11] focus:bg-white transition-colors"
+                    />
+                  </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
                       หมวดหมู่
@@ -593,13 +616,74 @@ export function ServicesTab({
                       onChange={(e) =>
                         setForm({ ...form, category: e.target.value })
                       }
-                      className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white focus:outline-none transition-colors"
+                      className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
                     />
                     <datalist id="service-categories">
                       {CATEGORY_SUGGESTIONS.map((c) => (
                         <option key={c} value={c} />
                       ))}
                     </datalist>
+                  </div>
+
+                  <div>
+                    <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                      คำอธิบายเว็บไซต์บริการ
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={form.description}
+                      onChange={(e) =>
+                        setForm({ ...form, description: e.target.value })
+                      }
+                      placeholder="อธิบายจุดประสงค์และวิธีใช้งานสำหรับนักศึกษา..."
+                      className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] placeholder:text-slate-500 focus:border-[#080B11] focus:bg-white transition-colors"
+                    />
+                  </div>
+                </div>
+
+                {/* Section 02 */}
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2 border-b border-[#080B11]/10 pb-2">
+                    <span className="bg-[#080B11] text-[#FFE600] px-1.5 py-0.5 font-mono text-[10px] font-bold">
+                      02
+                    </span>
+                    <span className="font-display text-xs font-bold text-[#080B11]">
+                      ลิงก์และรูปภาพ
+                    </span>
+                  </div>
+
+                  <div>
+                    <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                      ลิงก์เว็บไซต์ (URL) *
+                    </label>
+                    <input
+                      type="url"
+                      required
+                      value={form.url}
+                      onChange={(e) =>
+                        setForm({ ...form, url: e.target.value })
+                      }
+                      placeholder="https://service.samosci.psu.ac.th"
+                      className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] placeholder:text-slate-500 focus:border-[#080B11] focus:bg-white transition-colors"
+                    />
+                  </div>
+
+                  <ImageField
+                    label="รูปภาพหน้าปกเว็บไซต์ (อัปโหลดจากเครื่อง หรือ วาง URL)"
+                    value={form.imageUrl}
+                    onChange={(url) => setForm({ ...form, imageUrl: url })}
+                  />
+                </div>
+
+                {/* Section 03 */}
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2 border-b border-[#080B11]/10 pb-2">
+                    <span className="bg-[#080B11] text-[#FFE600] px-1.5 py-0.5 font-mono text-[10px] font-bold">
+                      03
+                    </span>
+                    <span className="font-display text-xs font-bold text-[#080B11]">
+                      สถานะและการแสดงผล
+                    </span>
                   </div>
 
                   <div>
@@ -614,51 +698,30 @@ export function ServicesTab({
                           status: e.target.value as ServiceStatus,
                         })
                       }
-                      className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white focus:outline-none transition-colors"
+                      className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
                     >
                       <option value="active">เปิดใช้งาน</option>
                       <option value="coming_soon">เร็ว ๆ นี้</option>
                       <option value="maintenance">ปิดปรับปรุง</option>
                     </select>
                   </div>
-                </div>
 
-                <div>
-                  <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
-                    คำอธิบายเว็บไซต์บริการ
+                  <label className="flex items-center gap-2.5 pt-1 font-display text-sm text-[#080B11] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={form.featured}
+                      onChange={(e) =>
+                        setForm({ ...form, featured: e.target.checked })
+                      }
+                      className="h-4 w-4 accent-[#080B11]"
+                    />
+                    <span>ปักหมุดเป็นบริการแนะนำ (Featured)</span>
                   </label>
-                  <textarea
-                    rows={3}
-                    value={form.description}
-                    onChange={(e) =>
-                      setForm({ ...form, description: e.target.value })
-                    }
-                    placeholder="อธิบายจุดประสงค์และวิธีใช้งานสำหรับนักศึกษา..."
-                    className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] placeholder:text-slate-500 focus:border-[#080B11] focus:bg-white focus:outline-none transition-colors"
-                  />
                 </div>
-
-                <ImageField
-                  label="รูปภาพหน้าปกเว็บไซต์ (อัปโหลดจากเครื่อง หรือ วาง URL)"
-                  value={form.imageUrl}
-                  onChange={(url) => setForm({ ...form, imageUrl: url })}
-                />
-
-                <label className="flex items-center gap-2.5 pt-1 font-display text-sm text-[#080B11] cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={form.featured}
-                    onChange={(e) =>
-                      setForm({ ...form, featured: e.target.checked })
-                    }
-                    className="h-4 w-4 accent-[#080B11]"
-                  />
-                  <span>ปักหมุดเป็นบริการแนะนำ (Featured)</span>
-                </label>
               </div>
 
-              {/* Drawer Sticky Footer */}
-              <div className="px-6 py-4 border-t border-[#080B11]/[0.12] bg-[#F4F4F0]/70 flex items-center justify-end gap-2.5 shrink-0">
+              {/* Drawer Sticky White Footer */}
+              <div className="px-6 py-4 border-t border-[#080B11]/15 bg-white flex items-center justify-end gap-2.5 shrink-0">
                 <button
                   type="button"
                   onClick={closeDrawer}

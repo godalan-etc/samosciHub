@@ -67,6 +67,7 @@ export function MembersTab({
   const [form, setForm] = useState(EMPTY_MEMBER);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [listFilter, setListFilter] = useState<"all" | MemberGroup>("all");
+  const [departmentFilter, setDepartmentFilter] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
   const [saving, setSaving] = useState(false);
 
@@ -111,6 +112,14 @@ export function MembersTab({
     (m) => m.group === "subcommittee"
   ).length;
 
+  const departmentOptions = useMemo(() => {
+    const unique = new Set<string>(DEPARTMENT_SUGGESTIONS);
+    members.forEach((m) => {
+      if (m.department?.trim()) unique.add(m.department.trim());
+    });
+    return Array.from(unique);
+  }, [members]);
+
   const visibleMembers = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     return members.filter((m) => {
@@ -118,6 +127,12 @@ export function MembersTab({
         return false;
       }
       if (listFilter === "subcommittee" && m.group !== "subcommittee") {
+        return false;
+      }
+      if (
+        departmentFilter !== "all" &&
+        m.department.trim() !== departmentFilter
+      ) {
         return false;
       }
       if (!q) return true;
@@ -128,7 +143,7 @@ export function MembersTab({
         m.department.toLowerCase().includes(q)
       );
     });
-  }, [members, listFilter, searchQuery]);
+  }, [members, listFilter, departmentFilter, searchQuery]);
 
   const openCreateDrawer = () => {
     setEditingId(null);
@@ -443,308 +458,381 @@ export function MembersTab({
 
   return (
     <>
-      {/* Full-Width Proportional List Card */}
-      <div className="border border-[#080B11]/[0.12] bg-white">
-        {/* Toolbar Header + Filter Strip */}
-        <div className="p-5 sm:p-6 pb-0 border-b border-[#080B11]/[0.12] space-y-4">
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-            <div>
-              <h2 className="font-display text-lg font-bold text-[#080B11]">
-                ทำเนียบสโมสรนักศึกษา ({visibleMembers.length} /{" "}
-                {members.length})
-              </h2>
-              <p className="mt-0.5 text-xs text-[#475569]">
-                แยกจัดการ กรรมการสโมสรฯ และ อนุกรรมการ พร้อมสลับลำดับและช่องทางติดต่อ
-              </p>
+      <div className="space-y-3">
+        {/* Unified Studio Toolbar */}
+        <div className="bg-white border border-[#080B11]/15 p-3 sm:p-4 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <div
+              role="group"
+              aria-label="กรองตามกลุ่มในทำเนียบ"
+              className="inline-flex flex-wrap items-center gap-1.5"
+            >
+              {[
+                { id: "all" as const, label: "ทั้งหมด", count: members.length },
+                {
+                  id: "committee" as const,
+                  label: "กรรมการสโมสรฯ",
+                  count: committeeCount,
+                },
+                {
+                  id: "subcommittee" as const,
+                  label: "อนุกรรมการ",
+                  count: subcommitteeCount,
+                },
+              ].map((tab) => {
+                const active = listFilter === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setListFilter(tab.id)}
+                    className={`inline-flex items-center gap-1.5 border px-3 py-1.5 font-display text-xs font-semibold transition-colors ${
+                      active
+                        ? "border-[#080B11] bg-[#080B11] text-[#FFE600]"
+                        : "border-[#080B11]/15 bg-[#F4F4F0]/70 text-[#475569] hover:border-[#080B11] hover:text-[#080B11]"
+                    }`}
+                  >
+                    <span>{tab.label}</span>
+                    <span
+                      className={`font-mono text-[11px] tabular-nums ${
+                        active ? "text-[#FFE600]" : "text-[#475569]"
+                      }`}
+                    >
+                      {tab.count}
+                    </span>
+                  </button>
+                );
+              })}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2.5">
-              <div className="relative flex-1 sm:w-56 sm:flex-none">
-                <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#475569]" />
-                <input
-                  type="search"
-                  aria-label="ค้นหารายชื่อในทำเนียบ"
-                  value={searchQuery}
-                  onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="ค้นหาชื่อ หรือตำแหน่ง..."
-                  className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 pl-9 pr-3 py-2 text-xs text-[#080B11] placeholder:text-slate-500 focus:border-[#080B11] focus:bg-white focus:outline-none transition-colors"
-                />
-              </div>
-
+            <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
                 onClick={handleExportCsv}
                 disabled={members.length === 0}
-                className="inline-flex shrink-0 items-center gap-1.5 border border-[#080B11]/25 bg-white px-3.5 py-2 font-display text-xs sm:text-sm font-semibold text-[#080B11] hover:border-[#080B11] hover:bg-[#F4F4F0] disabled:opacity-45 transition-colors"
+                className="inline-flex items-center gap-1.5 border border-[#080B11]/20 bg-white px-3 py-1.5 font-display text-xs font-semibold text-[#080B11] hover:border-[#080B11] hover:bg-[#F4F4F0] disabled:opacity-45 transition-colors"
               >
-                <Download className="h-4 w-4" />
+                <Download className="h-3.5 w-3.5" />
                 <span>ส่งออก CSV</span>
               </button>
 
               <button
                 type="button"
                 onClick={openCsvModal}
-                className="inline-flex shrink-0 items-center gap-1.5 border border-[#080B11]/25 bg-white px-3.5 py-2 font-display text-xs sm:text-sm font-semibold text-[#080B11] hover:border-[#080B11] hover:bg-[#F4F4F0] transition-colors"
+                className="inline-flex items-center gap-1.5 border border-[#080B11]/20 bg-white px-3 py-1.5 font-display text-xs font-semibold text-[#080B11] hover:border-[#080B11] hover:bg-[#F4F4F0] transition-colors"
               >
-                <Upload className="h-4 w-4" />
+                <Upload className="h-3.5 w-3.5" />
                 <span>นำเข้า CSV</span>
               </button>
 
               <button
                 type="button"
                 onClick={openCreateDrawer}
-                className="inline-flex shrink-0 items-center gap-1.5 bg-[#080B11] px-4 py-2 font-display text-xs sm:text-sm font-semibold text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] transition-colors"
+                className="inline-flex items-center gap-1.5 bg-[#080B11] px-3.5 py-1.5 font-display text-xs font-semibold text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] transition-colors"
               >
-                <Plus className="h-4 w-4" />
-                <span>เพิ่มสมาชิกใหม่</span>
+                <Plus className="h-3.5 w-3.5" />
+                <span>เพิ่มรายชื่อ</span>
               </button>
             </div>
           </div>
 
-          <div
-            role="group"
-            aria-label="กรองตามกลุ่มในทำเนียบ"
-            className="flex items-center gap-6 overflow-x-auto no-scrollbar"
-          >
-            {[
-              { id: "all" as const, label: "ทั้งหมด", count: members.length },
-              {
-                id: "committee" as const,
-                label: "กรรมการสโมสรฯ",
-                count: committeeCount,
-              },
-              {
-                id: "subcommittee" as const,
-                label: "อนุกรรมการ",
-                count: subcommitteeCount,
-              },
-            ].map((tab) => {
-              const active = listFilter === tab.id;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() => setListFilter(tab.id)}
-                  className={`relative shrink-0 inline-flex items-baseline gap-1.5 pb-3 pt-1 font-display text-xs sm:text-sm transition-colors ${
-                    active
-                      ? "font-semibold text-[#080B11]"
-                      : "font-medium text-[#475569] hover:text-[#080B11]"
-                  }`}
-                >
-                  <span>{tab.label}</span>
-                  <span className="font-mono text-[11px] tabular-nums text-[#475569]">
-                    {tab.count}
-                  </span>
-                  {active && (
-                    <span
-                      aria-hidden="true"
-                      className="absolute inset-x-0 bottom-0 h-[2px] bg-[#080B11]"
-                    />
-                  )}
-                </button>
-              );
-            })}
+          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 pt-2.5 border-t border-[#080B11]/10">
+            <div className="relative flex-1">
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#475569]" />
+              <input
+                type="search"
+                aria-label="ค้นหารายชื่อในทำเนียบ"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="ค้นหาชื่อ, ชื่อเล่น, ตำแหน่ง หรือฝ่าย..."
+                className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 pl-9 pr-3 py-2 text-xs text-[#080B11] placeholder:text-slate-500 focus:border-[#080B11] focus:bg-white transition-colors"
+              />
+            </div>
+
+            <div className="flex items-center gap-2">
+              <select
+                aria-label="กรองตามฝ่าย"
+                value={departmentFilter}
+                onChange={(e) => setDepartmentFilter(e.target.value)}
+                className="w-full sm:w-52 border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3 py-2 font-display text-xs font-medium text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+              >
+                <option value="all">ทุกฝ่าย ({members.length})</option>
+                {departmentOptions.map((dept) => (
+                  <option key={dept} value={dept}>
+                    {dept}
+                  </option>
+                ))}
+              </select>
+
+              <span className="shrink-0 font-mono text-[11px] tabular-nums text-[#475569] px-1">
+                {visibleMembers.length}/{members.length}
+              </span>
+            </div>
           </div>
         </div>
 
-        {/* Bulk Selection Bar & Select-All Strip */}
-        {visibleMembers.length > 0 && (
-          <div className="px-5 sm:px-6 py-2.5 border-b border-[#080B11]/[0.12] bg-[#F4F4F0]/55 flex flex-wrap items-center justify-between gap-3">
-            <label className="inline-flex items-center gap-2.5 cursor-pointer select-none font-display text-xs font-medium text-[#080B11]">
-              <input
-                type="checkbox"
-                checked={
-                  visibleMembers.length > 0 &&
-                  visibleMembers.every((m) => selectedIds.has(m.id))
-                }
-                onChange={(e) => {
-                  if (e.target.checked) {
-                    setSelectedIds((prev) => {
-                      const next = new Set(prev);
-                      visibleMembers.forEach((m) => next.add(m.id));
-                      return next;
-                    });
-                  } else {
-                    setSelectedIds((prev) => {
-                      const next = new Set(prev);
-                      visibleMembers.forEach((m) => next.delete(m.id));
-                      return next;
-                    });
-                  }
-                }}
-                className="h-4 w-4 accent-[#080B11]"
-              />
-              <span>เลือกทั้งหมดในหน้านี้ ({visibleMembers.length} คน)</span>
-            </label>
+        {/* Dark Contextual Bulk Action Bar */}
+        {selectedIds.size > 0 && (
+          <div className="bg-[#080B11] text-white px-4 py-2.5 border border-[#080B11] flex flex-wrap items-center justify-between gap-2.5">
+            <div className="flex items-center gap-2.5">
+              <span className="bg-[#FFE600] text-[#080B11] px-2 py-0.5 font-mono text-xs font-bold tabular-nums">
+                {selectedIds.size}
+              </span>
+              <span className="font-display text-xs font-semibold text-white">
+                เลือกแล้ว {selectedIds.size} รายการ
+              </span>
+            </div>
 
-            {selectedIds.size > 0 && (
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="bg-[#080B11] text-[#FFE600] px-2.5 py-1 font-display text-xs font-semibold">
-                  เลือกแล้ว {selectedIds.size} คน
-                </span>
-                <button
-                  type="button"
-                  disabled={bulkBusy}
-                  onClick={() => void handleBulkMoveGroup("committee")}
-                  className="border border-[#080B11]/25 bg-white px-2.5 py-1 font-display text-xs font-medium text-[#080B11] hover:border-[#080B11] hover:bg-[#FFE600] disabled:opacity-50 transition-colors"
-                >
-                  ย้ายไปกรรมการฯ
-                </button>
-                <button
-                  type="button"
-                  disabled={bulkBusy}
-                  onClick={() => void handleBulkMoveGroup("subcommittee")}
-                  className="border border-[#080B11]/25 bg-white px-2.5 py-1 font-display text-xs font-medium text-[#080B11] hover:border-[#080B11] hover:bg-[#080B11] hover:text-white disabled:opacity-50 transition-colors"
-                >
-                  ย้ายไปอนุกรรมการ
-                </button>
-                <button
-                  type="button"
-                  disabled={bulkBusy}
-                  onClick={() =>
-                    setDeleteTarget({
-                      mode: "bulk",
-                      count: selectedIds.size,
-                    })
-                  }
-                  className="border border-rose-500/35 bg-rose-50 px-2.5 py-1 font-display text-xs font-semibold text-rose-700 hover:bg-rose-600 hover:text-white disabled:opacity-50 transition-colors"
-                >
-                  ลบที่เลือก ({selectedIds.size})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setSelectedIds(new Set())}
-                  className="px-2 py-1 font-display text-xs text-[#475569] hover:text-[#080B11]"
-                >
-                  ล้างการเลือก
-                </button>
-              </div>
-            )}
+            <div className="flex flex-wrap items-center gap-2">
+              <button
+                type="button"
+                disabled={bulkBusy}
+                onClick={() => void handleBulkMoveGroup("committee")}
+                className="border border-white/20 bg-white/10 px-2.5 py-1 font-display text-xs font-medium text-white hover:bg-[#FFE600] hover:text-[#080B11] hover:border-[#FFE600] disabled:opacity-50 transition-colors"
+              >
+                ย้ายไปกรรมการฯ
+              </button>
+              <button
+                type="button"
+                disabled={bulkBusy}
+                onClick={() => void handleBulkMoveGroup("subcommittee")}
+                className="border border-white/20 bg-white/10 px-2.5 py-1 font-display text-xs font-medium text-white hover:bg-white hover:text-[#080B11] disabled:opacity-50 transition-colors"
+              >
+                ย้ายไปอนุกรรมการ
+              </button>
+              <button
+                type="button"
+                disabled={bulkBusy}
+                onClick={() =>
+                  setDeleteTarget({
+                    mode: "bulk",
+                    count: selectedIds.size,
+                  })
+                }
+                className="border border-rose-500/40 bg-rose-500/20 px-2.5 py-1 font-display text-xs font-semibold text-rose-200 hover:bg-rose-600 hover:text-white disabled:opacity-50 transition-colors"
+              >
+                ลบที่เลือก
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedIds(new Set())}
+                className="px-2 py-1 font-display text-xs text-white/70 hover:text-white"
+              >
+                ล้างการเลือก
+              </button>
+            </div>
           </div>
         )}
 
-        {/* Rows */}
-        {visibleMembers.length === 0 ? (
-          <div className="p-12 text-center space-y-3">
-            <Users className="mx-auto h-8 w-8 text-slate-400" />
-            <p className="text-sm text-[#475569]">
-              ไม่พบรายชื่อที่ตรงกับกลุ่มหรือคำค้นหาที่เลือก
-            </p>
-          </div>
-        ) : (
-          <div className="divide-y divide-[#080B11]/10">
-            {visibleMembers.map((mem, visibleIdx) => {
-              const isSub = mem.group === "subcommittee";
-              const isSvg = mem.imageUrl.toLowerCase().endsWith(".svg");
-              const isEditing = editingId === mem.id && drawerOpen;
-              const isChecked = selectedIds.has(mem.id);
+        {/* Structured Studio Table */}
+        <div className="border border-[#080B11]/15 bg-white">
+          {visibleMembers.length > 0 && (
+            <>
+              {/* Mobile Select-All Bar */}
+              <div className="md:hidden px-3 py-2 border-b border-[#080B11]/15 bg-[#F4F4F0] flex items-center justify-between">
+                <label className="inline-flex items-center gap-2 cursor-pointer select-none font-display text-xs font-semibold text-[#080B11]">
+                  <input
+                    type="checkbox"
+                    checked={
+                      visibleMembers.length > 0 &&
+                      visibleMembers.every((m) => selectedIds.has(m.id))
+                    }
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        setSelectedIds((prev) => {
+                          const next = new Set(prev);
+                          visibleMembers.forEach((m) => next.add(m.id));
+                          return next;
+                        });
+                      } else {
+                        setSelectedIds((prev) => {
+                          const next = new Set(prev);
+                          visibleMembers.forEach((m) => next.delete(m.id));
+                          return next;
+                        });
+                      }
+                    }}
+                    className="h-4 w-4 accent-[#080B11]"
+                  />
+                  <span>เลือกทั้งหมด ({visibleMembers.length})</span>
+                </label>
+              </div>
 
-              return (
-                <div
-                  key={mem.id}
-                  className={`flex flex-col sm:flex-row gap-4 p-4 sm:px-6 items-start sm:items-center justify-between transition-colors ${
-                    isEditing || isChecked
-                      ? "bg-[#FFE600]/10"
-                      : "hover:bg-[#F4F4F0]/50"
-                  }`}
-                >
-                  <div className="flex items-center gap-3.5 min-w-0">
-                    <input
-                      type="checkbox"
-                      checked={isChecked}
-                      onChange={() => toggleSelectId(mem.id)}
-                      aria-label={`เลือก ${mem.name}`}
-                      className="h-4 w-4 shrink-0 accent-[#080B11] cursor-pointer"
-                    />
-                    <div className="h-16 w-14 shrink-0 border border-[#080B11]/[0.12] bg-[#080B11] overflow-hidden flex items-center justify-center">
-                      <img
-                        src={mem.imageUrl}
-                        alt={mem.name}
-                        className={`h-full w-full ${
-                          isSvg
-                            ? "object-contain p-0.5"
-                            : "object-cover object-top"
-                        }`}
+              {/* Desktop Table Header */}
+              <div className="hidden md:grid md:grid-cols-[36px_minmax(0,2.2fr)_minmax(0,1.4fr)_minmax(0,1.1fr)_124px] items-center gap-3 bg-[#F4F4F0] border-b border-[#080B11]/15 px-3 py-2 text-[11px] font-display font-semibold text-[#080B11]/65">
+                <div className="flex items-center justify-center">
+                  <input
+                    type="checkbox"
+                    aria-label="เลือกทั้งหมดในหน้านี้"
+                    checked={
+                      visibleMembers.length > 0 &&
+                      visibleMembers.every((m) => selectedIds.has(m.id))
+                    }
+                    onChange={(e) => {
+                      if (e.target.checked) {
+                        setSelectedIds((prev) => {
+                          const next = new Set(prev);
+                          visibleMembers.forEach((m) => next.add(m.id));
+                          return next;
+                        });
+                      } else {
+                        setSelectedIds((prev) => {
+                          const next = new Set(prev);
+                          visibleMembers.forEach((m) => next.delete(m.id));
+                          return next;
+                        });
+                      }
+                    }}
+                    className="h-4 w-4 accent-[#080B11] cursor-pointer"
+                  />
+                </div>
+                <div>สมาชิก</div>
+                <div>ตำแหน่งและฝ่าย</div>
+                <div>กลุ่มทำเนียบ</div>
+                <div className="text-right pr-1">จัดการ</div>
+              </div>
+            </>
+          )}
+
+          {/* Rows */}
+          {visibleMembers.length === 0 ? (
+            <div className="p-12 text-center space-y-3">
+              <Users className="mx-auto h-8 w-8 text-slate-400" />
+              <p className="text-sm text-[#475569]">
+                ไม่พบรายชื่อที่ตรงกับกลุ่มหรือคำค้นหาที่เลือก
+              </p>
+            </div>
+          ) : (
+            <div className="divide-y divide-[#080B11]/10">
+              {visibleMembers.map((mem, visibleIdx) => {
+                const isSub = mem.group === "subcommittee";
+                const isSvg = mem.imageUrl.toLowerCase().endsWith(".svg");
+                const isEditing = editingId === mem.id && drawerOpen;
+                const isChecked = selectedIds.has(mem.id);
+
+                return (
+                  <div
+                    key={mem.id}
+                    className={`grid grid-cols-1 md:grid-cols-[36px_minmax(0,2.2fr)_minmax(0,1.4fr)_minmax(0,1.1fr)_124px] items-start md:items-center gap-3 py-2.5 px-3 transition-colors ${
+                      isEditing || isChecked
+                        ? "bg-[#FFE600]/10"
+                        : "hover:bg-[#FFE600]/5"
+                    }`}
+                  >
+                    {/* Col 1: Checkbox + Mobile Inline Identity */}
+                    <div className="hidden md:flex items-center justify-center">
+                      <input
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={() => toggleSelectId(mem.id)}
+                        aria-label={`เลือก ${mem.name}`}
+                        className="h-4 w-4 accent-[#080B11] cursor-pointer"
                       />
                     </div>
 
-                    <div className="min-w-0 space-y-1">
-                      <div className="flex flex-wrap items-center gap-1.5">
-                        <span
-                          className={`px-2 py-0.5 font-mono text-[11px] font-bold ${
-                            isSub
-                              ? "bg-[#080B11] text-white"
-                              : "bg-[#FFE600] text-[#080B11] border border-[#080B11]/20"
+                    {/* Col 2: Member Avatar + Name */}
+                    <div className="flex items-center gap-3 min-w-0">
+                      <input
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={() => toggleSelectId(mem.id)}
+                        aria-label={`เลือก ${mem.name}`}
+                        className="md:hidden h-4 w-4 shrink-0 accent-[#080B11] cursor-pointer"
+                      />
+                      <div className="h-11 w-9 shrink-0 border border-[#080B11]/15 bg-[#080B11] overflow-hidden flex items-center justify-center">
+                        <img
+                          src={mem.imageUrl}
+                          alt={mem.name}
+                          className={`h-full w-full ${
+                            isSvg
+                              ? "object-contain p-0.5"
+                              : "object-cover object-top"
                           }`}
-                        >
-                          {isSub ? "อนุกรรมการ" : "กรรมการสโมสรฯ"}
-                        </span>
-                        <span className="border border-[#080B11]/15 bg-[#F4F4F0] px-2 py-0.5 text-[11px] font-medium text-[#080B11]">
-                          {mem.department}
-                        </span>
-                        <span className="text-xs font-semibold text-[#080B11]">
-                          · {mem.role}
-                        </span>
+                        />
                       </div>
+                      <div className="min-w-0">
+                        <h3 className="font-display text-sm font-bold text-[#080B11] truncate">
+                          {mem.name} {mem.nickname ? `(${mem.nickname})` : ""}
+                        </h3>
+                        <p className="text-xs text-[#475569] truncate">
+                          {mem.yearAndMajor || "—"}
+                        </p>
+                      </div>
+                    </div>
 
-                      <h3 className="font-display text-sm sm:text-base font-bold text-[#080B11] truncate">
-                        {mem.name} {mem.nickname ? `(${mem.nickname})` : ""}
-                      </h3>
-
-                      <p className="text-xs text-[#475569] truncate">
-                        {mem.yearAndMajor}
+                    {/* Col 3: Role + Department */}
+                    <div className="min-w-0 pl-7 md:pl-0">
+                      <p className="font-display text-xs font-semibold text-[#080B11] truncate">
+                        {mem.role}
                       </p>
+                      <span className="mt-0.5 inline-block border border-[#080B11]/15 bg-[#F4F4F0] px-1.5 py-0.5 text-[11px] font-medium text-[#475569] truncate max-w-full">
+                        {mem.department}
+                      </span>
+                    </div>
+
+                    {/* Col 4: Group Badge */}
+                    <div className="pl-7 md:pl-0">
+                      <span
+                        className={`inline-block px-2 py-0.5 font-display text-[11px] font-bold ${
+                          isSub
+                            ? "bg-[#080B11] text-white"
+                            : "bg-[#FFE600] text-[#080B11] border border-[#080B11]/20"
+                        }`}
+                      >
+                        {isSub ? "อนุกรรมการ" : "กรรมการสโมสรฯ"}
+                      </span>
+                    </div>
+
+                    {/* Col 5: Actions */}
+                    <div className="flex items-center justify-end gap-1 shrink-0 w-full md:w-auto">
+                      <button
+                        type="button"
+                        disabled={visibleIdx <= 0}
+                        onClick={() => handleMove(visibleIdx, -1)}
+                        aria-label="เลื่อนขึ้น"
+                        className="flex h-7 w-7 items-center justify-center border border-[#080B11]/15 bg-white text-[#080B11] hover:border-[#080B11] hover:bg-[#F4F4F0] disabled:opacity-30 transition-colors"
+                      >
+                        <ArrowUp className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        disabled={visibleIdx >= visibleMembers.length - 1}
+                        onClick={() => handleMove(visibleIdx, 1)}
+                        aria-label="เลื่อนลง"
+                        className="flex h-7 w-7 items-center justify-center border border-[#080B11]/15 bg-white text-[#080B11] hover:border-[#080B11] hover:bg-[#F4F4F0] disabled:opacity-30 transition-colors"
+                      >
+                        <ArrowDown className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => startEdit(mem)}
+                        aria-label="แก้ไข"
+                        className="flex h-7 w-7 items-center justify-center border border-[#080B11] bg-[#FFE600] text-[#080B11] hover:bg-[#080B11] hover:text-[#FFE600] transition-colors"
+                      >
+                        <Pencil className="h-3.5 w-3.5" />
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setDeleteTarget({
+                            mode: "single",
+                            id: mem.id,
+                            name: mem.name,
+                          })
+                        }
+                        aria-label="ลบ"
+                        className="flex h-7 w-7 items-center justify-center border border-rose-500/30 bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white transition-colors"
+                      >
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </button>
                     </div>
                   </div>
-
-                  <div className="flex items-center gap-1.5 self-end sm:self-center shrink-0">
-                    <button
-                      type="button"
-                      disabled={visibleIdx <= 0}
-                      onClick={() => handleMove(visibleIdx, -1)}
-                      aria-label="เลื่อนขึ้น"
-                      className="flex h-9 w-9 items-center justify-center border border-[#080B11]/15 bg-white text-[#080B11] hover:border-[#080B11] hover:bg-[#F4F4F0] disabled:opacity-30 transition-colors"
-                    >
-                      <ArrowUp className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      disabled={visibleIdx >= visibleMembers.length - 1}
-                      onClick={() => handleMove(visibleIdx, 1)}
-                      aria-label="เลื่อนลง"
-                      className="flex h-9 w-9 items-center justify-center border border-[#080B11]/15 bg-white text-[#080B11] hover:border-[#080B11] hover:bg-[#F4F4F0] disabled:opacity-30 transition-colors"
-                    >
-                      <ArrowDown className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => startEdit(mem)}
-                      aria-label="แก้ไข"
-                      className="flex h-9 w-9 items-center justify-center border border-[#080B11] bg-[#FFE600] text-[#080B11] hover:bg-[#080B11] hover:text-[#FFE600] transition-colors"
-                    >
-                      <Pencil className="h-3.5 w-3.5" />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setDeleteTarget({
-                          mode: "single",
-                          id: mem.id,
-                          name: mem.name,
-                        })
-                      }
-                      aria-label="ลบ"
-                      className="flex h-9 w-9 items-center justify-center border border-rose-500/30 bg-rose-50 text-rose-700 hover:bg-rose-100 transition-colors"
-                    >
-                      <Trash2 className="h-3.5 w-3.5" />
-                    </button>
-                  </div>
-                </div>
-              );
-            })}
-          </div>
-        )}
+                );
+              })}
+            </div>
+          )}
+        </div>
       </div>
 
       {/* Right Slide-Over Form Drawer */}
@@ -762,15 +850,15 @@ export function MembersTab({
         >
           <div className="w-full max-w-xl bg-white border-l border-[#080B11]/15 h-full flex flex-col shadow-2xl">
             <form onSubmit={handleSubmit} className="flex flex-col h-full">
-              {/* Drawer Header */}
-              <div className="px-6 py-4 border-b border-[#080B11]/[0.12] flex items-center justify-between gap-3 shrink-0">
+              {/* Dark Sticky Drawer Header */}
+              <div className="px-6 py-4 bg-[#080B11] text-white border-b border-white/10 flex items-center justify-between gap-3 shrink-0">
                 <div>
-                  <h3 className="font-display text-lg font-bold text-[#080B11]">
+                  <h3 className="font-display text-base sm:text-lg font-bold text-white">
                     {editingId
                       ? "แก้ไขข้อมูลสมาชิก"
                       : "เพิ่มรายชื่อในทำเนียบสโมสร"}
                   </h3>
-                  <p className="text-xs text-[#475569]">
+                  <p className="text-xs text-white/70">
                     ระบุกลุ่มทำเนียบ ตำแหน่ง หน้าที่ความรับผิดชอบ และช่องทางติดต่อ
                   </p>
                 </div>
@@ -779,171 +867,213 @@ export function MembersTab({
                   type="button"
                   onClick={closeDrawer}
                   aria-label="ปิดหน้าต่าง"
-                  className="flex h-9 w-9 items-center justify-center border border-[#080B11]/15 bg-[#F4F4F0] text-[#080B11] hover:bg-[#080B11] hover:text-[#FFE600] transition-colors"
+                  className="flex h-9 w-9 items-center justify-center border border-white/15 bg-white/10 text-white hover:bg-[#FFE600] hover:text-[#080B11] hover:border-[#FFE600] transition-colors"
                 >
                   <X className="h-4 w-4" />
                 </button>
               </div>
 
               {/* Drawer Scrollable Body */}
-              <div className="flex-1 overflow-y-auto p-6 space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div className="sm:col-span-2">
+              <div className="flex-1 overflow-y-auto p-6 space-y-6">
+                {/* Section 01 */}
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2 border-b border-[#080B11]/10 pb-2">
+                    <span className="bg-[#080B11] text-[#FFE600] px-1.5 py-0.5 font-mono text-[10px] font-bold">
+                      01
+                    </span>
+                    <span className="font-display text-xs font-bold text-[#080B11]">
+                      ข้อมูลพื้นฐาน
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                    <div className="sm:col-span-2">
+                      <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                        ชื่อ - นามสกุล *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={form.name}
+                        onChange={(e) =>
+                          setForm({ ...form, name: e.target.value })
+                        }
+                        placeholder="เช่น ธนกฤต ศรีสุวรรณ"
+                        className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                        ชื่อเล่น
+                      </label>
+                      <input
+                        type="text"
+                        value={form.nickname}
+                        onChange={(e) =>
+                          setForm({ ...form, nickname: e.target.value })
+                        }
+                        placeholder="เช่น ภูมิ"
+                        className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
                     <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
-                      ชื่อ - นามสกุล *
+                      ชั้นปีและสาขาวิชา
                     </label>
                     <input
                       type="text"
-                      required
-                      value={form.name}
+                      value={form.yearAndMajor}
                       onChange={(e) =>
-                        setForm({ ...form, name: e.target.value })
+                        setForm({ ...form, yearAndMajor: e.target.value })
                       }
-                      placeholder="เช่น ธนกฤต ศรีสุวรรณ"
-                      className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white focus:outline-none transition-colors"
+                      placeholder="เช่น ชั้นปีที่ 3 · วิทยาการคอมพิวเตอร์"
+                      className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+                    />
+                  </div>
+                </div>
+
+                {/* Section 02 */}
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2 border-b border-[#080B11]/10 pb-2">
+                    <span className="bg-[#080B11] text-[#FFE600] px-1.5 py-0.5 font-mono text-[10px] font-bold">
+                      02
+                    </span>
+                    <span className="font-display text-xs font-bold text-[#080B11]">
+                      ตำแหน่งและฝ่าย
+                    </span>
+                  </div>
+
+                  <div>
+                    <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                      กลุ่มในทำเนียบสโมสร *
+                    </label>
+                    <div className="grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        onClick={() => setForm({ ...form, group: "committee" })}
+                        className={`border px-3 py-2 font-display text-xs font-bold transition-colors ${
+                          form.group === "committee"
+                            ? "border-[#080B11] bg-[#FFE600] text-[#080B11]"
+                            : "border-[#080B11]/15 bg-[#F4F4F0]/60 text-[#475569] hover:border-[#080B11] hover:text-[#080B11]"
+                        }`}
+                      >
+                        กรรมการสโมสรฯ
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          setForm({ ...form, group: "subcommittee" })
+                        }
+                        className={`border px-3 py-2 font-display text-xs font-bold transition-colors ${
+                          form.group === "subcommittee"
+                            ? "border-[#080B11] bg-[#080B11] text-[#FFE600]"
+                            : "border-[#080B11]/15 bg-[#F4F4F0]/60 text-[#475569] hover:border-[#080B11] hover:text-[#080B11]"
+                        }`}
+                      >
+                        อนุกรรมการ
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                        ตำแหน่ง *
+                      </label>
+                      <input
+                        type="text"
+                        required
+                        value={form.role}
+                        onChange={(e) =>
+                          setForm({ ...form, role: e.target.value })
+                        }
+                        placeholder="เช่น นายกสโมสรนักศึกษา"
+                        className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+                      />
+                    </div>
+
+                    <div>
+                      <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                        ฝ่าย (Department)
+                      </label>
+                      <input
+                        type="text"
+                        list="member-departments"
+                        value={form.department}
+                        onChange={(e) =>
+                          setForm({ ...form, department: e.target.value })
+                        }
+                        className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+                      />
+                      <datalist id="member-departments">
+                        {DEPARTMENT_SUGGESTIONS.map((d) => (
+                          <option key={d} value={d} />
+                        ))}
+                      </datalist>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Section 03 */}
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2 border-b border-[#080B11]/10 pb-2">
+                    <span className="bg-[#080B11] text-[#FFE600] px-1.5 py-0.5 font-mono text-[10px] font-bold">
+                      03
+                    </span>
+                    <span className="font-display text-xs font-bold text-[#080B11]">
+                      รูปภาพและข้อมูลเพิ่มเติม
+                    </span>
+                  </div>
+
+                  <ImageField
+                    label="รูปภาพประจำตัว (แสดงในหน้าเว็บและป๊อปอัป)"
+                    value={form.imageUrl}
+                    onChange={(url) => setForm({ ...form, imageUrl: url })}
+                    aspectClass="aspect-[4/5]"
+                  />
+
+                  <div>
+                    <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+                      รายละเอียดหน้าที่ความรับผิดชอบ
+                    </label>
+                    <textarea
+                      rows={3}
+                      value={form.bio}
+                      onChange={(e) =>
+                        setForm({ ...form, bio: e.target.value })
+                      }
+                      className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
                     />
                   </div>
 
                   <div>
                     <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
-                      ชื่อเล่น
+                      คติประจำใจ (ไม่บังคับ)
                     </label>
                     <input
                       type="text"
-                      value={form.nickname}
+                      value={form.quote}
                       onChange={(e) =>
-                        setForm({ ...form, nickname: e.target.value })
+                        setForm({ ...form, quote: e.target.value })
                       }
-                      placeholder="เช่น ภูมิ"
-                      className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white focus:outline-none transition-colors"
+                      className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
                     />
                   </div>
                 </div>
 
-                <div>
-                  <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
-                    กลุ่มในทำเนียบสโมสร *
-                  </label>
-                  <div className="grid grid-cols-2 gap-2">
-                    <button
-                      type="button"
-                      onClick={() => setForm({ ...form, group: "committee" })}
-                      className={`border px-3 py-2 font-display text-xs font-bold transition-colors ${
-                        form.group === "committee"
-                          ? "border-[#080B11] bg-[#FFE600] text-[#080B11]"
-                          : "border-[#080B11]/15 bg-[#F4F4F0]/60 text-[#475569] hover:border-[#080B11] hover:text-[#080B11]"
-                      }`}
-                    >
-                      กรรมการสโมสรฯ
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() =>
-                        setForm({ ...form, group: "subcommittee" })
-                      }
-                      className={`border px-3 py-2 font-display text-xs font-bold transition-colors ${
-                        form.group === "subcommittee"
-                          ? "border-[#080B11] bg-[#080B11] text-[#FFE600]"
-                          : "border-[#080B11]/15 bg-[#F4F4F0]/60 text-[#475569] hover:border-[#080B11] hover:text-[#080B11]"
-                      }`}
-                    >
-                      อนุกรรมการ
-                    </button>
+                {/* Section 04 */}
+                <div className="space-y-3">
+                  <div className="flex items-center gap-2 border-b border-[#080B11]/10 pb-2">
+                    <span className="bg-[#080B11] text-[#FFE600] px-1.5 py-0.5 font-mono text-[10px] font-bold">
+                      04
+                    </span>
+                    <span className="font-display text-xs font-bold text-[#080B11]">
+                      ช่องทางติดต่อ
+                    </span>
                   </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
-                      ตำแหน่ง *
-                    </label>
-                    <input
-                      type="text"
-                      required
-                      value={form.role}
-                      onChange={(e) =>
-                        setForm({ ...form, role: e.target.value })
-                      }
-                      placeholder="เช่น นายกสโมสรนักศึกษา"
-                      className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white focus:outline-none transition-colors"
-                    />
-                  </div>
-
-                  <div>
-                    <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
-                      ฝ่าย (Department)
-                    </label>
-                    <input
-                      type="text"
-                      list="member-departments"
-                      value={form.department}
-                      onChange={(e) =>
-                        setForm({ ...form, department: e.target.value })
-                      }
-                      className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white focus:outline-none transition-colors"
-                    />
-                    <datalist id="member-departments">
-                      {DEPARTMENT_SUGGESTIONS.map((d) => (
-                        <option key={d} value={d} />
-                      ))}
-                    </datalist>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
-                    ชั้นปีและสาขาวิชา
-                  </label>
-                  <input
-                    type="text"
-                    value={form.yearAndMajor}
-                    onChange={(e) =>
-                      setForm({ ...form, yearAndMajor: e.target.value })
-                    }
-                    placeholder="เช่น ชั้นปีที่ 3 · วิทยาการคอมพิวเตอร์"
-                    className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white focus:outline-none transition-colors"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
-                    รายละเอียดหน้าที่ความรับผิดชอบ
-                  </label>
-                  <textarea
-                    rows={3}
-                    value={form.bio}
-                    onChange={(e) =>
-                      setForm({ ...form, bio: e.target.value })
-                    }
-                    className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white focus:outline-none transition-colors"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
-                    คติประจำใจ (ไม่บังคับ)
-                  </label>
-                  <input
-                    type="text"
-                    value={form.quote}
-                    onChange={(e) =>
-                      setForm({ ...form, quote: e.target.value })
-                    }
-                    className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white focus:outline-none transition-colors"
-                  />
-                </div>
-
-                <ImageField
-                  label="รูปภาพประจำตัว (แสดงในหน้าเว็บและป๊อปอัป)"
-                  value={form.imageUrl}
-                  onChange={(url) => setForm({ ...form, imageUrl: url })}
-                  aspectClass="aspect-[4/5]"
-                />
-
-                <div className="pt-3 border-t border-[#080B11]/[0.12] space-y-3">
-                  <p className="font-mono text-xs font-bold text-[#080B11]">
-                    ช่องทางติดต่อส่วนตัว (แสดงเมื่อกดที่รูปภาพ)
-                  </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <input
                       type="text"
@@ -955,7 +1085,7 @@ export function MembersTab({
                         })
                       }
                       placeholder="LINE ID"
-                      className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2 text-xs text-[#080B11] focus:border-[#080B11] focus:bg-white focus:outline-none transition-colors"
+                      className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2 text-xs text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
                     />
                     <input
                       type="text"
@@ -970,7 +1100,7 @@ export function MembersTab({
                         })
                       }
                       placeholder="Instagram (เช่น @name หรือ URL)"
-                      className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2 text-xs text-[#080B11] focus:border-[#080B11] focus:bg-white focus:outline-none transition-colors"
+                      className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2 text-xs text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
                     />
                     <input
                       type="text"
@@ -985,7 +1115,7 @@ export function MembersTab({
                         })
                       }
                       placeholder="Facebook (URL หรือชื่อ)"
-                      className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2 text-xs text-[#080B11] focus:border-[#080B11] focus:bg-white focus:outline-none transition-colors"
+                      className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2 text-xs text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
                     />
                     <input
                       type="email"
@@ -997,14 +1127,14 @@ export function MembersTab({
                         })
                       }
                       placeholder="Email (เช่น name@psu.ac.th)"
-                      className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2 text-xs text-[#080B11] focus:border-[#080B11] focus:bg-white focus:outline-none transition-colors"
+                      className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2 text-xs text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
                     />
                   </div>
                 </div>
               </div>
 
-              {/* Drawer Sticky Footer */}
-              <div className="px-6 py-4 border-t border-[#080B11]/[0.12] bg-[#F4F4F0]/70 flex items-center justify-end gap-2.5 shrink-0">
+              {/* Drawer Sticky White Footer */}
+              <div className="px-6 py-4 border-t border-[#080B11]/15 bg-white flex items-center justify-end gap-2.5 shrink-0">
                 <button
                   type="button"
                   onClick={closeDrawer}
