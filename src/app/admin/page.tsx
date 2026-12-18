@@ -282,39 +282,39 @@ function AdminConsoleInner() {
     {
       id: "services",
       label: "เว็บไซต์บริการ",
-      icon: <Globe className="h-3.5 w-3.5 shrink-0" />,
+      icon: <Globe className="h-4 w-4 shrink-0" />,
       count: hubData?.services.length,
     },
     {
       id: "members",
       label: "ทำเนียบสโมสรฯ",
-      icon: <Users className="h-3.5 w-3.5 shrink-0" />,
+      icon: <Users className="h-4 w-4 shrink-0" />,
       count: hubData?.members.length,
     },
     {
       id: "config",
       label: "เนื้อหา & ติดต่อ",
-      icon: <Settings className="h-3.5 w-3.5 shrink-0" />,
+      icon: <Settings className="h-4 w-4 shrink-0" />,
     },
     {
       id: "security",
       label: "ตั้งค่าระบบ",
-      icon: <KeyRound className="h-3.5 w-3.5 shrink-0" />,
+      icon: <KeyRound className="h-4 w-4 shrink-0" />,
     },
   ];
 
   return (
     <div className="admin-surface min-h-screen bg-white text-[#080B11] flex flex-col md:flex-row">
       {/* Desktop Left Sidebar (Linear/Notion Minimal) */}
-      <aside className="hidden md:flex md:flex-col md:sticky md:top-0 md:h-screen w-60 shrink-0 bg-slate-50/70 border-r border-slate-200/80">
+      <aside className="hidden md:flex md:flex-col md:sticky md:top-0 md:h-screen w-64 shrink-0 bg-slate-50/70 border-r border-slate-200/80">
         {/* Brand */}
-        <div className="px-4 h-16 flex items-center gap-2 border-b border-slate-200/60 shrink-0">
+        <div className="px-4 h-16 flex items-center gap-2.5 border-b border-slate-200/60 shrink-0">
           <img
             src="/assets/logo-text.svg"
             alt="SAMO SCI PSU"
-            className="h-6 w-auto object-contain"
+            className="h-7 w-auto object-contain"
           />
-          <span className="rounded border border-slate-200 bg-white px-1.5 py-0.5 font-mono text-[10px] font-semibold text-slate-500">
+          <span className="rounded border border-slate-200 bg-white px-2 py-0.5 font-mono text-[11px] font-semibold text-slate-500">
             CMS
           </span>
         </div>
@@ -335,7 +335,7 @@ function AdminConsoleInner() {
                 role="tab"
                 aria-selected={active}
                 onClick={() => handleSelectTab(item.id)}
-                className={`w-full flex items-center justify-between gap-2 rounded-md px-3 py-2 font-display text-xs transition-colors ${
+                className={`w-full flex items-center justify-between gap-2 rounded-md px-3 py-2.5 font-display text-sm transition-colors ${
                   active
                     ? "bg-slate-200/75 text-slate-900 font-semibold"
                     : "text-slate-600 hover:bg-slate-200/40 hover:text-slate-900 font-medium"
@@ -347,7 +347,7 @@ function AdminConsoleInner() {
                 </span>
                 {typeof item.count === "number" && (
                   <span
-                    className={`font-mono text-[11px] tabular-nums ${
+                    className={`font-mono text-xs tabular-nums ${
                       active ? "text-slate-700 font-semibold" : "text-slate-400"
                     }`}
                   >
@@ -363,18 +363,18 @@ function AdminConsoleInner() {
         <div className="px-3 py-3 border-t border-slate-200/60 space-y-1 shrink-0">
           <Link
             href="/"
-            className="w-full flex items-center gap-2.5 rounded-md px-3 py-2 font-display text-xs font-medium text-slate-600 hover:bg-slate-200/50 hover:text-slate-900 transition-colors"
+            className="w-full flex items-center gap-2.5 rounded-md px-3 py-2.5 font-display text-sm font-medium text-slate-600 hover:bg-slate-200/50 hover:text-slate-900 transition-colors"
           >
-            <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
+            <ArrowLeft className="h-4 w-4 shrink-0" />
             <span>ดูหน้าเว็บ</span>
           </Link>
 
           <button
             type="button"
             onClick={handleLogout}
-            className="w-full flex items-center gap-2.5 rounded-md px-3 py-2 font-display text-xs font-medium text-slate-500 hover:bg-rose-50 hover:text-rose-600 transition-colors"
+            className="w-full flex items-center gap-2.5 rounded-md px-3 py-2.5 font-display text-sm font-medium text-slate-500 hover:bg-rose-50 hover:text-rose-600 transition-colors"
           >
-            <LogOut className="h-3.5 w-3.5 shrink-0" />
+            <LogOut className="h-4 w-4 shrink-0" />
             <span>ออกจากระบบ</span>
           </button>
         </div>
@@ -472,7 +472,7 @@ function AdminConsoleInner() {
 
       {/* Clean Pure-White Workspace */}
       <main className="flex-1 min-w-0 bg-white">
-        <div className="mx-auto max-w-4xl px-5 sm:px-8 py-8 sm:py-10">
+        <div className="mx-auto max-w-5xl px-6 sm:px-10 py-8 sm:py-10">
           {/* Active Tab Content */}
           {!hubData ? (
             loadError ? (

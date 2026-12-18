@@ -129,10 +129,10 @@ export function SiteConfigTab({
     <form onSubmit={handleSave} className="space-y-6">
       {/* Balanced Page Header */}
       <div className="pb-6 border-b border-slate-200/80">
-        <h1 className="font-display text-xl font-bold text-[#080B11]">
+        <h1 className="font-display text-2xl font-bold text-[#080B11]">
           เนื้อหา &amp; ช่องทางติดต่อ
         </h1>
-        <p className="mt-1 text-xs text-slate-500">
+        <p className="mt-1 text-sm text-slate-500">
           คลิกหัวข้อเพื่อเปิดแก้ไขข้อความหน้าเว็บไซต์หรือรายการรุ่น LINE
         </p>
       </div>
@@ -148,10 +148,10 @@ export function SiteConfigTab({
             className="w-full -mx-3 px-3 py-4 rounded-xl flex items-center justify-between gap-4 text-left hover:bg-slate-50 transition-colors"
           >
             <div className="min-w-0">
-              <h2 className="font-display text-sm sm:text-base font-bold text-[#080B11]">
+              <h2 className="font-display text-base font-bold text-[#080B11]">
                 ช่องทางติดต่อ &amp; รุ่น LINE (SCI PSU XX)
               </h2>
-              <p className="mt-0.5 text-xs text-slate-500 truncate">
+              <p className="mt-0.5 text-sm text-slate-500 truncate">
                 จัดการลิงก์ IG / FB เวลาตอบกลับ และรายการรุ่น LINE ({form.lineBatches.length} รุ่น)
               </p>
             </div>
@@ -275,9 +275,9 @@ export function SiteConfigTab({
                   <button
                     type="button"
                     onClick={addBatch}
-                    className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3 py-1.5 font-display text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 font-display text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
                   >
-                    <Plus className="h-3.5 w-3.5" />
+                    <Plus className="h-4 w-4" />
                     <span>เพิ่มรุ่น LINE</span>
                   </button>
                 </div>
@@ -358,10 +358,10 @@ export function SiteConfigTab({
             className="w-full -mx-3 px-3 py-4 rounded-xl flex items-center justify-between gap-4 text-left hover:bg-slate-50 transition-colors"
           >
             <div className="min-w-0">
-              <h2 className="font-display text-sm sm:text-base font-bold text-[#080B11]">
+              <h2 className="font-display text-base font-bold text-[#080B11]">
                 ข้อความหน้าแรก (Hero)
               </h2>
-              <p className="mt-0.5 text-xs text-slate-500 truncate">
+              <p className="mt-0.5 text-sm text-slate-500 truncate">
                 หัวข้อหลัก คำโปรย และชื่อย่อสโมสรฯ คู่กับอาคาร 3 มิติ
               </p>
             </div>
@@ -426,10 +426,10 @@ export function SiteConfigTab({
             className="w-full -mx-3 px-3 py-4 rounded-xl flex items-center justify-between gap-4 text-left hover:bg-slate-50 transition-colors"
           >
             <div className="min-w-0">
-              <h2 className="font-display text-sm sm:text-base font-bold text-[#080B11]">
+              <h2 className="font-display text-base font-bold text-[#080B11]">
                 เกี่ยวกับสโมสร (เราคือใคร)
               </h2>
-              <p className="mt-0.5 text-xs text-slate-500 truncate">
+              <p className="mt-0.5 text-sm text-slate-500 truncate">
                 เนื้อหาแนะนำองค์กรที่แสดงคู่กับแผนผังลานคณะวิทยาศาสตร์
               </p>
             </div>
@@ -497,10 +497,10 @@ export function SiteConfigTab({
             className="w-full -mx-3 px-3 py-4 rounded-xl flex items-center justify-between gap-4 text-left hover:bg-slate-50 transition-colors"
           >
             <div className="min-w-0">
-              <h2 className="font-display text-sm sm:text-base font-bold text-[#080B11]">
+              <h2 className="font-display text-base font-bold text-[#080B11]">
                 พันธกิจหลัก 4 ข้อ
               </h2>
-              <p className="mt-0.5 text-xs text-slate-500 truncate">
+              <p className="mt-0.5 text-sm text-slate-500 truncate">
                 หัวข้อและคำอธิบายแต่ละคอลัมน์ในส่วน &ldquo;สโมสรนักศึกษาทำอะไร&rdquo;
               </p>
             </div>
@@ -602,7 +602,7 @@ export function SiteConfigTab({
               มีการแก้ไขที่ยังไม่บันทึก
             </span>
           ) : (
-            <span className="font-display text-xs text-slate-500">
+            <span className="font-display text-sm text-slate-500">
               ข้อมูลตั้งค่าตรงกับฐานข้อมูลล่าสุด
             </span>
           )}
@@ -614,9 +614,9 @@ export function SiteConfigTab({
               type="button"
               disabled={saving}
               onClick={() => setForm(config)}
-              className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-4 py-2 font-display text-xs font-semibold text-white hover:bg-white/20 disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-white/25 bg-white/10 px-4 py-2 font-display text-sm font-semibold text-white hover:bg-white/20 disabled:opacity-50 transition-colors"
             >
-              <RotateCcw className="h-3.5 w-3.5" />
+              <RotateCcw className="h-4 w-4" />
               <span>ยกเลิกการแก้ไข</span>
             </button>
           )}
@@ -624,7 +624,7 @@ export function SiteConfigTab({
           <button
             type="submit"
             disabled={saving}
-            className={`inline-flex items-center gap-2 rounded-lg px-5 py-2 font-display text-xs sm:text-sm font-semibold disabled:opacity-50 transition-colors ${
+            className={`inline-flex items-center gap-2 rounded-lg px-5 py-2 font-display text-sm font-semibold disabled:opacity-50 transition-colors ${
               hasUnsavedChanges
                 ? "bg-white text-slate-900 hover:bg-slate-100"
                 : "bg-slate-900 text-white hover:bg-slate-800"

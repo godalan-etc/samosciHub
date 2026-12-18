@@ -245,33 +245,33 @@ export function ServicesTab({
         {/* Balanced Page Header Row */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-6 border-b border-slate-200/80">
           <div>
-            <h1 className="font-display text-xl font-bold text-[#080B11]">
+            <h1 className="font-display text-2xl font-bold text-[#080B11]">
               เว็บไซต์บริการ
             </h1>
-            <p className="mt-1 text-xs text-slate-500">
+            <p className="mt-1 text-sm text-slate-500">
               {services.length} รายการ · คลิกที่รายการเพื่อแก้ไขหรือจัดลำดับ
             </p>
           </div>
 
           <div className="flex items-center gap-2.5">
-            <div className="relative flex-1 sm:w-56">
-              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+            <div className="relative flex-1 sm:w-64">
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-slate-400" />
               <input
                 type="search"
                 aria-label="ค้นหาเว็บไซต์บริการ"
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="ค้นหาบริการ..."
-                className="w-full rounded-lg border border-slate-200 bg-slate-50/70 pl-9 pr-3 py-2 text-xs text-[#080B11] placeholder:text-slate-400 focus:border-[#080B11] focus:bg-white transition-colors"
+                className="w-full rounded-lg border border-slate-200 bg-slate-50/70 pl-9 pr-3.5 py-2 text-sm text-[#080B11] placeholder:text-slate-400 focus:border-[#080B11] focus:bg-white transition-colors"
               />
             </div>
 
             <button
               type="button"
               onClick={openCreateDrawer}
-              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 font-display text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
+              className="inline-flex shrink-0 items-center gap-1.5 rounded-lg bg-slate-900 px-4 py-2 font-display text-sm font-semibold text-white hover:bg-slate-800 transition-colors"
             >
-              <Plus className="h-3.5 w-3.5" />
+              <Plus className="h-4 w-4" />
               <span>เพิ่มบริการ</span>
             </button>
           </div>
@@ -301,7 +301,7 @@ export function ServicesTab({
                   className="w-full text-left -mx-3 px-3 py-4 rounded-xl flex items-center justify-between gap-4 hover:bg-slate-50 transition-colors"
                 >
                   <div className="flex items-center gap-4 min-w-0 flex-1">
-                    <div className="h-11 w-14 shrink-0 rounded-lg border border-slate-200/70 bg-slate-50 overflow-hidden flex items-center justify-center">
+                    <div className="h-11 w-16 shrink-0 rounded-lg border border-slate-200/70 bg-slate-50 overflow-hidden flex items-center justify-center">
                       <img
                         src={srv.imageUrl}
                         alt={srv.title}
@@ -313,17 +313,17 @@ export function ServicesTab({
 
                     <div className="min-w-0 flex-1 space-y-0.5">
                       <div className="flex items-center gap-2 min-w-0">
-                        <span className="font-display text-sm sm:text-[15px] font-semibold text-[#080B11] truncate">
+                        <span className="font-display text-base font-semibold text-[#080B11] truncate">
                           {srv.title}
                         </span>
                         {srv.featured && (
-                          <span className="rounded-full bg-[#FFE600]/80 px-2 py-0.5 font-display text-[10px] font-bold text-[#080B11] shrink-0">
+                          <span className="rounded-full bg-[#FFE600]/80 px-2 py-0.5 font-display text-[11px] font-bold text-[#080B11] shrink-0">
                             แนะนำ
                           </span>
                         )}
                       </div>
 
-                      <p className="text-xs text-slate-500 line-clamp-1">
+                      <p className="text-sm text-slate-500 line-clamp-1">
                         {srv.description || srv.url}
                       </p>
                     </div>
@@ -331,7 +331,7 @@ export function ServicesTab({
 
                   <div className="flex items-center gap-3 shrink-0">
                     <span
-                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-display text-[11px] font-medium ${statusMeta.pillClass}`}
+                      className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-display text-xs font-medium ${statusMeta.pillClass}`}
                     >
                       <span
                         aria-hidden="true"
