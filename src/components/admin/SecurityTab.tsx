@@ -489,7 +489,7 @@ export function SecurityTab({
                 <button
                   type="submit"
                   disabled={!canSubmitPassword}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#080B11] px-4 py-2 font-display text-xs sm:text-sm font-semibold text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] disabled:opacity-45 transition-colors"
+                  className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 font-display text-xs sm:text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-45 transition-colors"
                 >
                   {saving ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -607,7 +607,7 @@ export function SecurityTab({
                           onClick={() => setCsvMode("append")}
                           className={`rounded-md px-3 py-1.5 font-display text-xs font-semibold transition-colors ${
                             csvMode === "append"
-                              ? "bg-[#080B11] text-[#FFE600]"
+                              ? "bg-slate-900 text-white"
                               : "text-slate-600 hover:text-[#080B11]"
                           }`}
                         >
@@ -699,7 +699,7 @@ export function SecurityTab({
                         className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 font-display text-xs font-semibold disabled:opacity-45 transition-colors ${
                           csvMode === "replace"
                             ? "bg-rose-600 text-white hover:bg-rose-700"
-                            : "bg-[#080B11] text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11]"
+                            : "bg-slate-900 text-white hover:bg-slate-800"
                         }`}
                       >
                         {importingCsv ? (
@@ -754,7 +754,7 @@ export function SecurityTab({
                 <button
                   type="button"
                   onClick={handleExportBackup}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-[#080B11] px-3.5 py-2 font-display text-xs font-semibold text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] transition-colors"
+                  className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 font-display text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
                 >
                   <Download className="h-3.5 w-3.5" />
                   <span>สำรองข้อมูล (JSON)</span>

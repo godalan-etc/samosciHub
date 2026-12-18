@@ -92,7 +92,7 @@ export function ImageField({
               type="button"
               disabled={uploading}
               onClick={() => fileInputRef.current?.click()}
-              className="inline-flex items-center gap-2 border border-[#080B11] bg-[#FFE600] px-3.5 py-2 font-display text-xs font-semibold text-[#080B11] hover:bg-[#080B11] hover:text-[#FFE600] disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3.5 py-2 font-display text-xs font-semibold text-slate-900 hover:border-slate-900 hover:bg-slate-50 disabled:opacity-50 transition-colors"
             >
               {uploading ? (
                 <Loader2 className="h-3.5 w-3.5 animate-spin" />

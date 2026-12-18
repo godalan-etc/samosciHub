@@ -117,7 +117,7 @@ export function ConfirmDialog({
             className={`inline-flex items-center gap-2 rounded-lg px-4 py-2 font-display text-xs sm:text-sm font-semibold disabled:opacity-50 transition-colors ${
               isDanger
                 ? "bg-rose-600 text-white hover:bg-rose-700"
-                : "bg-[#080B11] text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11]"
+                : "bg-slate-900 text-white hover:bg-slate-800"
             }`}
           >
             {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}

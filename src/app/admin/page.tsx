@@ -176,7 +176,7 @@ function AdminConsoleInner() {
 
   if (checkingAuth) {
     return (
-      <div className="min-h-screen bg-slate-50/60 text-[#080B11] flex items-center justify-center p-4">
+      <div className="admin-surface min-h-screen bg-slate-50/60 text-[#080B11] flex items-center justify-center p-4">
         <div className="flex items-center gap-3 rounded-xl border border-slate-200/80 bg-white px-5 py-3.5 shadow-sm">
           <Loader2 className="h-5 w-5 animate-spin text-[#080B11]" />
           <span className="font-display text-sm font-medium text-[#080B11]">
@@ -189,7 +189,7 @@ function AdminConsoleInner() {
 
   if (!authenticated) {
     return (
-      <div className="min-h-screen bg-slate-50/60 text-[#080B11] flex items-center justify-center p-4">
+      <div className="admin-surface min-h-screen bg-slate-50/60 text-[#080B11] flex items-center justify-center p-4">
         <div className="w-full max-w-sm rounded-2xl border border-slate-200/80 bg-white p-8 shadow-sm space-y-6">
           <div className="flex items-center justify-between border-b border-slate-100 pb-4">
             <img
@@ -260,7 +260,7 @@ function AdminConsoleInner() {
             <button
               type="submit"
               disabled={loggingIn}
-              className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#080B11] px-5 py-2.5 font-display text-sm font-semibold text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] disabled:opacity-50 transition-colors"
+              className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 font-display text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-50 transition-colors"
             >
               {loggingIn && <Loader2 className="h-4 w-4 animate-spin" />}
               <span>
@@ -304,7 +304,7 @@ function AdminConsoleInner() {
   ];
 
   return (
-    <div className="min-h-screen bg-white text-[#080B11] flex flex-col">
+    <div className="admin-surface min-h-screen bg-white text-[#080B11] flex flex-col">
       {/* Balanced Single-Row Sticky Top Header */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur-sm border-b border-slate-200/80">
         <div className="mx-auto max-w-5xl px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
@@ -346,7 +346,7 @@ function AdminConsoleInner() {
                   {typeof item.count === "number" && (
                     <span
                       className={`font-mono text-[11px] tabular-nums ${
-                        active ? "text-[#FFE600] font-bold" : "text-slate-400"
+                        active ? "text-slate-300 font-semibold" : "text-slate-400"
                       }`}
                     >
                       {item.count}
@@ -404,7 +404,7 @@ function AdminConsoleInner() {
                 {typeof item.count === "number" && (
                   <span
                     className={`font-mono text-[11px] tabular-nums ${
-                      active ? "text-[#FFE600] font-bold" : "text-slate-400"
+                      active ? "text-slate-300 font-semibold" : "text-slate-400"
                     }`}
                   >
                     {item.count}
@@ -425,7 +425,7 @@ function AdminConsoleInner() {
         >
           <div className="flex items-center gap-2.5 rounded-xl bg-[#080B11] px-4 py-3 text-sm text-white shadow-xl">
             {toast.type === "success" ? (
-              <CheckCircle2 className="h-4 w-4 shrink-0 text-[#FFE600]" />
+              <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" />
             ) : (
               <XCircle className="h-4 w-4 shrink-0 text-rose-400" />
             )}
@@ -445,7 +445,7 @@ function AdminConsoleInner() {
                 <button
                   type="button"
                   onClick={() => void loadHubData()}
-                  className="inline-flex items-center gap-2 rounded-lg bg-[#080B11] px-5 py-2.5 font-display text-xs font-semibold text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] transition-colors"
+                  className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-5 py-2.5 font-display text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
                 >
                   <span>ลองโหลดใหม่</span>
                 </button>

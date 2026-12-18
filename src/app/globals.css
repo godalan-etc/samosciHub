@@ -55,6 +55,21 @@ p {
   box-shadow: 0 0 0 4px var(--accent);
 }
 
+/* Clean neutral focus states scoped strictly to /admin CMS */
+.admin-surface :focus-visible {
+  outline: 2px solid rgba(15, 23, 42, 0.25);
+  outline-offset: 2px;
+  box-shadow: none;
+}
+
+.admin-surface input:focus-visible,
+.admin-surface textarea:focus-visible,
+.admin-surface select:focus-visible {
+  outline: none;
+  border-color: #0f172a;
+  box-shadow: 0 0 0 3px rgba(15, 23, 42, 0.08);
+}
+
 /* Custom architectural scrollbar */
 ::-webkit-scrollbar {
   width: 6px;
