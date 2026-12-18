@@ -5,16 +5,19 @@ import {
   ArrowDown,
   ArrowUp,
   ChevronRight,
+  ExternalLink,
   Globe,
   Loader2,
   Plus,
   Save,
   Search,
+  Star,
   Trash2,
   X,
 } from "lucide-react";
 import { ConfirmDialog } from "@/components/admin/ConfirmDialog";
 import { ImageField } from "@/components/admin/ImageField";
+import { sanitizeHttpUrl } from "@/lib/url-safety";
 import { ServiceStatus, ServiceWebsite } from "@/types/hub";
 
 interface ServicesTabProps {
@@ -40,6 +43,11 @@ const CATEGORY_SUGGESTIONS = [
   "สวัสดิการและร้องเรียน",
   "บริการทั่วไป",
 ];
+
+function isPlaceholderServiceImage(url: string): boolean {
+  const trimmed = url.trim().toLowerCase();
+  return !trimmed || trimmed.endsWith(".svg");
+}
 
 function getStatusMeta(status: ServiceStatus) {
   switch (status) {
@@ -73,6 +81,10 @@ export function ServicesTab({
   const [form, setForm] = useState(EMPTY_SERVICE);
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [statusFilter, setStatusFilter] = useState<"all" | ServiceStatus>(
+    "all"
+  );
+  const [categoryFilter, setCategoryFilter] = useState<string>("all");
   const [saving, setSaving] = useState(false);
   const [reordering, setReordering] = useState(false);
   const [deleteTarget, setDeleteTarget] = useState<{
@@ -97,17 +109,64 @@ export function ServicesTab({
     };
   }, [drawerOpen]);
 
-  const visibleServices = useMemo(() => {
+  const {
+    activeCount,
+    comingSoonCount,
+    maintenanceCount,
+    categories,
+    activeCategory,
+    visibleServices,
+  } = useMemo(() => {
+    let activeTotal = 0;
+    let comingSoonTotal = 0;
+    let maintenanceTotal = 0;
+    const catSet = new Set<string>();
+
+    for (const s of services) {
+      if (s.status === "active") activeTotal++;
+      else if (s.status === "coming_soon") comingSoonTotal++;
+      else if (s.status === "maintenance") maintenanceTotal++;
+
+      const cat = s.category.trim();
+      if (cat) catSet.add(cat);
+    }
+
+    const categoryList = Array.from(catSet);
+    const resolvedCat =
+      categoryFilter !== "all" && categoryList.includes(categoryFilter)
+        ? categoryFilter
+        : "all";
+
+    const byStatus =
+      statusFilter === "all"
+        ? services
+        : services.filter((s) => s.status === statusFilter);
+
+    const byCategory =
+      resolvedCat === "all"
+        ? byStatus
+        : byStatus.filter((s) => s.category.trim() === resolvedCat);
+
     const q = searchQuery.trim().toLowerCase();
-    if (!q) return services;
-    return services.filter(
-      (s) =>
-        s.title.toLowerCase().includes(q) ||
-        s.category.toLowerCase().includes(q) ||
-        s.description.toLowerCase().includes(q) ||
-        s.url.toLowerCase().includes(q)
-    );
-  }, [services, searchQuery]);
+    const filtered = q
+      ? byCategory.filter(
+          (s) =>
+            s.title.toLowerCase().includes(q) ||
+            s.category.toLowerCase().includes(q) ||
+            s.description.toLowerCase().includes(q) ||
+            s.url.toLowerCase().includes(q)
+        )
+      : byCategory;
+
+    return {
+      activeCount: activeTotal,
+      comingSoonCount: comingSoonTotal,
+      maintenanceCount: maintenanceTotal,
+      categories: categoryList,
+      activeCategory: resolvedCat,
+      visibleServices: filtered,
+    };
+  }, [services, searchQuery, statusFilter, categoryFilter]);
 
   const editingIndex = editingId
     ? services.findIndex((s) => s.id === editingId)
@@ -277,39 +336,138 @@ export function ServicesTab({
           </div>
         </div>
 
+        {/* Clean Status Filter Tabs & Category Dropdown */}
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <div
+            role="tablist"
+            aria-label="ตัวกรองสถานะเว็บไซต์บริการ"
+            className="flex flex-wrap items-center gap-1.5"
+          >
+            {(
+              [
+                { id: "all", label: "ทั้งหมด", count: services.length },
+                { id: "active", label: "เปิดใช้งาน", count: activeCount },
+                {
+                  id: "coming_soon",
+                  label: "เร็ว ๆ นี้",
+                  count: comingSoonCount,
+                },
+                ...(maintenanceCount > 0 || statusFilter === "maintenance"
+                  ? ([
+                      {
+                        id: "maintenance",
+                        label: "ปิดปรับปรุง",
+                        count: maintenanceCount,
+                      },
+                    ] as const)
+                  : []),
+              ] as const
+            ).map((tab) => {
+              const active = statusFilter === tab.id;
+              return (
+                <button
+                  key={tab.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => setStatusFilter(tab.id)}
+                  className={`inline-flex items-center gap-2 rounded-md px-3 py-1.5 font-display text-sm transition-colors ${
+                    active
+                      ? "bg-slate-100 text-slate-900 font-semibold"
+                      : "text-slate-500 hover:bg-slate-50 hover:text-slate-900 font-medium"
+                  }`}
+                >
+                  <span>{tab.label}</span>
+                  <span
+                    className={`font-mono text-xs tabular-nums ${
+                      active ? "text-slate-700" : "text-slate-400"
+                    }`}
+                  >
+                    {tab.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="flex items-center gap-2">
+            <select
+              aria-label="กรองตามหมวดหมู่"
+              value={activeCategory}
+              onChange={(e) => setCategoryFilter(e.target.value)}
+              className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 font-display text-sm text-slate-700 hover:border-slate-300 transition-colors"
+            >
+              <option value="all">ทุกหมวดหมู่</option>
+              {categories.map((cat) => (
+                <option key={cat} value={cat}>
+                  {cat}
+                </option>
+              ))}
+            </select>
+          </div>
+        </div>
+
         {/* Borderless Clean List */}
-        <div className="divide-y divide-slate-100 mt-2">
+        <div className="divide-y divide-slate-100 mt-3">
           {visibleServices.length === 0 ? (
             <div className="py-16 text-center space-y-3">
               <Globe className="mx-auto h-8 w-8 text-slate-300" />
               <p className="text-sm text-slate-500">
                 {services.length === 0
                   ? "ยังไม่มีเว็บไซต์บริการ กดปุ่ม '+ เพิ่มบริการ' ด้านบน"
-                  : "ไม่พบเว็บไซต์บริการที่ตรงกับคำค้นหา"}
+                  : "ไม่พบเว็บไซต์บริการที่ตรงกับตัวกรอง"}
               </p>
+              {services.length > 0 &&
+                (searchQuery.trim() ||
+                  statusFilter !== "all" ||
+                  activeCategory !== "all") && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery("");
+                      setStatusFilter("all");
+                      setCategoryFilter("all");
+                    }}
+                    className="inline-flex items-center rounded-md px-3 py-1.5 font-display text-xs font-medium text-slate-600 hover:bg-slate-100 hover:text-slate-900 transition-colors"
+                  >
+                    ล้างตัวกรอง
+                  </button>
+                )}
             </div>
           ) : (
             visibleServices.map((srv) => {
-              const isSvg = srv.imageUrl.toLowerCase().endsWith(".svg");
+              const placeholder = isPlaceholderServiceImage(srv.imageUrl);
               const statusMeta = getStatusMeta(srv.status);
+              const safeHref = sanitizeHttpUrl(srv.url);
 
               return (
-                <button
+                <div
                   key={srv.id}
-                  type="button"
+                  role="button"
+                  tabIndex={0}
                   onClick={() => startEdit(srv)}
-                  className="w-full text-left -mx-3 px-3 py-4 rounded-xl flex items-center justify-between gap-4 hover:bg-slate-50 transition-colors"
+                  onKeyDown={(e) => {
+                    if (e.key === "Enter" || e.key === " ") {
+                      e.preventDefault();
+                      startEdit(srv);
+                    }
+                  }}
+                  className="group cursor-pointer -mx-3 px-3 py-4 rounded-xl flex items-center justify-between gap-4 hover:bg-slate-50 transition-colors"
                 >
                   <div className="flex items-center gap-4 min-w-0 flex-1">
-                    <div className="h-11 w-16 shrink-0 rounded-lg border border-slate-200/70 bg-slate-50 overflow-hidden flex items-center justify-center">
-                      <img
-                        src={srv.imageUrl}
-                        alt={srv.title}
-                        className={`h-full w-full ${
-                          isSvg ? "object-contain p-1" : "object-cover"
-                        }`}
-                      />
-                    </div>
+                    {placeholder ? (
+                      <div className="h-11 w-14 shrink-0 rounded-lg border border-slate-200/80 bg-slate-100 flex items-center justify-center text-slate-500">
+                        <Globe className="h-5 w-5" />
+                      </div>
+                    ) : (
+                      <div className="h-11 w-14 shrink-0 rounded-lg border border-slate-200/80 bg-slate-50 overflow-hidden">
+                        <img
+                          src={srv.imageUrl}
+                          alt={srv.title}
+                          className="h-full w-full object-cover"
+                        />
+                      </div>
+                    )}
 
                     <div className="min-w-0 flex-1 space-y-0.5">
                       <div className="flex items-center gap-2 min-w-0">
@@ -317,8 +475,9 @@ export function ServicesTab({
                           {srv.title}
                         </span>
                         {srv.featured && (
-                          <span className="rounded-full bg-[#FFE600]/80 px-2 py-0.5 font-display text-[11px] font-bold text-[#080B11] shrink-0">
-                            แนะนำ
+                          <span className="inline-flex items-center gap-1 rounded-full border border-amber-200/80 bg-amber-50 px-2 py-0.5 font-display text-[11px] font-medium text-amber-700 shrink-0">
+                            <Star className="h-3 w-3 fill-amber-400 text-amber-500" />
+                            <span>แนะนำ</span>
                           </span>
                         )}
                       </div>
@@ -329,7 +488,7 @@ export function ServicesTab({
                     </div>
                   </div>
 
-                  <div className="flex items-center gap-3 shrink-0">
+                  <div className="flex items-center gap-2.5 shrink-0">
                     <span
                       className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 font-display text-xs font-medium ${statusMeta.pillClass}`}
                     >
@@ -339,9 +498,25 @@ export function ServicesTab({
                       />
                       <span className="hidden sm:inline">{statusMeta.label}</span>
                     </span>
-                    <ChevronRight className="h-4 w-4 text-slate-300" />
+
+                    {safeHref && (
+                      <a
+                        href={safeHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        onClick={(e) => e.stopPropagation()}
+                        onKeyDown={(e) => e.stopPropagation()}
+                        aria-label={`เปิดลิงก์ ${srv.title}`}
+                        title="เปิดหน้าเว็บจริง"
+                        className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:bg-slate-200/70 hover:text-slate-900 transition-colors"
+                      >
+                        <ExternalLink className="h-4 w-4" />
+                      </a>
+                    )}
+
+                    <ChevronRight className="h-4 w-4 text-slate-300 group-hover:text-slate-500 transition-colors" />
                   </div>
-                </button>
+                </div>
               );
             })
           )}
