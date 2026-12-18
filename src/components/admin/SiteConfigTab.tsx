@@ -166,110 +166,155 @@ export function SiteConfigTab({
             <div className="pb-6 pt-3 space-y-6">
               {/* Global LINE / IG / FB settings */}
               <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                <div className="rounded-xl bg-slate-50/70 p-4 space-y-2.5 border border-slate-200/60">
-                  <p className="font-mono text-xs font-bold text-[#080B11]">
-                    PRIORITY 01 · LINE
+                <div className="rounded-xl bg-slate-50/70 p-4 space-y-3 border border-slate-200/60">
+                  <p className="font-display text-xs font-bold text-[#080B11]">
+                    LINE · ช่องทางหลัก
                   </p>
-                  <input
-                    type="text"
-                    value={form.lineTitle}
-                    onChange={(e) =>
-                      setForm({ ...form, lineTitle: e.target.value })
-                    }
-                    placeholder="SCI PSU XX"
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-[#080B11] focus:border-[#080B11]"
-                  />
-                  <input
-                    type="text"
-                    value={form.lineSubtitle}
-                    onChange={(e) =>
-                      setForm({ ...form, lineSubtitle: e.target.value })
-                    }
-                    placeholder="XX คือรุ่นวิทยาศาสตร์ที่เข้าเรียน"
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 focus:border-[#080B11] focus:text-[#080B11]"
-                  />
-                  <input
-                    type="text"
-                    value={form.lineResponseTime}
-                    onChange={(e) =>
-                      setForm({ ...form, lineResponseTime: e.target.value })
-                    }
-                    placeholder="ส่วนใหญ่ตอบทันที หรือภายใน 1 ชั่วโมง"
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-[#080B11] focus:border-[#080B11]"
-                  />
+                  <div>
+                    <label className="block font-display text-xs font-medium text-slate-500 mb-1">
+                      ชื่อที่แสดง
+                    </label>
+                    <input
+                      type="text"
+                      value={form.lineTitle}
+                      onChange={(e) =>
+                        setForm({ ...form, lineTitle: e.target.value })
+                      }
+                      placeholder="SCI PSU XX"
+                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-[#080B11] focus:border-[#080B11]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-display text-xs font-medium text-slate-500 mb-1">
+                      คำอธิบายสั้น
+                    </label>
+                    <input
+                      type="text"
+                      value={form.lineSubtitle}
+                      onChange={(e) =>
+                        setForm({ ...form, lineSubtitle: e.target.value })
+                      }
+                      placeholder="XX คือรุ่นวิทยาศาสตร์ที่เข้าเรียน"
+                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 focus:border-[#080B11] focus:text-[#080B11]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-display text-xs font-medium text-slate-500 mb-1">
+                      เวลาตอบกลับ
+                    </label>
+                    <input
+                      type="text"
+                      value={form.lineResponseTime}
+                      onChange={(e) =>
+                        setForm({ ...form, lineResponseTime: e.target.value })
+                      }
+                      placeholder="ส่วนใหญ่ตอบทันที หรือภายใน 1 ชั่วโมง"
+                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-[#080B11] focus:border-[#080B11]"
+                    />
+                  </div>
                 </div>
 
-                <div className="rounded-xl bg-slate-50/70 p-4 space-y-2.5 border border-slate-200/60">
-                  <p className="font-mono text-xs font-bold text-slate-500">
-                    PRIORITY 02 · INSTAGRAM
+                <div className="rounded-xl bg-slate-50/70 p-4 space-y-3 border border-slate-200/60">
+                  <p className="font-display text-xs font-bold text-[#080B11]">
+                    Instagram
                   </p>
-                  <input
-                    type="text"
-                    value={form.igHandle}
-                    onChange={(e) =>
-                      setForm({ ...form, igHandle: e.target.value })
-                    }
-                    placeholder="samosci.psu_official"
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-[#080B11] focus:border-[#080B11]"
-                  />
-                  <input
-                    type="url"
-                    value={form.igUrl}
-                    onChange={(e) =>
-                      setForm({ ...form, igUrl: e.target.value })
-                    }
-                    placeholder="https://www.instagram.com/..."
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 focus:border-[#080B11] focus:text-[#080B11]"
-                  />
-                  <input
-                    type="text"
-                    value={form.igResponseTime}
-                    onChange={(e) =>
-                      setForm({ ...form, igResponseTime: e.target.value })
-                    }
-                    placeholder="ภายใน 1 สัปดาห์"
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-[#080B11] focus:border-[#080B11]"
-                  />
+                  <div>
+                    <label className="block font-display text-xs font-medium text-slate-500 mb-1">
+                      ชื่อบัญชี (Handle)
+                    </label>
+                    <input
+                      type="text"
+                      value={form.igHandle}
+                      onChange={(e) =>
+                        setForm({ ...form, igHandle: e.target.value })
+                      }
+                      placeholder="samosci.psu_official"
+                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-[#080B11] focus:border-[#080B11]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-display text-xs font-medium text-slate-500 mb-1">
+                      ลิงก์ Instagram
+                    </label>
+                    <input
+                      type="url"
+                      value={form.igUrl}
+                      onChange={(e) =>
+                        setForm({ ...form, igUrl: e.target.value })
+                      }
+                      placeholder="https://www.instagram.com/..."
+                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 focus:border-[#080B11] focus:text-[#080B11]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-display text-xs font-medium text-slate-500 mb-1">
+                      เวลาตอบกลับ
+                    </label>
+                    <input
+                      type="text"
+                      value={form.igResponseTime}
+                      onChange={(e) =>
+                        setForm({ ...form, igResponseTime: e.target.value })
+                      }
+                      placeholder="ภายใน 1 สัปดาห์"
+                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-[#080B11] focus:border-[#080B11]"
+                    />
+                  </div>
                 </div>
 
-                <div className="rounded-xl bg-slate-50/70 p-4 space-y-2.5 border border-slate-200/60">
-                  <p className="font-mono text-xs font-bold text-slate-500">
-                    PRIORITY 03 · FACEBOOK
+                <div className="rounded-xl bg-slate-50/70 p-4 space-y-3 border border-slate-200/60">
+                  <p className="font-display text-xs font-bold text-[#080B11]">
+                    Facebook
                   </p>
-                  <input
-                    type="text"
-                    value={form.fbName}
-                    onChange={(e) =>
-                      setForm({ ...form, fbName: e.target.value })
-                    }
-                    placeholder="SCIstudentPSU"
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-[#080B11] focus:border-[#080B11]"
-                  />
-                  <input
-                    type="url"
-                    value={form.fbUrl}
-                    onChange={(e) =>
-                      setForm({ ...form, fbUrl: e.target.value })
-                    }
-                    placeholder="https://www.facebook.com/..."
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs text-slate-600 focus:border-[#080B11] focus:text-[#080B11]"
-                  />
-                  <input
-                    type="text"
-                    value={form.fbResponseTime}
-                    onChange={(e) =>
-                      setForm({ ...form, fbResponseTime: e.target.value })
-                    }
-                    placeholder="ภายใน 2 สัปดาห์"
-                    className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-xs font-medium text-[#080B11] focus:border-[#080B11]"
-                  />
+                  <div>
+                    <label className="block font-display text-xs font-medium text-slate-500 mb-1">
+                      ชื่อเพจ
+                    </label>
+                    <input
+                      type="text"
+                      value={form.fbName}
+                      onChange={(e) =>
+                        setForm({ ...form, fbName: e.target.value })
+                      }
+                      placeholder="SCIstudentPSU"
+                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-semibold text-[#080B11] focus:border-[#080B11]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-display text-xs font-medium text-slate-500 mb-1">
+                      ลิงก์ Facebook
+                    </label>
+                    <input
+                      type="url"
+                      value={form.fbUrl}
+                      onChange={(e) =>
+                        setForm({ ...form, fbUrl: e.target.value })
+                      }
+                      placeholder="https://www.facebook.com/..."
+                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-slate-600 focus:border-[#080B11] focus:text-[#080B11]"
+                    />
+                  </div>
+                  <div>
+                    <label className="block font-display text-xs font-medium text-slate-500 mb-1">
+                      เวลาตอบกลับ
+                    </label>
+                    <input
+                      type="text"
+                      value={form.fbResponseTime}
+                      onChange={(e) =>
+                        setForm({ ...form, fbResponseTime: e.target.value })
+                      }
+                      placeholder="ภายใน 2 สัปดาห์"
+                      className="w-full rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm text-[#080B11] focus:border-[#080B11]"
+                    />
+                  </div>
                 </div>
               </div>
 
-              {/* LINE Batches List */}
-              <div className="space-y-3">
+              {/* LINE Batches Clean Hairline Table */}
+              <div className="space-y-3 pt-1">
                 <div className="flex items-center justify-between gap-2">
-                  <p className="font-display text-xs font-semibold text-slate-500">
+                  <p className="font-display text-sm font-semibold text-[#080B11]">
                     รายการรุ่น LINE (SCI PSU XX) · {form.lineBatches.length} รุ่น
                   </p>
                   <button
@@ -282,68 +327,86 @@ export function SiteConfigTab({
                   </button>
                 </div>
 
-                {form.lineBatches.map((batch, idx) => (
-                  <div
-                    key={batch.id}
-                    className="grid grid-cols-1 md:grid-cols-12 gap-2.5 rounded-xl bg-slate-50/70 border border-slate-200/60 p-3 items-center"
-                  >
-                    <input
-                      type="text"
-                      value={batch.batchNumber}
-                      onChange={(e) =>
-                        updateBatch(idx, { batchNumber: e.target.value })
-                      }
-                      placeholder="รุ่น XX"
-                      className="md:col-span-1 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-mono font-semibold text-[#080B11] focus:border-[#080B11]"
-                    />
-                    <input
-                      type="text"
-                      value={batch.title}
-                      onChange={(e) =>
-                        updateBatch(idx, { title: e.target.value })
-                      }
-                      placeholder="ชื่อปุ่ม (SCI PSU 59)"
-                      className="md:col-span-2 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-semibold text-[#080B11] focus:border-[#080B11]"
-                    />
-                    <input
-                      type="text"
-                      value={batch.lineId}
-                      onChange={(e) =>
-                        updateBatch(idx, { lineId: e.target.value })
-                      }
-                      placeholder="Line ID / ชื่อกลุ่ม"
-                      className="md:col-span-2 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs font-mono text-[#080B11] focus:border-[#080B11]"
-                    />
-                    <input
-                      type="url"
-                      value={batch.lineUrl}
-                      onChange={(e) =>
-                        updateBatch(idx, { lineUrl: e.target.value })
-                      }
-                      placeholder="ลิงก์ LINE (https://line.me/...)"
-                      className="md:col-span-3 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-600 focus:border-[#080B11] focus:text-[#080B11]"
-                    />
-                    <input
-                      type="text"
-                      value={batch.description}
-                      onChange={(e) =>
-                        updateBatch(idx, { description: e.target.value })
-                      }
-                      placeholder="คำอธิบายสั้น ๆ"
-                      className="md:col-span-3 rounded-lg border border-slate-200 bg-white px-2.5 py-2 text-xs text-slate-600 focus:border-[#080B11] focus:text-[#080B11]"
-                    />
-                    <div className="md:col-span-1 flex justify-end">
-                      <button
-                        type="button"
-                        onClick={() => removeBatch(idx)}
-                        aria-label="ลบรุ่นนี้"
-                        className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
-                    </div>
+                <div>
+                  <div className="hidden md:grid md:grid-cols-12 gap-2.5 pb-2 border-b border-slate-200/80 font-display text-xs font-semibold text-slate-500">
+                    <span className="md:col-span-1">รุ่น</span>
+                    <span className="md:col-span-2">ชื่อที่แสดง</span>
+                    <span className="md:col-span-2">LINE ID</span>
+                    <span className="md:col-span-3">ลิงก์เพิ่มเพื่อน</span>
+                    <span className="md:col-span-3">คำอธิบาย</span>
+                    <span className="md:col-span-1 text-right" />
                   </div>
-                ))}
+
+                  <div className="divide-y divide-slate-100">
+                    {form.lineBatches.map((batch, idx) => (
+                      <div
+                        key={batch.id}
+                        className="grid grid-cols-1 md:grid-cols-12 gap-2.5 py-2.5 items-center"
+                      >
+                        <input
+                          type="text"
+                          aria-label={`รุ่นที่ ${idx + 1}`}
+                          value={batch.batchNumber}
+                          onChange={(e) =>
+                            updateBatch(idx, { batchNumber: e.target.value })
+                          }
+                          placeholder="รุ่น XX"
+                          className="md:col-span-1 rounded-lg border border-slate-200 bg-slate-50/50 px-2.5 py-2 text-xs sm:text-sm font-mono font-semibold text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+                        />
+                        <input
+                          type="text"
+                          aria-label={`ชื่อที่แสดงรุ่น ${batch.batchNumber || idx + 1}`}
+                          value={batch.title}
+                          onChange={(e) =>
+                            updateBatch(idx, { title: e.target.value })
+                          }
+                          placeholder="ชื่อปุ่ม (SCI PSU 59)"
+                          className="md:col-span-2 rounded-lg border border-slate-200 bg-slate-50/50 px-2.5 py-2 text-xs sm:text-sm font-semibold text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+                        />
+                        <input
+                          type="text"
+                          aria-label={`LINE ID รุ่น ${batch.batchNumber || idx + 1}`}
+                          value={batch.lineId}
+                          onChange={(e) =>
+                            updateBatch(idx, { lineId: e.target.value })
+                          }
+                          placeholder="LINE ID / ชื่อกลุ่ม"
+                          className="md:col-span-2 rounded-lg border border-slate-200 bg-slate-50/50 px-2.5 py-2 text-xs sm:text-sm font-mono text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+                        />
+                        <input
+                          type="url"
+                          aria-label={`ลิงก์ LINE รุ่น ${batch.batchNumber || idx + 1}`}
+                          value={batch.lineUrl}
+                          onChange={(e) =>
+                            updateBatch(idx, { lineUrl: e.target.value })
+                          }
+                          placeholder="ลิงก์ LINE (https://line.me/...)"
+                          className="md:col-span-3 rounded-lg border border-slate-200 bg-slate-50/50 px-2.5 py-2 text-xs sm:text-sm text-slate-600 focus:border-[#080B11] focus:bg-white focus:text-[#080B11] transition-colors"
+                        />
+                        <input
+                          type="text"
+                          aria-label={`คำอธิบายรุ่น ${batch.batchNumber || idx + 1}`}
+                          value={batch.description}
+                          onChange={(e) =>
+                            updateBatch(idx, { description: e.target.value })
+                          }
+                          placeholder="คำอธิบายสั้น ๆ"
+                          className="md:col-span-3 rounded-lg border border-slate-200 bg-slate-50/50 px-2.5 py-2 text-xs sm:text-sm text-slate-600 focus:border-[#080B11] focus:bg-white focus:text-[#080B11] transition-colors"
+                        />
+                        <div className="md:col-span-1 flex justify-end">
+                          <button
+                            type="button"
+                            onClick={() => removeBatch(idx)}
+                            aria-label="ลบรุ่นนี้"
+                            className="flex h-8 w-8 items-center justify-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                          >
+                            <Trash2 className="h-4 w-4" />
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
               </div>
             </div>
           )}
@@ -585,31 +648,21 @@ export function SiteConfigTab({
         </section>
       </div>
 
-      {/* Floating / Calm Sticky Save Action Bar */}
-      <div
-        className={`sticky bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border p-3.5 transition-colors ${
-          hasUnsavedChanges
-            ? "border-[#080B11] bg-[#080B11] text-white shadow-lg"
-            : "border-slate-200/80 bg-white/95 backdrop-blur-sm text-[#080B11] shadow-sm"
-        }`}
-      >
-        <div>
-          {hasUnsavedChanges ? (
+      {/* Sticky Save Action Bar (only shown when modified) */}
+      {hasUnsavedChanges && (
+        <div className="sticky bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-900 bg-slate-900 text-white p-3.5 shadow-xl">
+          <span
+            role="status"
+            className="inline-flex items-center gap-2 font-display text-sm font-medium text-slate-100"
+          >
             <span
-              role="status"
-              className="rounded-full bg-[#FFE600] px-3 py-1 font-display text-xs font-bold text-[#080B11]"
-            >
-              มีการแก้ไขที่ยังไม่บันทึก
-            </span>
-          ) : (
-            <span className="font-display text-sm text-slate-500">
-              ข้อมูลตั้งค่าตรงกับฐานข้อมูลล่าสุด
-            </span>
-          )}
-        </div>
+              aria-hidden="true"
+              className="h-2 w-2 rounded-full bg-amber-400 shrink-0"
+            />
+            <span>มีการแก้ไขที่ยังไม่บันทึก</span>
+          </span>
 
-        <div className="flex flex-wrap items-center gap-2 ml-auto">
-          {hasUnsavedChanges && (
+          <div className="flex flex-wrap items-center gap-2 ml-auto">
             <button
               type="button"
               disabled={saving}
@@ -619,26 +672,22 @@ export function SiteConfigTab({
               <RotateCcw className="h-4 w-4" />
               <span>ยกเลิกการแก้ไข</span>
             </button>
-          )}
 
-          <button
-            type="submit"
-            disabled={saving}
-            className={`inline-flex items-center gap-2 rounded-lg px-5 py-2 font-display text-sm font-semibold disabled:opacity-50 transition-colors ${
-              hasUnsavedChanges
-                ? "bg-white text-slate-900 hover:bg-slate-100"
-                : "bg-slate-900 text-white hover:bg-slate-800"
-            }`}
-          >
-            {saving ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <Save className="h-4 w-4" />
-            )}
-            <span>{saving ? "กำลังบันทึก..." : "บันทึกการตั้งค่า"}</span>
-          </button>
+            <button
+              type="submit"
+              disabled={saving}
+              className="inline-flex items-center gap-2 rounded-lg bg-white px-5 py-2 font-display text-sm font-semibold text-slate-900 hover:bg-slate-100 disabled:opacity-50 transition-colors"
+            >
+              {saving ? (
+                <Loader2 className="h-4 w-4 animate-spin" />
+              ) : (
+                <Save className="h-4 w-4" />
+              )}
+              <span>{saving ? "กำลังบันทึก..." : "บันทึกการตั้งค่า"}</span>
+            </button>
+          </div>
         </div>
-      </div>
+      )}
 
       <ConfirmDialog
         open={pendingRemoveBatchIdx !== null}
