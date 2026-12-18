@@ -373,42 +373,38 @@ export function SecurityTab({
           </div>
 
           <div className="lg:col-span-8">
-            <form onSubmit={handleSubmit} className="space-y-4 max-w-lg">
+            <form onSubmit={handleSubmit} className="space-y-4">
               <div>
-                <div className="flex items-center justify-between gap-2 mb-1.5">
-                  <label
-                    htmlFor="sec-current-password"
-                    className="block font-display text-xs font-semibold text-[#080B11]"
-                  >
-                    รหัสผ่านปัจจุบัน
-                  </label>
+                <label
+                  htmlFor="sec-current-password"
+                  className="block font-display text-xs font-semibold text-[#080B11] mb-1.5"
+                >
+                  รหัสผ่านปัจจุบัน
+                </label>
+                <div className="relative">
+                  <input
+                    id="sec-current-password"
+                    type={showPasswords ? "text" : "password"}
+                    autoComplete="current-password"
+                    required
+                    value={currentPassword}
+                    onChange={(e) => setCurrentPassword(e.target.value)}
+                    className="w-full rounded-lg border border-slate-200 bg-slate-50/60 pl-3.5 pr-10 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+                  />
                   <button
                     type="button"
                     onClick={() => setShowPasswords((prev) => !prev)}
-                    className="inline-flex items-center gap-1 font-display text-xs font-medium text-slate-500 hover:text-[#080B11] transition-colors"
+                    aria-label={showPasswords ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"}
+                    title={showPasswords ? "ซ่อนรหัสผ่าน" : "แสดงรหัสผ่าน"}
+                    className="absolute right-2 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center rounded-md text-slate-400 hover:text-slate-900 hover:bg-slate-200/60 transition-colors"
                   >
                     {showPasswords ? (
-                      <>
-                        <EyeOff className="h-3.5 w-3.5" />
-                        <span>ซ่อนรหัสผ่าน</span>
-                      </>
+                      <EyeOff className="h-4 w-4" />
                     ) : (
-                      <>
-                        <Eye className="h-3.5 w-3.5" />
-                        <span>แสดงรหัสผ่าน</span>
-                      </>
+                      <Eye className="h-4 w-4" />
                     )}
                   </button>
                 </div>
-                <input
-                  id="sec-current-password"
-                  type={showPasswords ? "text" : "password"}
-                  autoComplete="current-password"
-                  required
-                  value={currentPassword}
-                  onChange={(e) => setCurrentPassword(e.target.value)}
-                  className="w-full rounded-lg border border-slate-200 bg-slate-50/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
-                />
               </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -449,47 +445,47 @@ export function SecurityTab({
                 </div>
               </div>
 
-              {(newPassword.length > 0 || confirmPassword.length > 0) && (
-                <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
-                  <span
-                    className={`inline-flex items-center gap-1 ${
-                      hasMinLength ? "text-emerald-700" : "text-slate-500"
-                    }`}
-                  >
-                    {hasMinLength ? (
-                      <Check className="h-3.5 w-3.5 shrink-0" />
-                    ) : (
-                      <span className="inline-block h-1.5 w-1.5 rounded-full bg-slate-300 mx-1" />
-                    )}
-                    <span>อย่างน้อย 6 ตัวอักษร</span>
-                  </span>
-
-                  {hasConfirmInput && (
+              <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
+                {(newPassword.length > 0 || confirmPassword.length > 0) && (
+                  <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs">
                     <span
                       className={`inline-flex items-center gap-1 ${
-                        passwordsMatch ? "text-emerald-700" : "text-rose-600"
+                        hasMinLength ? "text-emerald-700" : "text-slate-500"
                       }`}
                     >
-                      {passwordsMatch ? (
+                      {hasMinLength ? (
                         <Check className="h-3.5 w-3.5 shrink-0" />
                       ) : (
-                        <X className="h-3.5 w-3.5 shrink-0" />
+                        <span className="inline-block h-1.5 w-1.5 rounded-full bg-slate-300 mx-1" />
                       )}
-                      <span>
-                        {passwordsMatch
-                          ? "รหัสผ่านตรงกัน"
-                          : "รหัสผ่านไม่ตรงกัน"}
-                      </span>
+                      <span>อย่างน้อย 6 ตัวอักษร</span>
                     </span>
-                  )}
-                </div>
-              )}
 
-              <div>
+                    {hasConfirmInput && (
+                      <span
+                        className={`inline-flex items-center gap-1 ${
+                          passwordsMatch ? "text-emerald-700" : "text-rose-600"
+                        }`}
+                      >
+                        {passwordsMatch ? (
+                          <Check className="h-3.5 w-3.5 shrink-0" />
+                        ) : (
+                          <X className="h-3.5 w-3.5 shrink-0" />
+                        )}
+                        <span>
+                          {passwordsMatch
+                            ? "รหัสผ่านตรงกัน"
+                            : "รหัสผ่านไม่ตรงกัน"}
+                        </span>
+                      </span>
+                    )}
+                  </div>
+                )}
+
                 <button
                   type="submit"
                   disabled={!canSubmitPassword}
-                  className="inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 font-display text-xs sm:text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-45 transition-colors"
+                  className="ml-auto inline-flex items-center gap-2 rounded-lg bg-slate-900 px-4 py-2 font-display text-xs sm:text-sm font-semibold text-white hover:bg-slate-800 disabled:opacity-45 transition-colors"
                 >
                   {saving ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
@@ -524,33 +520,33 @@ export function SecurityTab({
               className="hidden"
             />
 
-            <div className="flex flex-wrap items-center gap-2.5">
+            <div className="flex flex-wrap items-center lg:justify-end gap-2">
               <button
                 type="button"
-                onClick={() => csvInputRef.current?.click()}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-300 bg-white px-3.5 py-2 font-display text-xs font-semibold text-[#080B11] hover:border-[#080B11] hover:bg-slate-50 transition-colors"
+                onClick={handleDownloadCsvTemplate}
+                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 font-display text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-slate-900 transition-colors"
               >
-                <Upload className="h-3.5 w-3.5" />
-                <span>เลือกไฟล์ CSV เพื่อนำเข้า</span>
+                <Download className="h-3.5 w-3.5" />
+                <span>แม่แบบ CSV</span>
               </button>
 
               <button
                 type="button"
                 disabled={hubData.members.length === 0}
                 onClick={handleExportCsv}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 font-display text-xs font-medium text-slate-700 hover:border-slate-300 hover:text-[#080B11] disabled:opacity-45 transition-colors tabular-nums"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 font-display text-xs font-medium text-slate-700 hover:border-slate-300 hover:text-slate-900 disabled:opacity-45 transition-colors"
               >
                 <Download className="h-3.5 w-3.5" />
-                <span>ส่งออก CSV ({hubData.members.length} คน)</span>
+                <span>ส่งออก CSV</span>
               </button>
 
               <button
                 type="button"
-                onClick={handleDownloadCsvTemplate}
-                className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 font-display text-xs font-medium text-slate-500 hover:bg-slate-100 hover:text-[#080B11] transition-colors"
+                onClick={() => csvInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 font-display text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
               >
-                <Download className="h-3.5 w-3.5" />
-                <span>ดาวน์โหลดแม่แบบ</span>
+                <Upload className="h-3.5 w-3.5" />
+                <span>นำเข้า CSV</span>
               </button>
             </div>
 
@@ -744,31 +740,24 @@ export function SecurityTab({
               className="hidden"
             />
 
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <p className="font-display text-xs text-slate-500 tabular-nums">
-                สมาชิก {hubData.members.length} คน · บริการ{" "}
-                {hubData.services.length} รายการ
-              </p>
+            <div className="flex flex-wrap items-center lg:justify-end gap-2">
+              <button
+                type="button"
+                onClick={() => restoreInputRef.current?.click()}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 font-display text-xs font-medium text-rose-700 hover:border-rose-300 hover:bg-rose-50/60 transition-colors"
+              >
+                <Upload className="h-3.5 w-3.5" />
+                <span>กู้คืนข้อมูล</span>
+              </button>
 
-              <div className="flex flex-wrap items-center gap-2.5">
-                <button
-                  type="button"
-                  onClick={handleExportBackup}
-                  className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 font-display text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
-                >
-                  <Download className="h-3.5 w-3.5" />
-                  <span>สำรองข้อมูล (JSON)</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={() => restoreInputRef.current?.click()}
-                  className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3.5 py-2 font-display text-xs font-semibold text-rose-700 hover:border-rose-300 hover:bg-rose-50/60 transition-colors"
-                >
-                  <Upload className="h-3.5 w-3.5" />
-                  <span>เลือกไฟล์กู้คืน</span>
-                </button>
-              </div>
+              <button
+                type="button"
+                onClick={handleExportBackup}
+                className="inline-flex items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 py-2 font-display text-xs font-semibold text-white hover:bg-slate-800 transition-colors"
+              >
+                <Download className="h-3.5 w-3.5" />
+                <span>สำรองข้อมูล (JSON)</span>
+              </button>
             </div>
 
             {restoreError && (
