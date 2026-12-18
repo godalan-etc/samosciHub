@@ -110,445 +110,376 @@ export function SiteConfigTab({
   }, [onDirtyChange]);
 
   return (
-    <form onSubmit={handleSave} className="space-y-6">
-      {/* Top Quick-Jump Anchor Strip */}
-      <nav
-        aria-label="ข้ามไปยังหมวดการตั้งค่า"
-        className="bg-white border border-[#080B11]/15 px-3 py-2 flex flex-wrap items-center gap-2"
-      >
-        <span className="font-display text-xs font-semibold text-[#475569] pr-1">
-          หมวดตั้งค่า:
-        </span>
-        {[
-          { href: "#cfg-hero", num: "01", label: "Hero" },
-          { href: "#cfg-about", num: "02", label: "เราคือใคร" },
-          { href: "#cfg-missions", num: "03", label: "พันธกิจ 4 ข้อ" },
-          { href: "#cfg-contact", num: "04", label: "ช่องทางติดต่อ & LINE รุ่น" },
-        ].map((anchor) => (
-          <a
-            key={anchor.href}
-            href={anchor.href}
-            className="inline-flex items-center gap-1.5 border border-[#080B11]/15 bg-[#F4F4F0]/70 px-2.5 py-1 font-display text-xs font-medium text-[#080B11] hover:border-[#080B11] hover:bg-[#FFE600] transition-colors"
-          >
-            <span className="font-mono text-[10px] font-bold text-[#475569]">
-              {anchor.num}
-            </span>
-            <span>{anchor.label}</span>
-          </a>
-        ))}
-      </nav>
-
-      {/* 01 Hero */}
-      <section
-        id="cfg-hero"
-        className="scroll-mt-24 grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-4 lg:gap-6 items-start"
-      >
-        <div className="space-y-1.5 pt-1">
-          <span className="inline-block bg-[#080B11] text-[#FFE600] px-2 py-0.5 font-mono text-[11px] font-bold">
-            01 // HERO
-          </span>
-          <h2 className="font-display text-base font-bold text-[#080B11]">
-            ส่วนเปิดตัวหน้าแรก
+    <form onSubmit={handleSave} className="max-w-3xl mx-auto space-y-6">
+      {/* 1. Hero Section */}
+      <section className="border border-[#080B11]/10 bg-white p-6 sm:p-7 space-y-5">
+        <div className="border-b border-[#080B11]/[0.08] pb-3.5">
+          <h2 className="font-display text-base sm:text-lg font-bold text-[#080B11]">
+            ส่วนเปิดตัวหน้าแรก (Hero)
           </h2>
-          <p className="text-xs text-[#475569] leading-relaxed">
+          <p className="mt-0.5 text-xs text-[#64748B]">
             ข้อความหลักบนหน้าแรกคู่กับโมเดลอาคารศูนย์วิทยาศาสตร์ 3 มิติ
           </p>
         </div>
 
-        <div className="border border-[#080B11]/15 bg-white p-5 sm:p-6 space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
-                หัวข้อหลัก (Hero Title)
-              </label>
-              <input
-                type="text"
-                value={form.heroTitle}
-                onChange={(e) =>
-                  setForm({ ...form, heroTitle: e.target.value })
-                }
-                className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
-              />
-            </div>
-            <div>
-              <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
-                หัวข้อรอง (Hero Subtitle)
-              </label>
-              <input
-                type="text"
-                value={form.heroSubtitle}
-                onChange={(e) =>
-                  setForm({ ...form, heroSubtitle: e.target.value })
-                }
-                className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
-              />
-            </div>
-            <div className="md:col-span-2">
-              <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
-                คำโปรยหน้าแรก (Hero Tagline)
-              </label>
-              <input
-                type="text"
-                value={form.heroTagline}
-                onChange={(e) =>
-                  setForm({ ...form, heroTagline: e.target.value })
-                }
-                className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
-              />
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* 02 Who We Are */}
-      <section
-        id="cfg-about"
-        className="scroll-mt-24 grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-4 lg:gap-6 items-start pt-4 border-t border-[#080B11]/10"
-      >
-        <div className="space-y-1.5 pt-1">
-          <span className="inline-block bg-[#080B11] text-[#FFE600] px-2 py-0.5 font-mono text-[11px] font-bold">
-            02 // ABOUT
-          </span>
-          <h2 className="font-display text-base font-bold text-[#080B11]">
-            แนะนำ &ldquo;เราคือใคร&rdquo;
-          </h2>
-          <p className="text-xs text-[#475569] leading-relaxed">
-            เนื้อหาแนะนำองค์กรที่แสดงคู่กับแผนผังลานคณะวิทยาศาสตร์
-          </p>
-        </div>
-
-        <div className="border border-[#080B11]/15 bg-white p-5 sm:p-6 space-y-4">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
-                หัวข้อ &ldquo;เราคือใคร&rdquo;
-              </label>
-              <input
-                type="text"
-                value={form.whoWeAreTitle}
-                onChange={(e) =>
-                  setForm({ ...form, whoWeAreTitle: e.target.value })
-                }
-                className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
-              />
-            </div>
-            <div>
-              <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
-                คำโปรยย่อย &ldquo;เราคือใคร&rdquo;
-              </label>
-              <input
-                type="text"
-                value={form.whoWeAreSubtitle}
-                onChange={(e) =>
-                  setForm({ ...form, whoWeAreSubtitle: e.target.value })
-                }
-                className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
-              />
-            </div>
-          </div>
-
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
             <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
-              คำอธิบาย &ldquo;เราคือใคร&rdquo;
+              หัวข้อหลัก (Hero Title)
             </label>
-            <textarea
-              rows={3}
-              value={form.whoWeAreDescription}
+            <input
+              type="text"
+              value={form.heroTitle}
+              onChange={(e) => setForm({ ...form, heroTitle: e.target.value })}
+              className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+            />
+          </div>
+          <div>
+            <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+              หัวข้อรอง (Hero Subtitle)
+            </label>
+            <input
+              type="text"
+              value={form.heroSubtitle}
               onChange={(e) =>
-                setForm({ ...form, whoWeAreDescription: e.target.value })
+                setForm({ ...form, heroSubtitle: e.target.value })
               }
-              className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+              className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+              คำโปรยหน้าแรก (Hero Tagline)
+            </label>
+            <input
+              type="text"
+              value={form.heroTagline}
+              onChange={(e) =>
+                setForm({ ...form, heroTagline: e.target.value })
+              }
+              className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
             />
           </div>
         </div>
       </section>
 
-      {/* 03 What We Do / Missions */}
-      <section
-        id="cfg-missions"
-        className="scroll-mt-24 grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-4 lg:gap-6 items-start pt-4 border-t border-[#080B11]/10"
-      >
-        <div className="space-y-1.5 pt-1">
-          <span className="inline-block bg-[#080B11] text-[#FFE600] px-2 py-0.5 font-mono text-[11px] font-bold">
-            03 // MISSIONS
-          </span>
-          <h2 className="font-display text-base font-bold text-[#080B11]">
+      {/* 2. Who We Are */}
+      <section className="border border-[#080B11]/10 bg-white p-6 sm:p-7 space-y-5">
+        <div className="border-b border-[#080B11]/[0.08] pb-3.5">
+          <h2 className="font-display text-base sm:text-lg font-bold text-[#080B11]">
+            แนะนำ &ldquo;เราคือใคร&rdquo;
+          </h2>
+          <p className="mt-0.5 text-xs text-[#64748B]">
+            เนื้อหาแนะนำองค์กรที่แสดงคู่กับแผนผังลานคณะวิทยาศาสตร์
+          </p>
+        </div>
+
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+              หัวข้อ &ldquo;เราคือใคร&rdquo;
+            </label>
+            <input
+              type="text"
+              value={form.whoWeAreTitle}
+              onChange={(e) =>
+                setForm({ ...form, whoWeAreTitle: e.target.value })
+              }
+              className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+            />
+          </div>
+          <div>
+            <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+              คำโปรยย่อย &ldquo;เราคือใคร&rdquo;
+            </label>
+            <input
+              type="text"
+              value={form.whoWeAreSubtitle}
+              onChange={(e) =>
+                setForm({ ...form, whoWeAreSubtitle: e.target.value })
+              }
+              className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+            คำอธิบาย &ldquo;เราคือใคร&rdquo;
+          </label>
+          <textarea
+            rows={3}
+            value={form.whoWeAreDescription}
+            onChange={(e) =>
+              setForm({ ...form, whoWeAreDescription: e.target.value })
+            }
+            className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+          />
+        </div>
+      </section>
+
+      {/* 3. What We Do / Missions */}
+      <section className="border border-[#080B11]/10 bg-white p-6 sm:p-7 space-y-5">
+        <div className="border-b border-[#080B11]/[0.08] pb-3.5">
+          <h2 className="font-display text-base sm:text-lg font-bold text-[#080B11]">
             พันธกิจหลัก 4 ข้อ
           </h2>
-          <p className="text-xs text-[#475569] leading-relaxed">
+          <p className="mt-0.5 text-xs text-[#64748B]">
             หัวข้อและคำอธิบายแต่ละคอลัมน์ในส่วน &ldquo;สโมสรนักศึกษาทำอะไร&rdquo;
           </p>
         </div>
 
-        <div className="border border-[#080B11]/15 bg-white p-5 sm:p-6 space-y-5">
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div>
-              <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
-                หัวข้อหลัก
-              </label>
-              <input
-                type="text"
-                value={form.whatWeDoTitle}
-                onChange={(e) =>
-                  setForm({ ...form, whatWeDoTitle: e.target.value })
-                }
-                className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
-              />
-            </div>
-            <div>
-              <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
-                คำอธิบายรอง
-              </label>
-              <input
-                type="text"
-                value={form.whatWeDoSubtitle}
-                onChange={(e) =>
-                  setForm({ ...form, whatWeDoSubtitle: e.target.value })
-                }
-                className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
-              />
-            </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div>
+            <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+              หัวข้อหลัก
+            </label>
+            <input
+              type="text"
+              value={form.whatWeDoTitle}
+              onChange={(e) =>
+                setForm({ ...form, whatWeDoTitle: e.target.value })
+              }
+              className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+            />
           </div>
+          <div>
+            <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
+              คำอธิบายรอง
+            </label>
+            <input
+              type="text"
+              value={form.whatWeDoSubtitle}
+              onChange={(e) =>
+                setForm({ ...form, whatWeDoSubtitle: e.target.value })
+              }
+              className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+            />
+          </div>
+        </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {form.whatWeDoItems.map((item, idx) => (
-              <div
-                key={item.id}
-                className="border border-[#080B11]/15 bg-[#F4F4F0]/60 p-4 space-y-2.5"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-display text-xs font-bold text-[#080B11]">
-                    พันธกิจ #{idx + 1}
-                  </span>
-                  <input
-                    type="text"
-                    value={item.badge}
-                    onChange={(e) =>
-                      updateMission(idx, { badge: e.target.value })
-                    }
-                    className="w-40 border border-[#080B11]/20 bg-white px-2.5 py-1 text-[11px] font-mono text-[#080B11] focus:border-[#080B11]"
-                  />
-                </div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {form.whatWeDoItems.map((item, idx) => (
+            <div
+              key={item.id}
+              className="border border-[#080B11]/10 bg-[#F4F4F0]/45 p-4 space-y-2.5"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-display text-xs font-bold text-[#080B11]">
+                  พันธกิจ #{idx + 1}
+                </span>
                 <input
                   type="text"
-                  value={item.title}
-                  onChange={(e) =>
-                    updateMission(idx, { title: e.target.value })
-                  }
-                  className="w-full border border-[#080B11]/20 bg-white px-3 py-2 text-sm font-semibold text-[#080B11] focus:border-[#080B11]"
-                />
-                <textarea
-                  rows={2}
-                  value={item.description}
-                  onChange={(e) =>
-                    updateMission(idx, { description: e.target.value })
-                  }
-                  className="w-full border border-[#080B11]/20 bg-white px-3 py-2 text-xs text-[#475569] focus:border-[#080B11] focus:text-[#080B11]"
+                  value={item.badge}
+                  onChange={(e) => updateMission(idx, { badge: e.target.value })}
+                  className="w-40 border border-[#080B11]/15 bg-white px-2.5 py-1 text-[11px] font-mono text-[#080B11] focus:border-[#080B11]"
                 />
               </div>
-            ))}
-          </div>
+              <input
+                type="text"
+                value={item.title}
+                onChange={(e) => updateMission(idx, { title: e.target.value })}
+                className="w-full border border-[#080B11]/15 bg-white px-3 py-2 text-sm font-semibold text-[#080B11] focus:border-[#080B11]"
+              />
+              <textarea
+                rows={2}
+                value={item.description}
+                onChange={(e) =>
+                  updateMission(idx, { description: e.target.value })
+                }
+                className="w-full border border-[#080B11]/15 bg-white px-3 py-2 text-xs text-[#475569] focus:border-[#080B11] focus:text-[#080B11]"
+              />
+            </div>
+          ))}
         </div>
       </section>
 
-      {/* 04 Contact Channels & LINE SCI PSU XX Batches */}
-      <section
-        id="cfg-contact"
-        className="scroll-mt-24 grid grid-cols-1 lg:grid-cols-[240px_1fr] gap-4 lg:gap-6 items-start pt-4 border-t border-[#080B11]/10"
-      >
-        <div className="space-y-2 pt-1">
-          <span className="inline-block bg-[#080B11] text-[#FFE600] px-2 py-0.5 font-mono text-[11px] font-bold">
-            04 // CONTACT
-          </span>
-          <h2 className="font-display text-base font-bold text-[#080B11]">
-            ช่องทางติดต่อ &amp; รุ่น LINE
-          </h2>
-          <p className="text-xs text-[#475569] leading-relaxed">
-            จัดการ SLA เวลาตอบกลับ ลิงก์ IG / FB และรายการรุ่นนักศึกษา LINE SCI PSU XX
-          </p>
+      {/* 4. Contact Channels & LINE SCI PSU XX Batches */}
+      <section className="border border-[#080B11]/10 bg-white p-6 sm:p-7 space-y-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#080B11]/[0.08] pb-3.5">
+          <div>
+            <h2 className="font-display text-base sm:text-lg font-bold text-[#080B11]">
+              ช่องทางติดต่อหลัก &amp; รุ่น LINE (SCI PSU XX)
+            </h2>
+            <p className="mt-0.5 text-xs text-[#64748B]">
+              จัดการเวลาตอบกลับ ลิงก์ IG / FB และรายการรุ่นนักศึกษา LINE SCI PSU XX
+            </p>
+          </div>
           <button
             type="button"
             onClick={addBatch}
-            className="mt-1 inline-flex items-center gap-1.5 bg-[#080B11] px-3 py-2 font-display text-xs font-semibold text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] transition-colors"
+            className="inline-flex items-center gap-1.5 bg-[#080B11] px-3.5 py-2 font-display text-xs font-semibold text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] transition-colors"
           >
             <Plus className="h-3.5 w-3.5" />
-            <span>เพิ่มรุ่น LINE ใหม่</span>
+            <span>เพิ่มรุ่น LINE</span>
           </button>
         </div>
 
-        <div className="border border-[#080B11]/15 bg-white p-5 sm:p-6 space-y-6">
-          {/* Global LINE / IG / FB settings */}
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <div className="border border-[#080B11]/15 border-t-4 border-t-[#FFE600] bg-[#F4F4F0]/60 p-4 space-y-2.5">
-              <p className="font-mono text-xs font-bold text-[#080B11]">
-                PRIORITY 01 · LINE
-              </p>
-              <input
-                type="text"
-                value={form.lineTitle}
-                onChange={(e) =>
-                  setForm({ ...form, lineTitle: e.target.value })
-                }
-                placeholder="SCI PSU XX"
-                className="w-full border border-[#080B11]/20 bg-white px-3 py-2 text-sm font-semibold text-[#080B11] focus:border-[#080B11]"
-              />
-              <input
-                type="text"
-                value={form.lineSubtitle}
-                onChange={(e) =>
-                  setForm({ ...form, lineSubtitle: e.target.value })
-                }
-                placeholder="XX คือรุ่นวิทยาศาสตร์ที่เข้าเรียน"
-                className="w-full border border-[#080B11]/20 bg-white px-3 py-2 text-xs text-[#475569] focus:border-[#080B11] focus:text-[#080B11]"
-              />
-              <input
-                type="text"
-                value={form.lineResponseTime}
-                onChange={(e) =>
-                  setForm({ ...form, lineResponseTime: e.target.value })
-                }
-                placeholder="ส่วนใหญ่ตอบทันที หรือภายใน 1 ชั่วโมง"
-                className="w-full border border-[#080B11]/20 bg-white px-3 py-2 text-xs font-medium text-[#080B11] focus:border-[#080B11]"
-              />
-            </div>
-
-            <div className="border border-[#080B11]/15 bg-[#F4F4F0]/60 p-4 space-y-2.5">
-              <p className="font-mono text-xs font-bold text-[#475569]">
-                PRIORITY 02 · INSTAGRAM
-              </p>
-              <input
-                type="text"
-                value={form.igHandle}
-                onChange={(e) => setForm({ ...form, igHandle: e.target.value })}
-                placeholder="samosci.psu_official"
-                className="w-full border border-[#080B11]/20 bg-white px-3 py-2 text-sm font-semibold text-[#080B11] focus:border-[#080B11]"
-              />
-              <input
-                type="url"
-                value={form.igUrl}
-                onChange={(e) => setForm({ ...form, igUrl: e.target.value })}
-                placeholder="https://www.instagram.com/..."
-                className="w-full border border-[#080B11]/20 bg-white px-3 py-2 text-xs text-[#475569] focus:border-[#080B11] focus:text-[#080B11]"
-              />
-              <input
-                type="text"
-                value={form.igResponseTime}
-                onChange={(e) =>
-                  setForm({ ...form, igResponseTime: e.target.value })
-                }
-                placeholder="ภายใน 1 สัปดาห์"
-                className="w-full border border-[#080B11]/20 bg-white px-3 py-2 text-xs font-medium text-[#080B11] focus:border-[#080B11]"
-              />
-            </div>
-
-            <div className="border border-[#080B11]/15 bg-[#F4F4F0]/60 p-4 space-y-2.5">
-              <p className="font-mono text-xs font-bold text-[#475569]">
-                PRIORITY 03 · FACEBOOK
-              </p>
-              <input
-                type="text"
-                value={form.fbName}
-                onChange={(e) => setForm({ ...form, fbName: e.target.value })}
-                placeholder="SCIstudentPSU"
-                className="w-full border border-[#080B11]/20 bg-white px-3 py-2 text-sm font-semibold text-[#080B11] focus:border-[#080B11]"
-              />
-              <input
-                type="url"
-                value={form.fbUrl}
-                onChange={(e) => setForm({ ...form, fbUrl: e.target.value })}
-                placeholder="https://www.facebook.com/..."
-                className="w-full border border-[#080B11]/20 bg-white px-3 py-2 text-xs text-[#475569] focus:border-[#080B11] focus:text-[#080B11]"
-              />
-              <input
-                type="text"
-                value={form.fbResponseTime}
-                onChange={(e) =>
-                  setForm({ ...form, fbResponseTime: e.target.value })
-                }
-                placeholder="ภายใน 2 สัปดาห์"
-                className="w-full border border-[#080B11]/20 bg-white px-3 py-2 text-xs font-medium text-[#080B11] focus:border-[#080B11]"
-              />
-            </div>
-          </div>
-
-          {/* LINE Batches List */}
-          <div className="space-y-3">
-            <p className="font-display text-xs font-bold text-[#080B11]">
-              รายการรุ่น LINE (SCI PSU XX) · {form.lineBatches.length} รุ่น
+        {/* Global LINE / IG / FB settings */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <div className="border border-[#080B11]/10 border-t-2 border-t-[#FFE600] bg-[#F4F4F0]/45 p-4 space-y-2.5">
+            <p className="font-mono text-xs font-bold text-[#080B11]">
+              PRIORITY 01 · LINE
             </p>
-            {form.lineBatches.map((batch, idx) => (
-              <div
-                key={batch.id}
-                className="grid grid-cols-1 md:grid-cols-12 gap-3 border border-[#080B11]/15 bg-[#F4F4F0]/60 p-3.5 items-center"
-              >
-                <input
-                  type="text"
-                  value={batch.batchNumber}
-                  onChange={(e) =>
-                    updateBatch(idx, { batchNumber: e.target.value })
-                  }
-                  placeholder="รุ่น XX"
-                  className="md:col-span-1 border border-[#080B11]/20 bg-white px-2.5 py-2 text-xs font-mono font-semibold text-[#080B11] focus:border-[#080B11]"
-                />
-                <input
-                  type="text"
-                  value={batch.title}
-                  onChange={(e) => updateBatch(idx, { title: e.target.value })}
-                  placeholder="ชื่อปุ่ม (SCI PSU 59)"
-                  className="md:col-span-2 border border-[#080B11]/20 bg-white px-2.5 py-2 text-xs font-semibold text-[#080B11] focus:border-[#080B11]"
-                />
-                <input
-                  type="text"
-                  value={batch.lineId}
-                  onChange={(e) =>
-                    updateBatch(idx, { lineId: e.target.value })
-                  }
-                  placeholder="Line ID / ชื่อกลุ่ม"
-                  className="md:col-span-2 border border-[#080B11]/20 bg-white px-2.5 py-2 text-xs font-mono text-[#080B11] focus:border-[#080B11]"
-                />
-                <input
-                  type="url"
-                  value={batch.lineUrl}
-                  onChange={(e) =>
-                    updateBatch(idx, { lineUrl: e.target.value })
-                  }
-                  placeholder="ลิงก์ LINE (https://line.me/...)"
-                  className="md:col-span-3 border border-[#080B11]/20 bg-white px-2.5 py-2 text-xs text-[#475569] focus:border-[#080B11] focus:text-[#080B11]"
-                />
-                <input
-                  type="text"
-                  value={batch.description}
-                  onChange={(e) =>
-                    updateBatch(idx, { description: e.target.value })
-                  }
-                  placeholder="คำอธิบายสั้น ๆ"
-                  className="md:col-span-3 border border-[#080B11]/20 bg-white px-2.5 py-2 text-xs text-[#475569] focus:border-[#080B11] focus:text-[#080B11]"
-                />
-                <div className="md:col-span-1 flex justify-end">
-                  <button
-                    type="button"
-                    onClick={() => removeBatch(idx)}
-                    aria-label="ลบรุ่นนี้"
-                    className="flex h-9 w-9 items-center justify-center border border-rose-500/30 bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white transition-colors"
-                  >
-                    <Trash2 className="h-3.5 w-3.5" />
-                  </button>
-                </div>
-              </div>
-            ))}
+            <input
+              type="text"
+              value={form.lineTitle}
+              onChange={(e) => setForm({ ...form, lineTitle: e.target.value })}
+              placeholder="SCI PSU XX"
+              className="w-full border border-[#080B11]/15 bg-white px-3 py-2 text-sm font-semibold text-[#080B11] focus:border-[#080B11]"
+            />
+            <input
+              type="text"
+              value={form.lineSubtitle}
+              onChange={(e) =>
+                setForm({ ...form, lineSubtitle: e.target.value })
+              }
+              placeholder="XX คือรุ่นวิทยาศาสตร์ที่เข้าเรียน"
+              className="w-full border border-[#080B11]/15 bg-white px-3 py-2 text-xs text-[#475569] focus:border-[#080B11] focus:text-[#080B11]"
+            />
+            <input
+              type="text"
+              value={form.lineResponseTime}
+              onChange={(e) =>
+                setForm({ ...form, lineResponseTime: e.target.value })
+              }
+              placeholder="ส่วนใหญ่ตอบทันที หรือภายใน 1 ชั่วโมง"
+              className="w-full border border-[#080B11]/15 bg-white px-3 py-2 text-xs font-medium text-[#080B11] focus:border-[#080B11]"
+            />
           </div>
+
+          <div className="border border-[#080B11]/10 bg-[#F4F4F0]/45 p-4 space-y-2.5">
+            <p className="font-mono text-xs font-bold text-[#64748B]">
+              PRIORITY 02 · INSTAGRAM
+            </p>
+            <input
+              type="text"
+              value={form.igHandle}
+              onChange={(e) => setForm({ ...form, igHandle: e.target.value })}
+              placeholder="samosci.psu_official"
+              className="w-full border border-[#080B11]/15 bg-white px-3 py-2 text-sm font-semibold text-[#080B11] focus:border-[#080B11]"
+            />
+            <input
+              type="url"
+              value={form.igUrl}
+              onChange={(e) => setForm({ ...form, igUrl: e.target.value })}
+              placeholder="https://www.instagram.com/..."
+              className="w-full border border-[#080B11]/15 bg-white px-3 py-2 text-xs text-[#475569] focus:border-[#080B11] focus:text-[#080B11]"
+            />
+            <input
+              type="text"
+              value={form.igResponseTime}
+              onChange={(e) =>
+                setForm({ ...form, igResponseTime: e.target.value })
+              }
+              placeholder="ภายใน 1 สัปดาห์"
+              className="w-full border border-[#080B11]/15 bg-white px-3 py-2 text-xs font-medium text-[#080B11] focus:border-[#080B11]"
+            />
+          </div>
+
+          <div className="border border-[#080B11]/10 bg-[#F4F4F0]/45 p-4 space-y-2.5">
+            <p className="font-mono text-xs font-bold text-[#64748B]">
+              PRIORITY 03 · FACEBOOK
+            </p>
+            <input
+              type="text"
+              value={form.fbName}
+              onChange={(e) => setForm({ ...form, fbName: e.target.value })}
+              placeholder="SCIstudentPSU"
+              className="w-full border border-[#080B11]/15 bg-white px-3 py-2 text-sm font-semibold text-[#080B11] focus:border-[#080B11]"
+            />
+            <input
+              type="url"
+              value={form.fbUrl}
+              onChange={(e) => setForm({ ...form, fbUrl: e.target.value })}
+              placeholder="https://www.facebook.com/..."
+              className="w-full border border-[#080B11]/15 bg-white px-3 py-2 text-xs text-[#475569] focus:border-[#080B11] focus:text-[#080B11]"
+            />
+            <input
+              type="text"
+              value={form.fbResponseTime}
+              onChange={(e) =>
+                setForm({ ...form, fbResponseTime: e.target.value })
+              }
+              placeholder="ภายใน 2 สัปดาห์"
+              className="w-full border border-[#080B11]/15 bg-white px-3 py-2 text-xs font-medium text-[#080B11] focus:border-[#080B11]"
+            />
+          </div>
+        </div>
+
+        {/* LINE Batches List */}
+        <div className="space-y-3">
+          <p className="font-display text-xs font-semibold text-[#475569]">
+            รายการรุ่น LINE (SCI PSU XX) · {form.lineBatches.length} รุ่น
+          </p>
+          {form.lineBatches.map((batch, idx) => (
+            <div
+              key={batch.id}
+              className="grid grid-cols-1 md:grid-cols-12 gap-2.5 border border-[#080B11]/10 bg-[#F4F4F0]/45 p-3 items-center"
+            >
+              <input
+                type="text"
+                value={batch.batchNumber}
+                onChange={(e) =>
+                  updateBatch(idx, { batchNumber: e.target.value })
+                }
+                placeholder="รุ่น XX"
+                className="md:col-span-1 border border-[#080B11]/15 bg-white px-2.5 py-2 text-xs font-mono font-semibold text-[#080B11] focus:border-[#080B11]"
+              />
+              <input
+                type="text"
+                value={batch.title}
+                onChange={(e) => updateBatch(idx, { title: e.target.value })}
+                placeholder="ชื่อปุ่ม (SCI PSU 59)"
+                className="md:col-span-2 border border-[#080B11]/15 bg-white px-2.5 py-2 text-xs font-semibold text-[#080B11] focus:border-[#080B11]"
+              />
+              <input
+                type="text"
+                value={batch.lineId}
+                onChange={(e) => updateBatch(idx, { lineId: e.target.value })}
+                placeholder="Line ID / ชื่อกลุ่ม"
+                className="md:col-span-2 border border-[#080B11]/15 bg-white px-2.5 py-2 text-xs font-mono text-[#080B11] focus:border-[#080B11]"
+              />
+              <input
+                type="url"
+                value={batch.lineUrl}
+                onChange={(e) => updateBatch(idx, { lineUrl: e.target.value })}
+                placeholder="ลิงก์ LINE (https://line.me/...)"
+                className="md:col-span-3 border border-[#080B11]/15 bg-white px-2.5 py-2 text-xs text-[#475569] focus:border-[#080B11] focus:text-[#080B11]"
+              />
+              <input
+                type="text"
+                value={batch.description}
+                onChange={(e) =>
+                  updateBatch(idx, { description: e.target.value })
+                }
+                placeholder="คำอธิบายสั้น ๆ"
+                className="md:col-span-3 border border-[#080B11]/15 bg-white px-2.5 py-2 text-xs text-[#475569] focus:border-[#080B11] focus:text-[#080B11]"
+              />
+              <div className="md:col-span-1 flex justify-end">
+                <button
+                  type="button"
+                  onClick={() => removeBatch(idx)}
+                  aria-label="ลบรุ่นนี้"
+                  className="flex h-8 w-8 items-center justify-center text-[#64748B] hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </button>
+              </div>
+            </div>
+          ))}
         </div>
       </section>
 
       {/* Sticky Save Action Bar */}
       <div
-        className={`sticky bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 border p-3.5 transition-colors shadow-[0_12px_32px_rgba(8,11,17,0.18)] ${
+        className={`sticky bottom-4 z-20 flex flex-wrap items-center justify-between gap-3 border p-3.5 transition-colors shadow-sm ${
           hasUnsavedChanges
-            ? "border-[#080B11] bg-[#080B11] text-white"
-            : "border-[#080B11]/15 bg-white text-[#080B11]"
+            ? "border-[#080B11] bg-[#080B11] text-white shadow-lg"
+            : "border-[#080B11]/10 bg-white text-[#080B11]"
         }`}
       >
-        <div className="flex items-center gap-2.5">
+        <div>
           {hasUnsavedChanges ? (
             <span
               role="status"
@@ -557,19 +488,19 @@ export function SiteConfigTab({
               มีการแก้ไขที่ยังไม่บันทึก
             </span>
           ) : (
-            <span className="font-display text-xs text-[#475569]">
+            <span className="font-display text-xs text-[#64748B]">
               ข้อมูลตั้งค่าตรงกับฐานข้อมูลล่าสุด
             </span>
           )}
         </div>
 
-        <div className="flex flex-wrap items-center gap-2.5 ml-auto">
+        <div className="flex flex-wrap items-center gap-2 ml-auto">
           {hasUnsavedChanges && (
             <button
               type="button"
               disabled={saving}
               onClick={() => setForm(config)}
-              className="inline-flex items-center gap-1.5 border border-white/25 bg-white/10 px-4 py-2 font-display text-xs sm:text-sm font-semibold text-white hover:bg-white/20 disabled:opacity-50 transition-colors"
+              className="inline-flex items-center gap-1.5 border border-white/25 bg-white/10 px-4 py-2 font-display text-xs font-semibold text-white hover:bg-white/20 disabled:opacity-50 transition-colors"
             >
               <RotateCcw className="h-3.5 w-3.5" />
               <span>ยกเลิกการแก้ไข</span>

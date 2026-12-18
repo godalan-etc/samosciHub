@@ -458,20 +458,32 @@ export function MembersTab({
 
   return (
     <>
-      <div className="space-y-3">
-        {/* Unified Studio Toolbar */}
-        <div className="bg-white border border-[#080B11]/15 p-3 sm:p-4 space-y-3">
-          <div className="flex flex-wrap items-center justify-between gap-3">
+      <div>
+        {/* Single-Row Clean Toolbar */}
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div className="flex flex-wrap items-center gap-2 flex-1 min-w-0">
+            <div className="relative w-full sm:w-52 shrink-0">
+              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#64748B]" />
+              <input
+                type="search"
+                aria-label="ค้นหารายชื่อในทำเนียบ"
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                placeholder="ค้นหาชื่อ, ตำแหน่ง..."
+                className="w-full border border-[#080B11]/15 bg-white pl-9 pr-3 py-2 text-xs text-[#080B11] placeholder:text-slate-400 focus:border-[#080B11] transition-colors"
+              />
+            </div>
+
             <div
               role="group"
               aria-label="กรองตามกลุ่มในทำเนียบ"
-              className="inline-flex flex-wrap items-center gap-1.5"
+              className="inline-flex flex-wrap items-center gap-1"
             >
               {[
                 { id: "all" as const, label: "ทั้งหมด", count: members.length },
                 {
                   id: "committee" as const,
-                  label: "กรรมการสโมสรฯ",
+                  label: "กรรมการฯ",
                   count: committeeCount,
                 },
                 {
@@ -487,16 +499,16 @@ export function MembersTab({
                     type="button"
                     aria-pressed={active}
                     onClick={() => setListFilter(tab.id)}
-                    className={`inline-flex items-center gap-1.5 border px-3 py-1.5 font-display text-xs font-semibold transition-colors ${
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 font-display text-xs transition-colors ${
                       active
-                        ? "border-[#080B11] bg-[#080B11] text-[#FFE600]"
-                        : "border-[#080B11]/15 bg-[#F4F4F0]/70 text-[#475569] hover:border-[#080B11] hover:text-[#080B11]"
+                        ? "bg-[#080B11] text-white font-semibold"
+                        : "text-[#475569] hover:text-[#080B11] hover:bg-white/70 font-medium"
                     }`}
                   >
                     <span>{tab.label}</span>
                     <span
                       className={`font-mono text-[11px] tabular-nums ${
-                        active ? "text-[#FFE600]" : "text-[#475569]"
+                        active ? "text-[#FFE600]" : "text-[#64748B]"
                       }`}
                     >
                       {tab.count}
@@ -506,132 +518,109 @@ export function MembersTab({
               })}
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={handleExportCsv}
-                disabled={members.length === 0}
-                className="inline-flex items-center gap-1.5 border border-[#080B11]/20 bg-white px-3 py-1.5 font-display text-xs font-semibold text-[#080B11] hover:border-[#080B11] hover:bg-[#F4F4F0] disabled:opacity-45 transition-colors"
-              >
-                <Download className="h-3.5 w-3.5" />
-                <span>ส่งออก CSV</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={openCsvModal}
-                className="inline-flex items-center gap-1.5 border border-[#080B11]/20 bg-white px-3 py-1.5 font-display text-xs font-semibold text-[#080B11] hover:border-[#080B11] hover:bg-[#F4F4F0] transition-colors"
-              >
-                <Upload className="h-3.5 w-3.5" />
-                <span>นำเข้า CSV</span>
-              </button>
-
-              <button
-                type="button"
-                onClick={openCreateDrawer}
-                className="inline-flex items-center gap-1.5 bg-[#080B11] px-3.5 py-1.5 font-display text-xs font-semibold text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] transition-colors"
-              >
-                <Plus className="h-3.5 w-3.5" />
-                <span>เพิ่มรายชื่อ</span>
-              </button>
-            </div>
+            <select
+              aria-label="กรองตามฝ่าย"
+              value={departmentFilter}
+              onChange={(e) => setDepartmentFilter(e.target.value)}
+              className="w-full sm:w-44 border border-[#080B11]/15 bg-white px-2.5 py-2 font-display text-xs text-[#475569] focus:border-[#080B11] focus:text-[#080B11] transition-colors"
+            >
+              <option value="all">ทุกฝ่าย ({members.length})</option>
+              {departmentOptions.map((dept) => (
+                <option key={dept} value={dept}>
+                  {dept}
+                </option>
+              ))}
+            </select>
           </div>
 
-          <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 pt-2.5 border-t border-[#080B11]/10">
-            <div className="relative flex-1">
-              <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-[#475569]" />
-              <input
-                type="search"
-                aria-label="ค้นหารายชื่อในทำเนียบ"
-                value={searchQuery}
-                onChange={(e) => setSearchQuery(e.target.value)}
-                placeholder="ค้นหาชื่อ, ชื่อเล่น, ตำแหน่ง หรือฝ่าย..."
-                className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 pl-9 pr-3 py-2 text-xs text-[#080B11] placeholder:text-slate-500 focus:border-[#080B11] focus:bg-white transition-colors"
-              />
-            </div>
+          <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={handleExportCsv}
+              disabled={members.length === 0}
+              className="inline-flex items-center gap-1.5 px-3 py-2 font-display text-xs font-medium text-[#475569] hover:text-[#080B11] hover:bg-white disabled:opacity-40 transition-colors"
+            >
+              <Download className="h-3.5 w-3.5" />
+              <span>ส่งออก CSV</span>
+            </button>
 
-            <div className="flex items-center gap-2">
-              <select
-                aria-label="กรองตามฝ่าย"
-                value={departmentFilter}
-                onChange={(e) => setDepartmentFilter(e.target.value)}
-                className="w-full sm:w-52 border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3 py-2 font-display text-xs font-medium text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
-              >
-                <option value="all">ทุกฝ่าย ({members.length})</option>
-                {departmentOptions.map((dept) => (
-                  <option key={dept} value={dept}>
-                    {dept}
-                  </option>
-                ))}
-              </select>
+            <button
+              type="button"
+              onClick={openCsvModal}
+              className="inline-flex items-center gap-1.5 px-3 py-2 font-display text-xs font-medium text-[#475569] hover:text-[#080B11] hover:bg-white transition-colors"
+            >
+              <Upload className="h-3.5 w-3.5" />
+              <span>นำเข้า CSV</span>
+            </button>
 
-              <span className="shrink-0 font-mono text-[11px] tabular-nums text-[#475569] px-1">
-                {visibleMembers.length}/{members.length}
-              </span>
-            </div>
+            <button
+              type="button"
+              onClick={openCreateDrawer}
+              className="inline-flex items-center gap-1.5 bg-[#080B11] px-4 py-2 font-display text-xs font-semibold text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] transition-colors"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              <span>เพิ่มสมาชิก</span>
+            </button>
           </div>
         </div>
 
-        {/* Dark Contextual Bulk Action Bar */}
-        {selectedIds.size > 0 && (
-          <div className="bg-[#080B11] text-white px-4 py-2.5 border border-[#080B11] flex flex-wrap items-center justify-between gap-2.5">
-            <div className="flex items-center gap-2.5">
-              <span className="bg-[#FFE600] text-[#080B11] px-2 py-0.5 font-mono text-xs font-bold tabular-nums">
-                {selectedIds.size}
-              </span>
-              <span className="font-display text-xs font-semibold text-white">
-                เลือกแล้ว {selectedIds.size} รายการ
-              </span>
-            </div>
+        {/* Calm List Container */}
+        <div className="bg-white border border-[#080B11]/10">
+          {/* Top Select-All / Contextual Bulk Bar */}
+          {visibleMembers.length > 0 &&
+            (selectedIds.size > 0 ? (
+              <div className="bg-[#080B11] text-white px-5 py-2.5 flex flex-wrap items-center justify-between gap-2.5">
+                <div className="flex items-center gap-2.5">
+                  <span className="bg-[#FFE600] text-[#080B11] px-2 py-0.5 font-mono text-xs font-bold tabular-nums">
+                    {selectedIds.size}
+                  </span>
+                  <span className="font-display text-xs font-medium text-white">
+                    เลือกแล้ว {selectedIds.size} รายการ
+                  </span>
+                </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                disabled={bulkBusy}
-                onClick={() => void handleBulkMoveGroup("committee")}
-                className="border border-white/20 bg-white/10 px-2.5 py-1 font-display text-xs font-medium text-white hover:bg-[#FFE600] hover:text-[#080B11] hover:border-[#FFE600] disabled:opacity-50 transition-colors"
-              >
-                ย้ายไปกรรมการฯ
-              </button>
-              <button
-                type="button"
-                disabled={bulkBusy}
-                onClick={() => void handleBulkMoveGroup("subcommittee")}
-                className="border border-white/20 bg-white/10 px-2.5 py-1 font-display text-xs font-medium text-white hover:bg-white hover:text-[#080B11] disabled:opacity-50 transition-colors"
-              >
-                ย้ายไปอนุกรรมการ
-              </button>
-              <button
-                type="button"
-                disabled={bulkBusy}
-                onClick={() =>
-                  setDeleteTarget({
-                    mode: "bulk",
-                    count: selectedIds.size,
-                  })
-                }
-                className="border border-rose-500/40 bg-rose-500/20 px-2.5 py-1 font-display text-xs font-semibold text-rose-200 hover:bg-rose-600 hover:text-white disabled:opacity-50 transition-colors"
-              >
-                ลบที่เลือก
-              </button>
-              <button
-                type="button"
-                onClick={() => setSelectedIds(new Set())}
-                className="px-2 py-1 font-display text-xs text-white/70 hover:text-white"
-              >
-                ล้างการเลือก
-              </button>
-            </div>
-          </div>
-        )}
-
-        {/* Structured Studio Table */}
-        <div className="border border-[#080B11]/15 bg-white">
-          {visibleMembers.length > 0 && (
-            <>
-              {/* Mobile Select-All Bar */}
-              <div className="md:hidden px-3 py-2 border-b border-[#080B11]/15 bg-[#F4F4F0] flex items-center justify-between">
-                <label className="inline-flex items-center gap-2 cursor-pointer select-none font-display text-xs font-semibold text-[#080B11]">
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    disabled={bulkBusy}
+                    onClick={() => void handleBulkMoveGroup("committee")}
+                    className="border border-white/20 bg-white/10 px-2.5 py-1 font-display text-xs font-medium text-white hover:bg-[#FFE600] hover:text-[#080B11] hover:border-[#FFE600] disabled:opacity-50 transition-colors"
+                  >
+                    ย้ายไปกรรมการฯ
+                  </button>
+                  <button
+                    type="button"
+                    disabled={bulkBusy}
+                    onClick={() => void handleBulkMoveGroup("subcommittee")}
+                    className="border border-white/20 bg-white/10 px-2.5 py-1 font-display text-xs font-medium text-white hover:bg-white hover:text-[#080B11] disabled:opacity-50 transition-colors"
+                  >
+                    ย้ายไปอนุกรรมการ
+                  </button>
+                  <button
+                    type="button"
+                    disabled={bulkBusy}
+                    onClick={() =>
+                      setDeleteTarget({
+                        mode: "bulk",
+                        count: selectedIds.size,
+                      })
+                    }
+                    className="border border-rose-500/40 bg-rose-500/20 px-2.5 py-1 font-display text-xs font-semibold text-rose-200 hover:bg-rose-600 hover:text-white disabled:opacity-50 transition-colors"
+                  >
+                    ลบที่เลือก
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setSelectedIds(new Set())}
+                    className="px-2 py-1 font-display text-xs text-white/70 hover:text-white"
+                  >
+                    ล้าง
+                  </button>
+                </div>
+              </div>
+            ) : (
+              <div className="px-5 py-2.5 border-b border-[#080B11]/[0.08] bg-[#F4F4F0]/40 flex items-center justify-between gap-2">
+                <label className="inline-flex items-center gap-2.5 cursor-pointer select-none font-display text-xs font-medium text-[#475569]">
                   <input
                     type="checkbox"
                     checked={
@@ -655,47 +644,16 @@ export function MembersTab({
                     }}
                     className="h-4 w-4 accent-[#080B11]"
                   />
-                  <span>เลือกทั้งหมด ({visibleMembers.length})</span>
+                  <span>เลือกทั้งหมดในหน้านี้ ({visibleMembers.length} คน)</span>
                 </label>
-              </div>
 
-              {/* Desktop Table Header */}
-              <div className="hidden md:grid md:grid-cols-[36px_minmax(0,2.2fr)_minmax(0,1.4fr)_minmax(0,1.1fr)_124px] items-center gap-3 bg-[#F4F4F0] border-b border-[#080B11]/15 px-3 py-2 text-[11px] font-display font-semibold text-[#080B11]/65">
-                <div className="flex items-center justify-center">
-                  <input
-                    type="checkbox"
-                    aria-label="เลือกทั้งหมดในหน้านี้"
-                    checked={
-                      visibleMembers.length > 0 &&
-                      visibleMembers.every((m) => selectedIds.has(m.id))
-                    }
-                    onChange={(e) => {
-                      if (e.target.checked) {
-                        setSelectedIds((prev) => {
-                          const next = new Set(prev);
-                          visibleMembers.forEach((m) => next.add(m.id));
-                          return next;
-                        });
-                      } else {
-                        setSelectedIds((prev) => {
-                          const next = new Set(prev);
-                          visibleMembers.forEach((m) => next.delete(m.id));
-                          return next;
-                        });
-                      }
-                    }}
-                    className="h-4 w-4 accent-[#080B11] cursor-pointer"
-                  />
-                </div>
-                <div>สมาชิก</div>
-                <div>ตำแหน่งและฝ่าย</div>
-                <div>กลุ่มทำเนียบ</div>
-                <div className="text-right pr-1">จัดการ</div>
+                <span className="font-mono text-[11px] tabular-nums text-[#64748B]">
+                  {visibleMembers.length}/{members.length}
+                </span>
               </div>
-            </>
-          )}
+            ))}
 
-          {/* Rows */}
+          {/* Spacious 3-Zone Clean Rows */}
           {visibleMembers.length === 0 ? (
             <div className="p-12 text-center space-y-3">
               <Users className="mx-auto h-8 w-8 text-slate-400" />
@@ -704,7 +662,7 @@ export function MembersTab({
               </p>
             </div>
           ) : (
-            <div className="divide-y divide-[#080B11]/10">
+            <div className="divide-y divide-[#080B11]/[0.08]">
               {visibleMembers.map((mem, visibleIdx) => {
                 const isSub = mem.group === "subcommittee";
                 const isSvg = mem.imageUrl.toLowerCase().endsWith(".svg");
@@ -714,33 +672,22 @@ export function MembersTab({
                 return (
                   <div
                     key={mem.id}
-                    className={`grid grid-cols-1 md:grid-cols-[36px_minmax(0,2.2fr)_minmax(0,1.4fr)_minmax(0,1.1fr)_124px] items-start md:items-center gap-3 py-2.5 px-3 transition-colors ${
+                    className={`px-5 py-3.5 flex flex-col md:flex-row md:items-center justify-between gap-3 transition-colors ${
                       isEditing || isChecked
                         ? "bg-[#FFE600]/10"
-                        : "hover:bg-[#FFE600]/5"
+                        : "hover:bg-[#F4F4F0]/45"
                     }`}
                   >
-                    {/* Col 1: Checkbox + Mobile Inline Identity */}
-                    <div className="hidden md:flex items-center justify-center">
+                    {/* Left Zone: Checkbox + Portrait + Clickable Name & Details */}
+                    <div className="flex items-center gap-3.5 min-w-0 flex-1">
                       <input
                         type="checkbox"
                         checked={isChecked}
                         onChange={() => toggleSelectId(mem.id)}
                         aria-label={`เลือก ${mem.name}`}
-                        className="h-4 w-4 accent-[#080B11] cursor-pointer"
+                        className="h-4 w-4 shrink-0 accent-[#080B11] cursor-pointer"
                       />
-                    </div>
-
-                    {/* Col 2: Member Avatar + Name */}
-                    <div className="flex items-center gap-3 min-w-0">
-                      <input
-                        type="checkbox"
-                        checked={isChecked}
-                        onChange={() => toggleSelectId(mem.id)}
-                        aria-label={`เลือก ${mem.name}`}
-                        className="md:hidden h-4 w-4 shrink-0 accent-[#080B11] cursor-pointer"
-                      />
-                      <div className="h-11 w-9 shrink-0 border border-[#080B11]/15 bg-[#080B11] overflow-hidden flex items-center justify-center">
+                      <div className="h-11 w-9 shrink-0 border border-[#080B11]/10 bg-[#080B11] overflow-hidden flex items-center justify-center">
                         <img
                           src={mem.imageUrl}
                           alt={mem.name}
@@ -751,81 +698,80 @@ export function MembersTab({
                           }`}
                         />
                       </div>
-                      <div className="min-w-0">
-                        <h3 className="font-display text-sm font-bold text-[#080B11] truncate">
+                      <div className="min-w-0 flex-1 space-y-0.5">
+                        <button
+                          type="button"
+                          onClick={() => startEdit(mem)}
+                          className="font-display text-sm sm:text-[15px] font-semibold text-[#080B11] hover:underline text-left block truncate max-w-full"
+                        >
                           {mem.name} {mem.nickname ? `(${mem.nickname})` : ""}
-                        </h3>
-                        <p className="text-xs text-[#475569] truncate">
-                          {mem.yearAndMajor || "—"}
+                        </button>
+                        <p className="text-xs text-[#64748B] truncate">
+                          {mem.role}
+                          {mem.yearAndMajor ? ` · ${mem.yearAndMajor}` : ""}
                         </p>
                       </div>
                     </div>
 
-                    {/* Col 3: Role + Department */}
-                    <div className="min-w-0 pl-7 md:pl-0">
-                      <p className="font-display text-xs font-semibold text-[#080B11] truncate">
-                        {mem.role}
-                      </p>
-                      <span className="mt-0.5 inline-block border border-[#080B11]/15 bg-[#F4F4F0] px-1.5 py-0.5 text-[11px] font-medium text-[#475569] truncate max-w-full">
-                        {mem.department}
-                      </span>
-                    </div>
+                    {/* Right Zone: Subtle Group/Department Tags + Ghost Icons */}
+                    <div className="flex flex-wrap items-center justify-between md:justify-end gap-3 pl-7 md:pl-0 shrink-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <span
+                          className={`px-2 py-0.5 font-display text-[11px] font-semibold ${
+                            isSub
+                              ? "bg-[#F4F4F0] text-[#475569]"
+                              : "bg-[#FFE600]/65 text-[#080B11]"
+                          }`}
+                        >
+                          {isSub ? "อนุกรรมการ" : "กรรมการสโมสรฯ"}
+                        </span>
+                        <span className="text-xs text-[#64748B]">
+                          {mem.department}
+                        </span>
+                      </div>
 
-                    {/* Col 4: Group Badge */}
-                    <div className="pl-7 md:pl-0">
-                      <span
-                        className={`inline-block px-2 py-0.5 font-display text-[11px] font-bold ${
-                          isSub
-                            ? "bg-[#080B11] text-white"
-                            : "bg-[#FFE600] text-[#080B11] border border-[#080B11]/20"
-                        }`}
-                      >
-                        {isSub ? "อนุกรรมการ" : "กรรมการสโมสรฯ"}
-                      </span>
-                    </div>
-
-                    {/* Col 5: Actions */}
-                    <div className="flex items-center justify-end gap-1 shrink-0 w-full md:w-auto">
-                      <button
-                        type="button"
-                        disabled={visibleIdx <= 0}
-                        onClick={() => handleMove(visibleIdx, -1)}
-                        aria-label="เลื่อนขึ้น"
-                        className="flex h-7 w-7 items-center justify-center border border-[#080B11]/15 bg-white text-[#080B11] hover:border-[#080B11] hover:bg-[#F4F4F0] disabled:opacity-30 transition-colors"
-                      >
-                        <ArrowUp className="h-3.5 w-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        disabled={visibleIdx >= visibleMembers.length - 1}
-                        onClick={() => handleMove(visibleIdx, 1)}
-                        aria-label="เลื่อนลง"
-                        className="flex h-7 w-7 items-center justify-center border border-[#080B11]/15 bg-white text-[#080B11] hover:border-[#080B11] hover:bg-[#F4F4F0] disabled:opacity-30 transition-colors"
-                      >
-                        <ArrowDown className="h-3.5 w-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => startEdit(mem)}
-                        aria-label="แก้ไข"
-                        className="flex h-7 w-7 items-center justify-center border border-[#080B11] bg-[#FFE600] text-[#080B11] hover:bg-[#080B11] hover:text-[#FFE600] transition-colors"
-                      >
-                        <Pencil className="h-3.5 w-3.5" />
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setDeleteTarget({
-                            mode: "single",
-                            id: mem.id,
-                            name: mem.name,
-                          })
-                        }
-                        aria-label="ลบ"
-                        className="flex h-7 w-7 items-center justify-center border border-rose-500/30 bg-rose-50 text-rose-700 hover:bg-rose-600 hover:text-white transition-colors"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                      </button>
+                      <div className="flex items-center gap-0.5">
+                        <button
+                          type="button"
+                          disabled={visibleIdx <= 0}
+                          onClick={() => handleMove(visibleIdx, -1)}
+                          aria-label="เลื่อนขึ้น"
+                          className="flex h-8 w-8 items-center justify-center text-[#64748B] hover:text-[#080B11] hover:bg-[#080B11]/5 disabled:opacity-25 transition-colors"
+                        >
+                          <ArrowUp className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={visibleIdx >= visibleMembers.length - 1}
+                          onClick={() => handleMove(visibleIdx, 1)}
+                          aria-label="เลื่อนลง"
+                          className="flex h-8 w-8 items-center justify-center text-[#64748B] hover:text-[#080B11] hover:bg-[#080B11]/5 disabled:opacity-25 transition-colors"
+                        >
+                          <ArrowDown className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => startEdit(mem)}
+                          aria-label="แก้ไข"
+                          className="flex h-8 w-8 items-center justify-center text-[#64748B] hover:text-[#080B11] hover:bg-[#080B11]/5 transition-colors"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setDeleteTarget({
+                              mode: "single",
+                              id: mem.id,
+                              name: mem.name,
+                            })
+                          }
+                          aria-label="ลบ"
+                          className="flex h-8 w-8 items-center justify-center text-[#64748B] hover:text-rose-600 hover:bg-rose-50 transition-colors"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                        </button>
+                      </div>
                     </div>
                   </div>
                 );
@@ -835,7 +781,7 @@ export function MembersTab({
         </div>
       </div>
 
-      {/* Right Slide-Over Form Drawer */}
+      {/* Right Slide-Over Form Drawer (Calm White Header) */}
       {drawerOpen && (
         <div
           role="dialog"
@@ -846,19 +792,19 @@ export function MembersTab({
           onClick={(e) => {
             if (e.target === e.currentTarget) closeDrawer();
           }}
-          className="fixed inset-0 z-50 flex justify-end bg-[#080B11]/45 backdrop-blur-[2px] animate-modal-backdrop"
+          className="fixed inset-0 z-50 flex justify-end bg-[#080B11]/40 backdrop-blur-[2px] animate-modal-backdrop"
         >
-          <div className="w-full max-w-xl bg-white border-l border-[#080B11]/15 h-full flex flex-col shadow-2xl">
+          <div className="w-full max-w-xl bg-white border-l border-[#080B11]/10 h-full flex flex-col shadow-2xl">
             <form onSubmit={handleSubmit} className="flex flex-col h-full">
-              {/* Dark Sticky Drawer Header */}
-              <div className="px-6 py-4 bg-[#080B11] text-white border-b border-white/10 flex items-center justify-between gap-3 shrink-0">
+              {/* Calm White Drawer Header */}
+              <div className="px-6 py-5 bg-white border-b border-[#080B11]/10 flex items-center justify-between gap-3 shrink-0">
                 <div>
-                  <h3 className="font-display text-base sm:text-lg font-bold text-white">
+                  <h3 className="font-display text-base sm:text-lg font-bold text-[#080B11]">
                     {editingId
                       ? "แก้ไขข้อมูลสมาชิก"
                       : "เพิ่มรายชื่อในทำเนียบสโมสร"}
                   </h3>
-                  <p className="text-xs text-white/70">
+                  <p className="mt-0.5 text-xs text-[#64748B]">
                     ระบุกลุ่มทำเนียบ ตำแหน่ง หน้าที่ความรับผิดชอบ และช่องทางติดต่อ
                   </p>
                 </div>
@@ -867,7 +813,7 @@ export function MembersTab({
                   type="button"
                   onClick={closeDrawer}
                   aria-label="ปิดหน้าต่าง"
-                  className="flex h-9 w-9 items-center justify-center border border-white/15 bg-white/10 text-white hover:bg-[#FFE600] hover:text-[#080B11] hover:border-[#FFE600] transition-colors"
+                  className="flex h-8 w-8 items-center justify-center text-[#64748B] hover:text-[#080B11] hover:bg-[#F4F4F0] transition-colors"
                 >
                   <X className="h-4 w-4" />
                 </button>
@@ -875,16 +821,10 @@ export function MembersTab({
 
               {/* Drawer Scrollable Body */}
               <div className="flex-1 overflow-y-auto p-6 space-y-6">
-                {/* Section 01 */}
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2 border-b border-[#080B11]/10 pb-2">
-                    <span className="bg-[#080B11] text-[#FFE600] px-1.5 py-0.5 font-mono text-[10px] font-bold">
-                      01
-                    </span>
-                    <span className="font-display text-xs font-bold text-[#080B11]">
-                      ข้อมูลพื้นฐาน
-                    </span>
-                  </div>
+                <div className="space-y-3.5">
+                  <p className="font-display text-xs font-semibold text-[#64748B] border-b border-[#080B11]/[0.08] pb-2">
+                    ข้อมูลพื้นฐาน
+                  </p>
 
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div className="sm:col-span-2">
@@ -899,7 +839,7 @@ export function MembersTab({
                           setForm({ ...form, name: e.target.value })
                         }
                         placeholder="เช่น ธนกฤต ศรีสุวรรณ"
-                        className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+                        className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
                       />
                     </div>
 
@@ -914,7 +854,7 @@ export function MembersTab({
                           setForm({ ...form, nickname: e.target.value })
                         }
                         placeholder="เช่น ภูมิ"
-                        className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+                        className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
                       />
                     </div>
                   </div>
@@ -930,21 +870,15 @@ export function MembersTab({
                         setForm({ ...form, yearAndMajor: e.target.value })
                       }
                       placeholder="เช่น ชั้นปีที่ 3 · วิทยาการคอมพิวเตอร์"
-                      className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+                      className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
                     />
                   </div>
                 </div>
 
-                {/* Section 02 */}
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2 border-b border-[#080B11]/10 pb-2">
-                    <span className="bg-[#080B11] text-[#FFE600] px-1.5 py-0.5 font-mono text-[10px] font-bold">
-                      02
-                    </span>
-                    <span className="font-display text-xs font-bold text-[#080B11]">
-                      ตำแหน่งและฝ่าย
-                    </span>
-                  </div>
+                <div className="space-y-3.5">
+                  <p className="font-display text-xs font-semibold text-[#64748B] border-b border-[#080B11]/[0.08] pb-2">
+                    ตำแหน่งและฝ่าย
+                  </p>
 
                   <div>
                     <label className="block font-display text-xs font-semibold text-[#080B11] mb-1.5">
@@ -957,7 +891,7 @@ export function MembersTab({
                         className={`border px-3 py-2 font-display text-xs font-bold transition-colors ${
                           form.group === "committee"
                             ? "border-[#080B11] bg-[#FFE600] text-[#080B11]"
-                            : "border-[#080B11]/15 bg-[#F4F4F0]/60 text-[#475569] hover:border-[#080B11] hover:text-[#080B11]"
+                            : "border-[#080B11]/15 bg-[#F4F4F0]/50 text-[#475569] hover:border-[#080B11] hover:text-[#080B11]"
                         }`}
                       >
                         กรรมการสโมสรฯ
@@ -970,7 +904,7 @@ export function MembersTab({
                         className={`border px-3 py-2 font-display text-xs font-bold transition-colors ${
                           form.group === "subcommittee"
                             ? "border-[#080B11] bg-[#080B11] text-[#FFE600]"
-                            : "border-[#080B11]/15 bg-[#F4F4F0]/60 text-[#475569] hover:border-[#080B11] hover:text-[#080B11]"
+                            : "border-[#080B11]/15 bg-[#F4F4F0]/50 text-[#475569] hover:border-[#080B11] hover:text-[#080B11]"
                         }`}
                       >
                         อนุกรรมการ
@@ -991,7 +925,7 @@ export function MembersTab({
                           setForm({ ...form, role: e.target.value })
                         }
                         placeholder="เช่น นายกสโมสรนักศึกษา"
-                        className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+                        className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
                       />
                     </div>
 
@@ -1006,7 +940,7 @@ export function MembersTab({
                         onChange={(e) =>
                           setForm({ ...form, department: e.target.value })
                         }
-                        className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+                        className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
                       />
                       <datalist id="member-departments">
                         {DEPARTMENT_SUGGESTIONS.map((d) => (
@@ -1017,16 +951,10 @@ export function MembersTab({
                   </div>
                 </div>
 
-                {/* Section 03 */}
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2 border-b border-[#080B11]/10 pb-2">
-                    <span className="bg-[#080B11] text-[#FFE600] px-1.5 py-0.5 font-mono text-[10px] font-bold">
-                      03
-                    </span>
-                    <span className="font-display text-xs font-bold text-[#080B11]">
-                      รูปภาพและข้อมูลเพิ่มเติม
-                    </span>
-                  </div>
+                <div className="space-y-3.5">
+                  <p className="font-display text-xs font-semibold text-[#64748B] border-b border-[#080B11]/[0.08] pb-2">
+                    รูปภาพและข้อมูลเพิ่มเติม
+                  </p>
 
                   <ImageField
                     label="รูปภาพประจำตัว (แสดงในหน้าเว็บและป๊อปอัป)"
@@ -1045,7 +973,7 @@ export function MembersTab({
                       onChange={(e) =>
                         setForm({ ...form, bio: e.target.value })
                       }
-                      className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+                      className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
                     />
                   </div>
 
@@ -1059,21 +987,15 @@ export function MembersTab({
                       onChange={(e) =>
                         setForm({ ...form, quote: e.target.value })
                       }
-                      className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+                      className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 px-3.5 py-2.5 text-sm text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
                     />
                   </div>
                 </div>
 
-                {/* Section 04 */}
-                <div className="space-y-3">
-                  <div className="flex items-center gap-2 border-b border-[#080B11]/10 pb-2">
-                    <span className="bg-[#080B11] text-[#FFE600] px-1.5 py-0.5 font-mono text-[10px] font-bold">
-                      04
-                    </span>
-                    <span className="font-display text-xs font-bold text-[#080B11]">
-                      ช่องทางติดต่อ
-                    </span>
-                  </div>
+                <div className="space-y-3.5">
+                  <p className="font-display text-xs font-semibold text-[#64748B] border-b border-[#080B11]/[0.08] pb-2">
+                    ช่องทางติดต่อส่วนตัว
+                  </p>
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <input
                       type="text"
@@ -1085,7 +1007,7 @@ export function MembersTab({
                         })
                       }
                       placeholder="LINE ID"
-                      className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2 text-xs text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+                      className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 px-3.5 py-2 text-xs text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
                     />
                     <input
                       type="text"
@@ -1100,7 +1022,7 @@ export function MembersTab({
                         })
                       }
                       placeholder="Instagram (เช่น @name หรือ URL)"
-                      className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2 text-xs text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+                      className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 px-3.5 py-2 text-xs text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
                     />
                     <input
                       type="text"
@@ -1115,7 +1037,7 @@ export function MembersTab({
                         })
                       }
                       placeholder="Facebook (URL หรือชื่อ)"
-                      className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2 text-xs text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+                      className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 px-3.5 py-2 text-xs text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
                     />
                     <input
                       type="email"
@@ -1127,25 +1049,25 @@ export function MembersTab({
                         })
                       }
                       placeholder="Email (เช่น name@psu.ac.th)"
-                      className="w-full border border-[#080B11]/20 bg-[#F4F4F0]/60 px-3.5 py-2 text-xs text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
+                      className="w-full border border-[#080B11]/15 bg-[#F4F4F0]/50 px-3.5 py-2 text-xs text-[#080B11] focus:border-[#080B11] focus:bg-white transition-colors"
                     />
                   </div>
                 </div>
               </div>
 
               {/* Drawer Sticky White Footer */}
-              <div className="px-6 py-4 border-t border-[#080B11]/15 bg-white flex items-center justify-end gap-2.5 shrink-0">
+              <div className="px-6 py-4 border-t border-[#080B11]/10 bg-white flex items-center justify-end gap-2.5 shrink-0">
                 <button
                   type="button"
                   onClick={closeDrawer}
-                  className="border border-[#080B11]/20 bg-white px-4 py-2.5 font-display text-xs sm:text-sm font-medium text-[#080B11] hover:border-[#080B11] transition-colors"
+                  className="border border-[#080B11]/15 bg-white px-4 py-2 font-display text-xs sm:text-sm font-medium text-[#475569] hover:border-[#080B11] hover:text-[#080B11] transition-colors"
                 >
                   ยกเลิก
                 </button>
                 <button
                   type="submit"
                   disabled={saving}
-                  className="inline-flex items-center justify-center gap-2 bg-[#080B11] px-5 py-2.5 font-display text-xs sm:text-sm font-semibold text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] disabled:opacity-50 transition-colors"
+                  className="inline-flex items-center justify-center gap-2 bg-[#080B11] px-5 py-2 font-display text-xs sm:text-sm font-semibold text-[#FFE600] hover:bg-[#FFE600] hover:text-[#080B11] disabled:opacity-50 transition-colors"
                 >
                   {saving ? (
                     <Loader2 className="h-4 w-4 animate-spin" />
