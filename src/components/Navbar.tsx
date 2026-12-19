@@ -337,10 +337,10 @@ export function Navbar({
                   type="button"
                   onClick={onOpenCommand}
                   aria-label="ค้นหาบริการหรือสมาชิก (Ctrl+K)"
-                  className="hidden md:inline-flex items-center gap-2 border border-[#080B11]/15 bg-white px-2.5 py-1.5 text-xs font-mono text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:text-[var(--ink-primary)] transition-colors duration-150"
+                  className="hidden md:inline-flex min-h-[36px] items-center gap-2 border border-[#080B11]/20 bg-white px-3 py-1.5 text-xs font-mono text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:text-[var(--ink-primary)] transition-colors duration-150"
                 >
                   <Search className="h-3.5 w-3.5" />
-                  <span>⌘K</span>
+                  <span>Ctrl+K</span>
                 </button>
                 <button
                   type="button"
@@ -478,31 +478,49 @@ export function Navbar({
 
       {/* Mobile Navigation Drawer */}
       {mobileOpen && (
-        <div
-          id="mobile-nav-drawer"
-          className="md:hidden border-t border-[var(--border-light)] bg-white"
-        >
-          <div className="px-5 py-4 space-y-1.5">
-            {navLinks.map((item) => {
-              const isActive = item.id === activeSectionId;
-              return (
-                <a
-                  key={item.href}
-                  href={item.href}
-                  aria-current={isActive ? "location" : undefined}
-                  onClick={(e) => handleNavClick(e, item.href)}
-                  className={`flex items-center justify-between px-3 py-2.5 font-display text-sm transition-colors duration-150 ${
-                    isActive
-                      ? "bg-[var(--accent)] text-[var(--ink-primary)] font-semibold"
-                      : "text-[var(--ink-primary)] hover:bg-[var(--bg-paper)]"
-                  }`}
-                >
-                  <span>{item.label}</span>
-                </a>
-              );
-            })}
+        <>
+          <div
+            aria-hidden="true"
+            onClick={() => setMobileOpen(false)}
+            className="fixed inset-0 top-16 z-30 bg-[#080B11]/40 md:hidden"
+          />
+          <div
+            id="mobile-nav-drawer"
+            className="relative z-40 md:hidden border-t border-[var(--border-light)] bg-white"
+          >
+            <div className="px-5 py-4 space-y-1.5">
+              {navLinks.map((item, idx) => {
+                const isActive = item.id === activeSectionId;
+                return (
+                  <a
+                    key={item.href}
+                    href={item.href}
+                    aria-current={isActive ? "location" : undefined}
+                    onClick={(e) => handleNavClick(e, item.href)}
+                    className={`flex min-h-[44px] items-center justify-between px-3 py-2.5 font-display text-sm transition-colors duration-150 ${
+                      isActive
+                        ? "bg-[var(--accent)] text-[var(--ink-primary)] font-semibold"
+                        : "text-[var(--ink-primary)] hover:bg-[var(--bg-paper)]"
+                    }`}
+                  >
+                    <span className="flex items-center gap-2.5">
+                      <span
+                        className={`font-mono text-[11px] font-bold ${
+                          isActive
+                            ? "text-[var(--ink-primary)]"
+                            : "text-[var(--ink-secondary)]"
+                        }`}
+                      >
+                        {String(idx + 1).padStart(2, "0")}
+                      </span>
+                      <span>{item.label}</span>
+                    </span>
+                  </a>
+                );
+              })}
+            </div>
           </div>
-        </div>
+        </>
       )}
     </header>
   );

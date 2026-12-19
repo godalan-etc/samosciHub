@@ -11,9 +11,10 @@ import {
   MessageCircle,
   Share2,
   ShieldCheck,
+  X,
   Zap,
 } from "lucide-react";
-import { KineticHeading, RollUpText } from "@/components/MotionPrimitives";
+import { KineticHeading } from "@/components/MotionPrimitives";
 import { ScrollReveal } from "@/components/ScrollReveal";
 import { triggerSparkBurst } from "@/lib/spark-burst";
 import { SiteConfig } from "@/types/hub";
@@ -29,39 +30,6 @@ export function ContactSection({ config }: ContactSectionProps) {
   const [customBatchXX, setCustomBatchXX] = useState<string>("");
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const copyTimerRef = useRef<number | null>(null);
-  const sectionRef = useRef<HTMLElement | null>(null);
-  const watermarkRef = useRef<HTMLDivElement | null>(null);
-
-  useEffect(() => {
-    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    let rafId = 0;
-
-    const updateParallax = () => {
-      const sectionEl = sectionRef.current;
-      const targetEl = watermarkRef.current;
-      if (sectionEl && targetEl) {
-        const rect = sectionEl.getBoundingClientRect();
-        const vh = window.innerHeight || 1;
-        const centerOffset = rect.top + rect.height / 2 - vh / 2;
-        const norm = Math.max(-1, Math.min(1, centerOffset / vh));
-        targetEl.style.transform = `translate3d(${(norm * -36).toFixed(1)}px, ${(norm * 24).toFixed(1)}px, 0)`;
-      }
-      rafId = 0;
-    };
-
-    const onScroll = () => {
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(updateParallax);
-      }
-    };
-
-    updateParallax();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => {
-      window.removeEventListener("scroll", onScroll);
-      if (rafId) window.cancelAnimationFrame(rafId);
-    };
-  }, []);
 
   useEffect(() => {
     return () => {
@@ -132,20 +100,10 @@ export function ContactSection({ config }: ContactSectionProps) {
 
   return (
     <footer
-      ref={sectionRef}
       id="contact"
       aria-label="ช่องทางติดต่อสโมสรนักศึกษาและส่วนท้ายเว็บไซต์"
       className="scroll-mt-16 relative overflow-hidden w-full bg-[var(--bg-paper)] bg-architectural-grid text-[var(--ink-primary)] border-t border-[var(--border-light)]"
     >
-      {/* Scroll-Parallax Architectural Typography Watermark */}
-      <div
-        ref={watermarkRef}
-        aria-hidden="true"
-        className="pointer-events-none select-none absolute top-14 -right-8 font-display text-[5.5rem] sm:text-[9rem] lg:text-[12rem] font-bold tracking-[-0.04em] leading-none text-[#080B11]/[0.035] whitespace-nowrap will-change-transform"
-      >
-        SAMO SCI 69
-      </div>
-
       {/* Light Architectural Contact Finale */}
       <div className="relative z-10 mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 pt-20 sm:pt-24 pb-16 sm:pb-20 space-y-8">
         <ScrollReveal className="max-w-2xl space-y-2.5">
@@ -160,90 +118,108 @@ export function ContactSection({ config }: ContactSectionProps) {
           </p>
         </ScrollReveal>
 
-        {/* Stacked Contact Hierarchy: Primary LINE Card + 2-Column Social Row */}
+        {/* 7:5 Editorial Contact Bento: Primary Dark LINE Card + Stacked IG & FB Cards */}
         <ScrollReveal variant="shutter" delayMs={80}>
-          <div className="select-text">
-            {/* 1. Primary Channel — LINE : SCI PSU XX */}
-            <div className="border border-[var(--border-light)] border-t-[3px] border-t-[var(--accent)] bg-[var(--bg-card)] p-6 sm:p-8 space-y-6">
-              {/* Row 1: Header + Response SLA */}
-              <div className="flex flex-wrap items-start justify-between gap-4">
-                <div className="flex items-start gap-3.5 min-w-0">
-                  <div className="flex h-10 w-10 shrink-0 items-center justify-center bg-[var(--bg-ink)] text-[var(--accent)]">
-                    <MessageCircle className="h-5 w-5" />
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch select-text">
+            {/* 1. Primary Channel (Left 7 cols) — Dark LINE : SCI PSU XX Card */}
+            <div className="lg:col-span-7 border border-[var(--bg-ink)] border-t-[3px] border-t-[var(--accent)] bg-[var(--bg-ink)] text-white p-6 sm:p-8 flex flex-col justify-between gap-6">
+              <div className="space-y-6">
+                {/* Row 1: Header + Response SLA */}
+                <div className="flex flex-wrap items-start justify-between gap-4">
+                  <div className="flex items-start gap-3.5 min-w-0">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center bg-[var(--accent)] text-[var(--ink-primary)]">
+                      <MessageCircle className="h-5 w-5" />
+                    </div>
+                    <div className="min-w-0">
+                      <h3 className="font-display text-xl sm:text-2xl font-bold text-white">
+                        LINE : {config.lineTitle}
+                      </h3>
+                      <p className="mt-0.5 text-xs sm:text-sm text-slate-300">
+                        {config.lineSubtitle}
+                      </p>
+                    </div>
                   </div>
-                  <div className="min-w-0">
-                    <h3 className="font-display text-xl sm:text-2xl font-bold text-[var(--ink-primary)]">
-                      LINE : {config.lineTitle}
-                    </h3>
-                    <p className="mt-0.5 text-xs sm:text-sm text-[var(--ink-secondary)]">
-                      {config.lineSubtitle}
-                    </p>
-                  </div>
+
+                  <span className="inline-flex shrink-0 items-center gap-1.5 bg-[var(--accent)] px-3 py-1 font-display text-xs font-semibold text-[var(--ink-primary)]">
+                    <Zap className="h-3.5 w-3.5" />
+                    <span>{config.lineResponseTime}</span>
+                  </span>
                 </div>
 
-                <span className="inline-flex shrink-0 items-center gap-1.5 bg-[var(--accent)] px-3 py-1 font-display text-xs font-semibold text-[var(--ink-primary)]">
-                  <Zap className="h-3.5 w-3.5" />
-                  <span>{config.lineResponseTime}</span>
-                </span>
-              </div>
+                {/* Row 2: Batch Picker Chips + Custom XX Input */}
+                <div
+                  role="group"
+                  aria-label="เลือกรุ่นวิทยาศาสตร์ที่เข้าเรียน"
+                  className="flex flex-wrap items-center gap-2"
+                >
+                  {config.lineBatches.map((batch) => {
+                    const active = matchedCustomBatch
+                      ? matchedCustomBatch.id === batch.id
+                      : !trimmedCustomBatch && batch.id === selectedBatch?.id;
+                    return (
+                      <button
+                        key={batch.id}
+                        type="button"
+                        aria-pressed={active}
+                        onClick={(e) => {
+                          triggerSparkBurst(e);
+                          setCustomBatchXX("");
+                          setSelectedBatchId(batch.id);
+                        }}
+                        className={`min-h-[42px] px-3.5 py-2 font-display text-xs font-semibold border active:scale-[0.98] transition-[transform,background-color,color,border-color] duration-150 ${
+                          active
+                            ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--ink-primary)]"
+                            : "border-white/15 bg-white/[0.06] text-slate-200 hover:border-[var(--accent)] hover:text-white"
+                        }`}
+                      >
+                        {batch.title}
+                      </button>
+                    );
+                  })}
 
-              {/* Row 2: Single-Row Batch Picker */}
-              <div
-                role="group"
-                aria-label="เลือกรุ่นวิทยาศาสตร์ที่เข้าเรียน"
-                className="flex flex-wrap items-center gap-2"
-              >
-                {config.lineBatches.map((batch) => {
-                  const active = matchedCustomBatch
-                    ? matchedCustomBatch.id === batch.id
-                    : !trimmedCustomBatch && batch.id === selectedBatch?.id;
-                  return (
-                    <button
-                      key={batch.id}
-                      type="button"
-                      aria-pressed={active}
-                      onClick={(e) => {
-                        triggerSparkBurst(e);
-                        setCustomBatchXX("");
-                        setSelectedBatchId(batch.id);
-                      }}
-                      className={`min-h-[42px] px-3.5 py-2 font-display text-xs font-semibold border active:scale-[0.98] transition-[transform,background-color,color,border-color] duration-150 ${
-                        active
-                          ? "border-[var(--bg-ink)] bg-[var(--bg-ink)] text-[var(--accent)]"
-                          : "border-[var(--border-light)] bg-[var(--bg-paper)] text-[var(--ink-primary)] hover:border-[var(--ink-primary)]"
+                  <div className="relative flex-1 min-w-[140px] sm:flex-none sm:w-40">
+                    <input
+                      id="custom-batch-xx"
+                      type="text"
+                      value={customBatchXX}
+                      onChange={(e) => setCustomBatchXX(e.target.value)}
+                      placeholder="รุ่นอื่น (XX)..."
+                      aria-label="พิมพ์เลขรุ่นวิทยาศาสตร์อื่น"
+                      className={`w-full min-h-[42px] border px-3 py-2 text-xs font-medium text-white placeholder:text-slate-400 focus:border-[var(--accent)] focus:bg-white/10 transition-colors duration-150 ${
+                        trimmedCustomBatch
+                          ? "border-[var(--accent)] bg-white/10 pr-8"
+                          : "border-white/20 bg-white/[0.06]"
                       }`}
-                    >
-                      {batch.title}
-                    </button>
-                  );
-                })}
-
-                <input
-                  id="custom-batch-xx"
-                  type="text"
-                  value={customBatchXX}
-                  onChange={(e) => setCustomBatchXX(e.target.value)}
-                  placeholder="รุ่นอื่น (XX)..."
-                  aria-label="พิมพ์เลขรุ่นวิทยาศาสตร์อื่น"
-                  className="min-h-[42px] flex-1 min-w-[140px] sm:flex-none sm:w-36 border border-[var(--border-light)] bg-[var(--bg-paper)] px-3 py-2 text-xs font-medium text-[var(--ink-primary)] placeholder:text-slate-500 focus:border-[var(--ink-primary)] focus:bg-[var(--bg-card)] transition-colors duration-150"
-                />
+                    />
+                    {customBatchXX.length > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => setCustomBatchXX("")}
+                        aria-label="ล้างเลขรุ่นที่พิมพ์"
+                        className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center text-slate-300 hover:text-[var(--accent)] transition-colors duration-150"
+                      >
+                        <X className="h-3.5 w-3.5" />
+                      </button>
+                    )}
+                  </div>
+                </div>
               </div>
 
-              {/* Row 3: Unified Selected Channel & Action Bar */}
-              <div className="border-t border-[var(--border-light)] pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              {/* Row 3: Selected Channel Sub-panel & Actions */}
+              <div className="border border-white/15 bg-[var(--bg-surface)] p-4 sm:p-5 space-y-4">
                 <div
                   key={effectiveLineLabel}
                   className="min-w-0 space-y-1 animate-batch-swap"
                 >
-                  <p className="font-mono text-base sm:text-lg font-bold text-[var(--ink-primary)]">
+                  <p className="font-mono text-base sm:text-lg font-bold text-white">
                     {effectiveLineLabel}
                   </p>
-                  <p className="text-xs sm:text-sm text-[var(--ink-secondary)] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-slate-300 leading-relaxed">
                     {effectiveLineDescription}
                   </p>
                 </div>
 
-                <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+                <div className="flex flex-wrap items-center gap-2.5">
                   {effectiveLineUrl ? (
                     <>
                       <button
@@ -252,11 +228,11 @@ export function ContactSection({ config }: ContactSectionProps) {
                           triggerSparkBurst(e);
                           copyText(effectiveLineLabel, "line-batch");
                         }}
-                        className="inline-flex h-10 items-center gap-1.5 border border-[var(--border-light)] bg-[var(--bg-paper)] px-3.5 font-display text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--ink-primary)] active:scale-[0.97] transition-[transform,border-color,color] duration-150"
+                        className="inline-flex min-h-[44px] sm:h-10 flex-1 sm:flex-none items-center justify-center gap-1.5 border border-white/20 bg-white/[0.05] px-4 font-display text-xs font-medium text-white hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.97] transition-[transform,border-color,color] duration-150"
                       >
                         {copiedId === "line-batch" ? (
                           <>
-                            <Check className="h-3.5 w-3.5 text-[var(--ink-primary)] animate-copy-pop" />
+                            <Check className="h-3.5 w-3.5 text-[var(--accent)] animate-copy-pop" />
                             <span>คัดลอกแล้ว</span>
                           </>
                         ) : (
@@ -271,9 +247,9 @@ export function ContactSection({ config }: ContactSectionProps) {
                         href={effectiveLineUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="group inline-flex h-10 items-center justify-center gap-2 bg-[var(--accent)] px-5 font-display text-xs sm:text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-ink)] hover:text-[var(--accent)] active:scale-[0.98] transition-[transform,background-color,color] duration-150"
+                        className="group inline-flex min-h-[44px] sm:h-10 flex-1 sm:flex-none items-center justify-center gap-2 bg-[var(--accent)] px-5 font-display text-xs sm:text-sm font-semibold text-[var(--ink-primary)] hover:bg-white active:scale-[0.98] transition-[transform,background-color] duration-150"
                       >
-                        <span><RollUpText text="ติดต่อทาง LINE" /></span>
+                        <span>ติดต่อทาง LINE</span>
                         <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                       </a>
                     </>
@@ -284,7 +260,7 @@ export function ContactSection({ config }: ContactSectionProps) {
                         triggerSparkBurst(e);
                         copyText(effectiveLineLabel, "line-batch");
                       }}
-                      className="group inline-flex h-10 items-center justify-center gap-2 bg-[var(--accent)] px-5 font-display text-xs sm:text-sm font-semibold text-[var(--ink-primary)] hover:bg-[var(--bg-ink)] hover:text-[var(--accent)] active:scale-[0.98] transition-[transform,background-color,color] duration-150"
+                      className="group inline-flex min-h-[44px] sm:h-10 w-full sm:w-auto items-center justify-center gap-2 bg-[var(--accent)] px-5 font-display text-xs sm:text-sm font-semibold text-[var(--ink-primary)] hover:bg-white active:scale-[0.98] transition-[transform,background-color] duration-150"
                     >
                       {copiedId === "line-batch" ? (
                         <>
@@ -303,12 +279,12 @@ export function ContactSection({ config }: ContactSectionProps) {
               </div>
             </div>
 
-            {/* 2. Secondary Channels — Instagram & Facebook 2-Column Row */}
-            <div className="grid grid-cols-1 md:grid-cols-2 border-x border-b border-[var(--border-light)] bg-[var(--bg-card)] divide-y md:divide-y-0 md:divide-x divide-[var(--border-light)]">
+            {/* 2. Secondary Channels (Right 5 cols) — Separate Stacked Instagram & Facebook Cards */}
+            <div className="lg:col-span-5 flex flex-col gap-5">
               {/* Instagram : samosci.psu_official */}
-              <div className="p-6 sm:p-7 flex flex-col justify-between gap-5 hover:bg-[#F4F4F0]/50 transition-colors duration-150">
-                <div className="space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex-1 border border-[var(--border-light)] bg-[var(--bg-card)] p-5 sm:p-6 flex flex-col justify-between gap-4 hover:border-[var(--ink-primary)] transition-colors duration-150">
+                <div className="space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2.5">
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center bg-[var(--bg-ink)] text-[var(--accent)]">
                         <Instagram className="h-4 w-4" />
@@ -317,7 +293,7 @@ export function ContactSection({ config }: ContactSectionProps) {
                         <p className="font-display text-xs text-[var(--ink-secondary)]">
                           Instagram
                         </p>
-                        <h3 className="font-mono text-base sm:text-lg font-bold text-[var(--ink-primary)] break-all">
+                        <h3 className="font-mono text-base font-bold text-[var(--ink-primary)] break-all">
                           {config.igHandle}
                         </h3>
                       </div>
@@ -329,13 +305,13 @@ export function ContactSection({ config }: ContactSectionProps) {
                     </span>
                   </div>
 
-                  <p className="text-sm text-[var(--ink-secondary)] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[var(--ink-secondary)] leading-relaxed">
                     ติดตามข่าวสาร ภาพบรรยากาศกิจกรรม รีแคปโครงการ และทักข้อความ DM
                     สอบถามข้อมูลทั่วไปได้ตลอดเวลา
                   </p>
                 </div>
 
-                <div className="pt-4 border-t border-[var(--border-light)] flex items-center justify-end gap-2.5">
+                <div className="pt-3.5 border-t border-[var(--border-light)] flex items-center justify-end gap-2.5">
                   <button
                     type="button"
                     onClick={(e) => {
@@ -343,7 +319,7 @@ export function ContactSection({ config }: ContactSectionProps) {
                       copyText(config.igHandle, "ig-handle");
                     }}
                     aria-label="คัดลอกชื่อ Instagram"
-                    className="inline-flex h-10 shrink-0 items-center gap-1.5 border border-[var(--border-light)] bg-[var(--bg-paper)] px-3 font-display text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--ink-primary)] active:scale-[0.97] transition-[transform,border-color,color] duration-150"
+                    className="inline-flex min-h-[44px] sm:h-10 flex-1 sm:flex-none shrink-0 items-center justify-center gap-1.5 border border-[var(--border-light)] bg-[var(--bg-paper)] px-3 font-display text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--ink-primary)] active:scale-[0.97] transition-[transform,border-color,color] duration-150"
                   >
                     {copiedId === "ig-handle" ? (
                       <>
@@ -362,7 +338,7 @@ export function ContactSection({ config }: ContactSectionProps) {
                     href={config.igUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group inline-flex h-10 items-center justify-center gap-2 bg-[var(--bg-ink)] px-4 font-display text-xs font-semibold text-white hover:bg-[var(--accent)] hover:text-[var(--ink-primary)] active:scale-[0.98] transition-[transform,background-color,color] duration-150"
+                    className="group inline-flex min-h-[44px] sm:h-10 flex-1 sm:flex-none items-center justify-center gap-2 bg-[var(--bg-ink)] px-4 font-display text-xs font-semibold text-white hover:bg-[var(--accent)] hover:text-[var(--ink-primary)] active:scale-[0.98] transition-[transform,background-color,color] duration-150"
                   >
                     <span>เปิด Instagram</span>
                     <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -371,9 +347,9 @@ export function ContactSection({ config }: ContactSectionProps) {
               </div>
 
               {/* Facebook : SCIstudentPSU */}
-              <div className="p-6 sm:p-7 flex flex-col justify-between gap-5 hover:bg-[#F4F4F0]/50 transition-colors duration-150">
-                <div className="space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-3">
+              <div className="flex-1 border border-[var(--border-light)] bg-[var(--bg-card)] p-5 sm:p-6 flex flex-col justify-between gap-4 hover:border-[var(--ink-primary)] transition-colors duration-150">
+                <div className="space-y-2.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2.5">
                     <div className="flex items-center gap-3 min-w-0">
                       <div className="flex h-10 w-10 shrink-0 items-center justify-center bg-[var(--bg-ink)] text-[var(--accent)]">
                         <Share2 className="h-4 w-4" />
@@ -382,7 +358,7 @@ export function ContactSection({ config }: ContactSectionProps) {
                         <p className="font-display text-xs text-[var(--ink-secondary)]">
                           Facebook Page
                         </p>
-                        <h3 className="font-mono text-base sm:text-lg font-bold text-[var(--ink-primary)] break-all">
+                        <h3 className="font-mono text-base font-bold text-[var(--ink-primary)] break-all">
                           {config.fbName}
                         </h3>
                       </div>
@@ -394,13 +370,13 @@ export function ContactSection({ config }: ContactSectionProps) {
                     </span>
                   </div>
 
-                  <p className="text-sm text-[var(--ink-secondary)] leading-relaxed">
+                  <p className="text-xs sm:text-sm text-[var(--ink-secondary)] leading-relaxed">
                     ประกาศอย่างเป็นทางการ กำหนดการโครงการ เอกสารประชาสัมพันธ์
                     และติดต่อประสานงานผ่าน Inbox เพจ
                   </p>
                 </div>
 
-                <div className="pt-4 border-t border-[var(--border-light)] flex items-center justify-end gap-2.5">
+                <div className="pt-3.5 border-t border-[var(--border-light)] flex items-center justify-end gap-2.5">
                   <button
                     type="button"
                     onClick={(e) => {
@@ -408,7 +384,7 @@ export function ContactSection({ config }: ContactSectionProps) {
                       copyText(config.fbName, "fb-name");
                     }}
                     aria-label="คัดลอกชื่อ Facebook"
-                    className="inline-flex h-10 shrink-0 items-center gap-1.5 border border-[var(--border-light)] bg-[var(--bg-paper)] px-3 font-display text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--ink-primary)] active:scale-[0.97] transition-[transform,border-color,color] duration-150"
+                    className="inline-flex min-h-[44px] sm:h-10 flex-1 sm:flex-none shrink-0 items-center justify-center gap-1.5 border border-[var(--border-light)] bg-[var(--bg-paper)] px-3 font-display text-xs font-medium text-[var(--ink-primary)] hover:border-[var(--ink-primary)] active:scale-[0.97] transition-[transform,border-color,color] duration-150"
                   >
                     {copiedId === "fb-name" ? (
                       <>
@@ -427,7 +403,7 @@ export function ContactSection({ config }: ContactSectionProps) {
                     href={config.fbUrl}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group inline-flex h-10 items-center justify-center gap-2 bg-[var(--bg-ink)] px-4 font-display text-xs font-semibold text-white hover:bg-[var(--accent)] hover:text-[var(--ink-primary)] active:scale-[0.98] transition-[transform,background-color,color] duration-150"
+                    className="group inline-flex min-h-[44px] sm:h-10 flex-1 sm:flex-none items-center justify-center gap-2 bg-[var(--bg-ink)] px-4 font-display text-xs font-semibold text-white hover:bg-[var(--accent)] hover:text-[var(--ink-primary)] active:scale-[0.98] transition-[transform,background-color,color] duration-150"
                   >
                     <span>เปิด Facebook</span>
                     <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
@@ -445,7 +421,7 @@ export function ContactSection({ config }: ContactSectionProps) {
 
       {/* Dark Navy-Slate Blueprint Footer Bar (ONLY place with Admin Backend link) */}
       <div className="relative z-10 w-full bg-[var(--bg-surface)] bg-architectural-grid-dark text-[var(--ink-on-dark)] border-t-2 border-[var(--accent)]">
-        <div className="mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 py-6 sm:py-7 sm:pr-20 flex flex-col sm:flex-row items-center justify-between gap-4">
+        <div className="mx-auto max-w-[1280px] w-full px-5 sm:px-8 lg:px-12 pt-6 pb-20 sm:py-7 sm:pr-20 flex flex-col sm:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <img
               src="/assets/logo-text-white.svg"
@@ -465,9 +441,9 @@ export function ContactSection({ config }: ContactSectionProps) {
           <Link
             href="/admin"
             data-magnetic="true"
-            className="group inline-flex items-center gap-2 border border-[#FFE600]/60 bg-[var(--bg-ink)] px-4 py-2.5 font-display text-xs font-semibold text-[var(--accent)] hover:bg-[var(--accent)] hover:text-[var(--ink-primary)] hover:border-[var(--accent)] active:scale-[0.98] transition-[transform,background-color,color,border-color] duration-150 shrink-0"
+            className="group inline-flex min-h-[42px] items-center gap-2 border border-white/20 bg-[var(--bg-ink)] px-4 py-2 font-display text-xs font-semibold text-slate-300 hover:border-[var(--accent)] hover:text-[var(--accent)] active:scale-[0.98] transition-[transform,background-color,color,border-color] duration-150 shrink-0"
           >
-            <ShieldCheck className="h-4 w-4 text-[var(--accent)] group-hover:text-[var(--ink-primary)] transition-transform duration-200 group-hover:scale-110" />
+            <ShieldCheck className="h-4 w-4 text-slate-400 group-hover:text-[var(--accent)] transition-transform duration-200 group-hover:scale-110" />
             <span>ระบบหลังบ้าน</span>
           </Link>
         </div>

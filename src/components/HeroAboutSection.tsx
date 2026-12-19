@@ -13,7 +13,7 @@ import {
   Shield,
   Sparkles,
 } from "lucide-react";
-import { KineticHeading, RollUpText } from "@/components/MotionPrimitives";
+import { KineticHeading } from "@/components/MotionPrimitives";
 import {
   PLAZA_LANDMARKS,
   PlazaBlueprintMap,
@@ -27,7 +27,7 @@ const BscBuilding3D = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="w-full h-[350px] sm:h-[430px] lg:h-[520px] flex items-center justify-center lg:justify-end">
+      <div className="w-full h-[350px] sm:h-[440px] lg:h-[530px] flex items-center justify-center lg:justify-end">
         <img
           src="/assets/bsc-blueprint.webp"
           alt="ภาพเส้นสายสถาปัตยกรรมอาคารศูนย์วิทยาศาสตร์ คณะวิทยาศาสตร์ ม.อ."
@@ -216,34 +216,34 @@ export function CoverSlide({
             >
               <button
                 type="button"
-                data-magnetic="true"
                 onClick={() => onSelectSection("#services")}
-                className="group inline-flex items-stretch border border-[var(--bg-ink)] bg-[var(--accent)] text-[var(--ink-primary)] hover:bg-[var(--bg-ink)] hover:text-[var(--accent)] active:scale-[0.98] transition-[transform,background-color,color] duration-150"
+                className="group relative overflow-hidden inline-flex min-h-[46px] items-stretch border border-[var(--bg-ink)] bg-[var(--bg-ink)] text-white active:scale-[0.98] transition-transform duration-150"
               >
-                <span className="inline-flex items-center px-5 py-3 font-display text-sm font-semibold">
-                  <RollUpText text="เข้าดูเว็บไซต์บริการ" />
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-[var(--accent)] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-200 ease-out motion-reduce:transition-none"
+                />
+                <span className="relative z-10 inline-flex items-center px-5 py-3 font-display text-sm font-semibold text-white group-hover:text-[var(--ink-primary)] transition-colors duration-200">
+                  เข้าดูเว็บไซต์บริการ
                 </span>
-                <span className="inline-flex items-center justify-center border-l border-[#080B11]/20 group-hover:border-[#FFE600]/30 px-3.5 py-3 transition-colors duration-150">
+                <span className="relative z-10 inline-flex items-center justify-center bg-[var(--accent)] text-[var(--ink-primary)] border-l border-[#080B11]/15 px-3.5 py-3">
                   <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                 </span>
               </button>
 
               <button
                 type="button"
-                data-magnetic="true"
                 onClick={() => onSelectSection("#contact")}
-                className="group inline-flex items-center gap-2 border border-[#080B11]/25 bg-[var(--bg-card)] px-5 py-3 font-display text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--ink-primary)] active:scale-[0.98] transition-[transform,border-color,color] duration-150"
+                className="group relative overflow-hidden inline-flex min-h-[46px] items-center border border-[var(--bg-ink)] bg-[var(--bg-card)] px-5 py-3 font-display text-sm font-semibold text-[var(--ink-primary)] active:scale-[0.98] transition-transform duration-150"
               >
-                <RollUpText text="ติดต่อสโมสรฯ" />
-              </button>
-
-              <button
-                type="button"
-                onClick={onReplayIntro}
-                className="group inline-flex items-center gap-1.5 px-2.5 py-2 font-display text-xs text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors duration-150"
-              >
-                <RotateCcw className="h-3.5 w-3.5 transition-transform duration-300 group-hover:-rotate-90" />
-                <span>รีเพลย์อินโทร</span>
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 bg-[var(--bg-ink)] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-200 ease-out motion-reduce:transition-none"
+                />
+                <span className="relative z-10 inline-flex items-center gap-2 group-hover:text-white transition-colors duration-200">
+                  <span>ติดต่อสโมสรฯ</span>
+                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
+                </span>
               </button>
             </div>
           </div>
@@ -311,14 +311,25 @@ export function CoverSlide({
             {config.heroSubtitle}
           </p>
 
-          <button
-            type="button"
-            onClick={() => onSelectSection("#about")}
-            className="group inline-flex items-center gap-2 font-display text-xs sm:text-sm font-medium text-[var(--ink-primary)] hover:underline underline-offset-4 active:scale-[0.98] transition-transform duration-150"
-          >
-            <span>เลื่อนลงเพื่อดูเพิ่มเติม</span>
-            <ArrowDown className="h-3.5 w-3.5 animate-arrow-bob transition-transform duration-200 group-hover:translate-y-0.5" />
-          </button>
+          <div className="flex items-center gap-5">
+            <button
+              type="button"
+              onClick={onReplayIntro}
+              className="group inline-flex items-center gap-1.5 font-display text-xs text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors duration-150"
+            >
+              <RotateCcw className="h-3 w-3 transition-transform duration-300 group-hover:-rotate-90" />
+              <span>รีเพลย์อินโทร</span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => onSelectSection("#about")}
+              className="group inline-flex items-center gap-2 font-display text-xs sm:text-sm font-medium text-[var(--ink-primary)] hover:underline underline-offset-4 active:scale-[0.98] transition-transform duration-150"
+            >
+              <span>เลื่อนลงเพื่อดูเพิ่มเติม</span>
+              <ArrowDown className="h-3.5 w-3.5 animate-arrow-bob transition-transform duration-200 group-hover:translate-y-0.5" />
+            </button>
+          </div>
         </div>
       </div>
     </section>
@@ -339,7 +350,21 @@ export function WhoWeAreSlide({
   const [activeLandmarkId, setActiveLandmarkId] = useState<string>(
     PLAZA_LANDMARKS[0].id
   );
-  const [activeMissionIdx, setActiveMissionIdx] = useState<number>(0);
+  const [manualMapSelectTick, setManualMapSelectTick] = useState(0);
+  const [activeMissionIdx, setActiveMissionIdx] = useState<number | null>(0);
+
+  const handleSelectLandmarkByButton = (id: string) => {
+    setActiveLandmarkId(id);
+    setManualMapSelectTick((prev) => prev + 1);
+  };
+
+  const handleMissionClick = (idx: number) => {
+    const isMobile = typeof window !== "undefined" && window.innerWidth < 1024;
+    setActiveMissionIdx((prev) => {
+      if (isMobile && prev === idx) return null;
+      return idx;
+    });
+  };
 
   const handleMissionPointerMove = (
     e: React.PointerEvent<HTMLElement>
@@ -427,7 +452,7 @@ export function WhoWeAreSlide({
                         key={landmark.id}
                         type="button"
                         aria-pressed={active}
-                        onClick={() => setActiveLandmarkId(landmark.id)}
+                        onClick={() => handleSelectLandmarkByButton(landmark.id)}
                         className={`inline-flex min-h-[44px] items-center justify-start gap-2 border px-3 py-2 text-left font-display text-xs active:scale-[0.98] transition-[transform,background-color,color,border-color] duration-150 ${
                           active
                             ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--ink-primary)] font-semibold"
@@ -456,6 +481,7 @@ export function WhoWeAreSlide({
             <PlazaBlueprintMap
               activeId={activeLandmarkId}
               onSelect={setActiveLandmarkId}
+              manualSelectTick={manualMapSelectTick}
             />
           </ScrollReveal>
         </div>
@@ -486,8 +512,7 @@ export function WhoWeAreSlide({
                 return (
                   <article
                     key={item.id}
-                    onMouseEnter={() => setActiveMissionIdx(idx)}
-                    onClick={() => setActiveMissionIdx(idx)}
+                    onClick={() => handleMissionClick(idx)}
                     onPointerMove={handleMissionPointerMove}
                     className={`group relative min-w-0 flex flex-col justify-between text-left p-5 sm:p-7 lg:p-8 overflow-hidden cursor-pointer transition-[flex-grow,background-color] duration-500 motion-reduce:transition-none ease-[cubic-bezier(0.16,1,0.3,1)] focus-within:z-10 ${
                       isActive
@@ -527,17 +552,17 @@ export function WhoWeAreSlide({
                       className={`pointer-events-none select-none absolute top-12 right-4 sm:right-5 font-mono text-6xl xl:text-8xl font-bold leading-none transition-[transform,color,opacity] duration-500 motion-reduce:transition-none ease-out ${
                         isActive
                           ? "opacity-100 text-[#FFE600]/[0.14] translate-y-0"
-                          : "opacity-0 lg:opacity-100 text-white/[0.04] translate-y-1"
+                          : "opacity-0 lg:opacity-100 text-white/[0.08] translate-y-1"
                       }`}
                     >
                       {indexCode}
                     </span>
 
-                    {/* Top Row: Index + Icon + Mobile Expand Indicator */}
+                    {/* Top Row: Index + Icon + Expand Indicator */}
                     <div className="relative z-10 flex w-full items-center justify-between gap-3">
                       <span
                         className={`font-mono text-xs font-semibold tracking-wider transition-colors duration-200 ${
-                          isActive ? "text-[var(--accent)]" : "text-slate-400"
+                          isActive ? "text-[var(--accent)]" : "text-slate-300"
                         }`}
                       >
                         {indexCode}
@@ -546,8 +571,10 @@ export function WhoWeAreSlide({
                         {renderMissionIcon(item.icon, isActive)}
                         <span
                           aria-hidden="true"
-                          className={`lg:hidden font-mono text-sm font-semibold leading-none ${
-                            isActive ? "text-[var(--accent)]" : "text-slate-400"
+                          className={`font-mono text-sm font-semibold leading-none transition-colors duration-150 ${
+                            isActive
+                              ? "lg:hidden text-[var(--accent)]"
+                              : "text-slate-400 group-hover:text-[var(--accent)]"
                           }`}
                         >
                           {isActive ? "−" : "+"}
@@ -565,7 +592,7 @@ export function WhoWeAreSlide({
                           onFocus={() => setActiveMissionIdx(idx)}
                           onClick={(e) => {
                             e.stopPropagation();
-                            setActiveMissionIdx(idx);
+                            handleMissionClick(idx);
                           }}
                           className={`w-full text-left font-display text-lg sm:text-xl font-bold leading-snug transition-colors duration-200 ${
                             isActive
@@ -593,7 +620,7 @@ export function WhoWeAreSlide({
                             {getMissionTags(item.icon, idx).map((tag) => (
                               <span
                                 key={tag}
-                                className="inline-flex items-center border border-white/15 bg-white/[0.04] px-2.5 py-1 font-display text-[11px] text-slate-200"
+                                className="inline-flex items-center border border-white/20 bg-white/[0.06] px-2.5 py-1 font-display text-[11px] text-slate-200"
                               >
                                 {tag}
                               </span>

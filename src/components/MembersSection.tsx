@@ -29,6 +29,22 @@ function getMemberGroup(member: Member): MemberGroup {
   return member.group === "subcommittee" ? "subcommittee" : "committee";
 }
 
+function formatSocialDisplay(raw: string, platform: "instagram" | "facebook"): string {
+  const trimmed = raw.trim();
+  if (!trimmed) return "";
+  if (platform === "instagram") {
+    const cleaned = trimmed
+      .replace(/^https?:\/\/(www\.)?instagram\.com\//i, "")
+      .replace(/\/.*$/, "")
+      .replace(/^@/, "");
+    return cleaned ? `@${cleaned}` : trimmed;
+  }
+  const cleaned = trimmed
+    .replace(/^https?:\/\/(www\.)?(facebook\.com|fb\.com)\//i, "")
+    .replace(/\/$/, "");
+  return cleaned || trimmed;
+}
+
 interface MembersSectionProps {
   members: Member[];
   requestedMemberId?: string | null;
@@ -448,7 +464,7 @@ export function MembersSection({
                     setActiveDept(e.target.value);
                     resetGroupExpansion();
                   }}
-                  className="w-full sm:w-auto min-h-[42px] appearance-none border border-[var(--border-light)] bg-[var(--bg-card)] pl-3 pr-8 py-2 font-display text-xs sm:text-sm text-[var(--ink-primary)] focus:border-[var(--ink-primary)] transition-colors duration-150 cursor-pointer"
+                  className="w-full sm:w-auto min-h-[42px] appearance-none [appearance:none] [-webkit-appearance:none] [-moz-appearance:none] bg-none border border-[var(--border-light)] bg-[var(--bg-card)] pl-3 pr-8 py-2 font-display text-xs sm:text-sm text-[var(--ink-primary)] focus:border-[var(--ink-primary)] transition-colors duration-150 cursor-pointer"
                 >
                   {departmentOptions.map((dept) => (
                     <option key={dept.name} value={dept.name}>
@@ -467,7 +483,7 @@ export function MembersSection({
               <div className="relative w-full sm:w-64 shrink-0">
                 <Search className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-[var(--ink-secondary)]" />
                 <input
-                  type="search"
+                  type="text"
                   aria-label="ค้นหาชื่อ ตำแหน่ง หรือฝ่าย"
                   value={searchQuery}
                   onChange={(e) => {
@@ -475,8 +491,21 @@ export function MembersSection({
                     resetGroupExpansion();
                   }}
                   placeholder="ค้นหาชื่อ ชื่อเล่น หรือตำแหน่ง..."
-                  className="w-full min-h-[42px] border border-[var(--border-light)] bg-[var(--bg-card)] pl-9 pr-3 py-2 text-xs sm:text-sm text-[var(--ink-primary)] placeholder:text-slate-500 focus:border-[var(--ink-primary)] transition-colors duration-150"
+                  className="w-full min-h-[42px] border border-[var(--border-light)] bg-[var(--bg-card)] pl-9 pr-9 py-2 text-xs sm:text-sm text-[var(--ink-primary)] placeholder:text-slate-500 focus:border-[var(--ink-primary)] transition-colors duration-150"
                 />
+                {searchQuery.length > 0 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSearchQuery("");
+                      resetGroupExpansion();
+                    }}
+                    aria-label="ล้างคำค้นหา"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-8 w-8 items-center justify-center text-[var(--ink-secondary)] hover:text-[var(--ink-primary)] transition-colors duration-150"
+                  >
+                    <X className="h-3.5 w-3.5" />
+                  </button>
+                )}
               </div>
             </div>
           </div>
@@ -630,12 +659,18 @@ export function MembersSection({
                             </p>
 
                             <h4 className="pt-0.5 font-display text-base sm:text-lg font-bold text-[var(--ink-primary)] leading-snug">
-                              {member.name}
-                              {member.nickname && (
-                                <span className="ml-1.5 text-sm font-medium text-[var(--ink-secondary)]">
-                                  ({member.nickname})
-                                </span>
-                              )}
+                              <button
+                                type="button"
+                                onClick={() => openModal(member)}
+                                className="text-left hover:underline underline-offset-4 focus-visible:underline"
+                              >
+                                {member.name}
+                                {member.nickname && (
+                                  <span className="ml-1.5 text-sm font-medium text-[var(--ink-secondary)]">
+                                    ({member.nickname})
+                                  </span>
+                                )}
+                              </button>
                             </h4>
                           </div>
 
@@ -839,9 +874,17 @@ export function MembersSection({
                           rel="noopener noreferrer"
                           className="group w-full flex items-center justify-between gap-2 border border-[var(--border-light)] bg-[var(--bg-paper)] px-3.5 py-2.5 text-xs sm:text-sm text-[var(--ink-primary)] hover:border-[var(--ink-primary)] hover:bg-white active:scale-[0.99] transition-[transform,border-color,background-color] duration-150"
                         >
-                          <span className="flex items-center gap-2 truncate">
+                          <span className="flex items-center gap-2 min-w-0">
                             <Instagram className="h-4 w-4 shrink-0 text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)]" />
-                            <span className="truncate font-medium">Instagram</span>
+                            <span className="truncate font-medium">
+                              Instagram:{" "}
+                              <span className="font-mono text-xs sm:text-sm">
+                                {formatSocialDisplay(
+                                  selectedMember.contacts.instagram,
+                                  "instagram"
+                                )}
+                              </span>
+                            </span>
                           </span>
                           <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--ink-secondary)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--ink-primary)]" />
                         </a>
@@ -858,9 +901,17 @@ export function MembersSection({
                           rel="noopener noreferrer"
                           className="group w-full flex items-center justify-between gap-2 border border-[var(--border-light)] bg-[var(--bg-paper)] px-3.5 py-2.5 text-xs sm:text-sm text-[var(--ink-primary)] hover:border-[var(--ink-primary)] hover:bg-white active:scale-[0.99] transition-[transform,border-color,background-color] duration-150"
                         >
-                          <span className="flex items-center gap-2 truncate">
+                          <span className="flex items-center gap-2 min-w-0">
                             <Share2 className="h-4 w-4 shrink-0 text-[var(--ink-secondary)] group-hover:text-[var(--ink-primary)]" />
-                            <span className="truncate font-medium">Facebook</span>
+                            <span className="truncate font-medium">
+                              Facebook:{" "}
+                              <span className="font-mono text-xs sm:text-sm">
+                                {formatSocialDisplay(
+                                  selectedMember.contacts.facebook,
+                                  "facebook"
+                                )}
+                              </span>
+                            </span>
                           </span>
                           <ExternalLink className="h-3.5 w-3.5 shrink-0 text-[var(--ink-secondary)] transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-[var(--ink-primary)]" />
                         </a>
@@ -894,41 +945,41 @@ export function MembersSection({
                       {copiedKey ? "คัดลอกข้อมูลติดต่อเรียบร้อยแล้ว" : ""}
                     </span>
                   </div>
-
-                  {orderedVisibleMembers.length > 1 && selectedIndex >= 0 && (
-                    <div className="pt-4 border-t border-[var(--border-light)] space-y-2">
-                      <div className="flex items-center justify-between gap-2">
-                        <button
-                          type="button"
-                          onClick={goPrevMember}
-                          className="group inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 border border-[var(--border-light)] bg-[var(--bg-paper)] px-3 py-2 font-display text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-ink)] hover:text-[var(--accent)] hover:border-[var(--bg-ink)] active:scale-[0.97] transition-[transform,background-color,color,border-color] duration-150"
-                        >
-                          <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-x-0.5" />
-                          <span>คนก่อนหน้า</span>
-                        </button>
-
-                        <span className="font-mono text-xs font-medium text-[var(--ink-secondary)] shrink-0">
-                          {selectedIndex + 1} / {orderedVisibleMembers.length}
-                        </span>
-
-                        <button
-                          type="button"
-                          onClick={goNextMember}
-                          className="group inline-flex shrink-0 whitespace-nowrap items-center gap-1.5 border border-[var(--border-light)] bg-[var(--bg-paper)] px-3 py-2 font-display text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-ink)] hover:text-[var(--accent)] hover:border-[var(--bg-ink)] active:scale-[0.97] transition-[transform,background-color,color,border-color] duration-150"
-                        >
-                          <span>คนถัดไป</span>
-                          <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
-                        </button>
-                      </div>
-
-                      <p className="hidden sm:block text-center font-sans text-[11px] text-[var(--ink-secondary)]">
-                        ใช้ปุ่ม ← / → เพื่อเปลี่ยนคน · กด ESC เพื่อปิด
-                      </p>
-                    </div>
-                  )}
                 </div>
               </div>
             </div>
+
+            {orderedVisibleMembers.length > 1 && selectedIndex >= 0 && (
+              <div className="shrink-0 border-t border-[var(--border-light)] bg-[var(--bg-card)] px-5 sm:px-6 py-3 space-y-1.5">
+                <div className="flex items-center justify-between gap-2">
+                  <button
+                    type="button"
+                    onClick={goPrevMember}
+                    className="group inline-flex min-h-[40px] shrink-0 whitespace-nowrap items-center gap-1.5 border border-[var(--border-light)] bg-[var(--bg-paper)] px-3 py-2 font-display text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-ink)] hover:text-[var(--accent)] hover:border-[var(--bg-ink)] active:scale-[0.97] transition-[transform,background-color,color,border-color] duration-150"
+                  >
+                    <ArrowLeft className="h-3.5 w-3.5 transition-transform duration-150 group-hover:-translate-x-0.5" />
+                    <span>คนก่อนหน้า</span>
+                  </button>
+
+                  <span className="font-mono text-xs font-medium text-[var(--ink-secondary)] shrink-0">
+                    {selectedIndex + 1} / {orderedVisibleMembers.length}
+                  </span>
+
+                  <button
+                    type="button"
+                    onClick={goNextMember}
+                    className="group inline-flex min-h-[40px] shrink-0 whitespace-nowrap items-center gap-1.5 border border-[var(--border-light)] bg-[var(--bg-paper)] px-3 py-2 font-display text-xs font-medium text-[var(--ink-primary)] hover:bg-[var(--bg-ink)] hover:text-[var(--accent)] hover:border-[var(--bg-ink)] active:scale-[0.97] transition-[transform,background-color,color,border-color] duration-150"
+                  >
+                    <span>คนถัดไป</span>
+                    <ArrowRight className="h-3.5 w-3.5 transition-transform duration-150 group-hover:translate-x-0.5" />
+                  </button>
+                </div>
+
+                <p className="hidden sm:block text-center font-sans text-[11px] text-[var(--ink-secondary)]">
+                  ใช้ปุ่ม ← / → เพื่อเปลี่ยนคน · กด ESC เพื่อปิด
+                </p>
+              </div>
+            )}
           </div>
         </div>
       )}

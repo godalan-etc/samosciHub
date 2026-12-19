@@ -1317,7 +1317,7 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
   }
 
   return (
-    <div className="relative w-full h-[320px] sm:h-[440px] lg:h-[530px] flex flex-col">
+    <div className="relative w-full min-h-[350px] sm:h-[440px] lg:h-[530px] flex flex-col">
       {/* Top-Right Zoom +/- Controls (No wheel hijacking) */}
       <div className="absolute top-1 right-1 z-10 inline-flex border border-[var(--border-light)] bg-white/90 divide-x divide-black/15 backdrop-blur-sm">
         <button
@@ -1357,11 +1357,11 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
       />
 
       {/* Compact Architectural HUD Control Bar */}
-      <div className="relative z-10 pt-2 flex flex-wrap items-center justify-center lg:justify-end gap-1.5">
+      <div className="relative z-10 pt-2 flex flex-nowrap overflow-x-auto no-scrollbar sm:flex-wrap sm:overflow-visible items-center justify-start sm:justify-center lg:justify-end gap-1.5">
         <div
           role="group"
           aria-label="สลับมุมกล้องด่วน"
-          className="inline-flex border border-[var(--border-light)] bg-[var(--bg-card)] divide-x divide-black/15"
+          className="inline-flex shrink-0 border border-[var(--border-light)] bg-[var(--bg-card)] divide-x divide-black/15"
         >
           {(Object.keys(CAMERA_PRESETS) as CameraPresetId[]).map((presetId) => {
             const active = activePreset === presetId;
@@ -1371,7 +1371,7 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
                 type="button"
                 aria-pressed={active}
                 onClick={() => handleSelectPreset(presetId)}
-                className={`min-h-[40px] sm:min-h-[38px] px-2.5 py-1.5 font-display text-xs transition-colors duration-150 ${
+                className={`min-h-[44px] sm:min-h-[38px] px-2.5 py-1.5 font-display text-xs whitespace-nowrap transition-colors duration-150 ${
                   active
                     ? "bg-[var(--bg-ink)] text-[var(--accent)] font-semibold"
                     : "text-[var(--ink-primary)] hover:bg-[var(--bg-paper)]"
@@ -1387,7 +1387,7 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
           type="button"
           aria-pressed={exploded}
           onClick={() => setExploded((prev) => !prev)}
-          className={`inline-flex min-h-[40px] sm:min-h-[38px] items-center gap-1.5 border px-3 py-1.5 font-display text-xs font-medium active:scale-[0.97] transition-[transform,background-color,color,border-color] duration-150 ${
+          className={`inline-flex shrink-0 whitespace-nowrap min-h-[44px] sm:min-h-[38px] items-center gap-1.5 border px-3 py-1.5 font-display text-xs font-medium active:scale-[0.97] transition-[transform,background-color,color,border-color] duration-150 ${
             exploded
               ? "border-[var(--ink-primary)] bg-[var(--accent)] text-[var(--ink-primary)] font-semibold"
               : "border-[var(--border-light)] bg-[var(--bg-card)] text-[var(--ink-primary)] hover:border-[var(--ink-primary)]"
@@ -1401,7 +1401,7 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
           type="button"
           aria-pressed={wireframeMode}
           onClick={() => setWireframeMode((prev) => !prev)}
-          className={`inline-flex min-h-[40px] sm:min-h-[38px] items-center gap-1.5 border px-3 py-1.5 font-display text-xs font-medium active:scale-[0.97] transition-[transform,background-color,color,border-color] duration-150 ${
+          className={`inline-flex shrink-0 whitespace-nowrap min-h-[44px] sm:min-h-[38px] items-center gap-1.5 border px-3 py-1.5 font-display text-xs font-medium active:scale-[0.97] transition-[transform,background-color,color,border-color] duration-150 ${
             wireframeMode
               ? "border-[var(--ink-primary)] bg-[var(--bg-ink)] text-[var(--accent)] font-semibold"
               : "border-[var(--border-light)] bg-[var(--bg-card)] text-[var(--ink-primary)] hover:border-[var(--ink-primary)]"
@@ -1416,7 +1416,7 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
           onClick={handleResetView}
           aria-label="รีเซ็ตมุมมอง"
           title="รีเซ็ตมุมมอง"
-          className="inline-flex min-h-[40px] sm:min-h-[38px] items-center gap-1.5 border border-[var(--border-light)] bg-[var(--bg-card)] px-2.5 py-1.5 font-display text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:text-[var(--ink-primary)] active:scale-[0.97] transition-[transform,border-color,color] duration-150"
+          className="inline-flex shrink-0 min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-0 items-center justify-center gap-1.5 border border-[var(--border-light)] bg-[var(--bg-card)] px-2.5 py-1.5 font-display text-xs font-medium text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:text-[var(--ink-primary)] active:scale-[0.97] transition-[transform,border-color,color] duration-150"
         >
           <RotateCcw className="h-3.5 w-3.5" />
           <span className="hidden sm:inline">รีเซ็ต</span>

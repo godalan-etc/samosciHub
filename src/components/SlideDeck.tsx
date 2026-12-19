@@ -22,7 +22,7 @@ interface SlideDeckProps {
 }
 
 export function SlideDeck({ config, members, services }: SlideDeckProps) {
-  const [showIntro, setShowIntro] = useState(true);
+  const [showIntro, setShowIntro] = useState(false);
   const [introRunKey, setIntroRunKey] = useState(0);
   const [activeSectionId, setActiveSectionId] = useState<string>("top");
   const [scrollProgress, setScrollProgress] = useState(0);

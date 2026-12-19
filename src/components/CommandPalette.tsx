@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { ArrowUpRight, Compass, Globe, Search, User, X } from "lucide-react";
-import { Member, ServiceWebsite } from "@/types/hub";
+import { Member, ServiceStatus, ServiceWebsite } from "@/types/hub";
 
 interface CommandItem {
   id: string;
@@ -13,6 +13,7 @@ interface CommandItem {
   href?: string;
   externalUrl?: string;
   memberId?: string;
+  status?: ServiceStatus;
 }
 
 const SECTION_COMMANDS: CommandItem[] = [
@@ -124,6 +125,7 @@ export function CommandPalette({
         meta: s.category,
         href: "#services",
         externalUrl: s.status === "active" && s.url ? s.url : undefined,
+        status: s.status,
       }));
 
     const memberMatches: CommandItem[] = members
@@ -255,7 +257,7 @@ export function CommandPalette({
 
   return (
     <div
-      className="fixed inset-0 z-[65] flex items-start justify-center px-4 pt-16 sm:pt-24"
+      className="fixed inset-0 z-[65] flex items-start justify-center px-4 pt-4 sm:pt-24"
       role="dialog"
       aria-modal="true"
       aria-label="ค้นหาด่วน SAMO SCI 69"
@@ -295,7 +297,7 @@ export function CommandPalette({
         </div>
 
         {/* Results List */}
-        <div className="max-h-[58vh] overflow-y-auto divide-y divide-white/10">
+        <div className="max-h-[50dvh] sm:max-h-[58vh] overflow-y-auto divide-y divide-white/10">
           {filteredItems.length === 0 ? (
             <div className="px-5 py-10 text-center font-display text-sm text-slate-400">
               ไม่พบรายการที่ตรงกับ &ldquo;{query}&rdquo;
@@ -326,7 +328,7 @@ export function CommandPalette({
                           type="button"
                           onMouseEnter={() => setSelectedIndex(flatIdx)}
                           onClick={() => executeItem(item)}
-                          className={`w-full flex items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors duration-100 ${
+                          className={`w-full min-h-[44px] flex items-center justify-between gap-3 px-4 py-2.5 text-left transition-colors duration-100 ${
                             isSelected
                               ? "bg-[var(--accent)] text-[var(--ink-primary)]"
                               : "text-slate-200 hover:bg-white/[0.05]"
@@ -367,11 +369,27 @@ export function CommandPalette({
                             </div>
                           </div>
 
-                          <ArrowUpRight
-                            className={`h-3.5 w-3.5 shrink-0 ${
-                              isSelected ? "opacity-100" : "opacity-40"
-                            }`}
-                          />
+                          {item.group === "service" &&
+                          item.status &&
+                          item.status !== "active" ? (
+                            <span
+                              className={`shrink-0 border px-2 py-0.5 font-display text-[10px] font-semibold ${
+                                isSelected
+                                  ? "border-[#080B11]/30 text-[#080B11]"
+                                  : "border-white/20 text-slate-300"
+                              }`}
+                            >
+                              {item.status === "coming_soon"
+                                ? "เร็ว ๆ นี้"
+                                : "ปิดปรับปรุง"}
+                            </span>
+                          ) : (
+                            <ArrowUpRight
+                              className={`h-3.5 w-3.5 shrink-0 ${
+                                isSelected ? "opacity-100" : "opacity-40"
+                              }`}
+                            />
+                          )}
                         </button>
                       );
                     })}
@@ -383,7 +401,7 @@ export function CommandPalette({
         </div>
 
         {/* Footer Shortcut Legend */}
-        <div className="flex items-center justify-between gap-3 border-t border-white/15 bg-[var(--bg-surface)] px-4 py-2 font-display text-[11px] text-slate-400">
+        <div className="hidden sm:flex items-center justify-between gap-3 border-t border-white/15 bg-[var(--bg-surface)] px-4 py-2 font-display text-[11px] text-slate-400">
           <span>↑↓ เลือก · ↵ เปิด · ESC ปิด</span>
           <span className="font-mono text-[10px] text-[var(--accent)]">
             Ctrl+K

@@ -210,42 +210,48 @@ export function ServicesSection({ services }: ServicesSectionProps) {
           </ScrollReveal>
 
           <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-[var(--border-dark)]">
-            <div
-              role="group"
-              aria-label="กรองตามหมวดหมู่บริการ"
-              className="flex items-center gap-5 sm:gap-7 overflow-x-auto no-scrollbar max-w-full"
-            >
-              {categoryOptions.map((cat) => {
-                const active = cat.name === selectedCategory;
-                return (
-                  <button
-                    key={cat.name}
-                    type="button"
-                    aria-pressed={active}
-                    onClick={() => setSelectedCategory(cat.name)}
-                    className={`relative shrink-0 min-h-[44px] inline-flex items-center gap-1.5 pb-2 pt-2 font-display text-xs sm:text-sm transition-colors duration-150 ${
-                      active
-                        ? "font-semibold text-white"
-                        : "font-medium text-slate-400 hover:text-slate-200"
-                    }`}
-                  >
-                    <span>{cat.name}</span>
-                    <span
-                      className={`font-mono text-[11px] tabular-nums ${
-                        active ? "text-[var(--accent)]" : "text-slate-400"
+            <div className="relative flex-1 min-w-0 max-w-full">
+              <div
+                role="group"
+                aria-label="กรองตามหมวดหมู่บริการ"
+                className="flex items-center gap-5 sm:gap-7 overflow-x-auto no-scrollbar pr-8 sm:pr-0 max-w-full"
+              >
+                {categoryOptions.map((cat) => {
+                  const active = cat.name === selectedCategory;
+                  return (
+                    <button
+                      key={cat.name}
+                      type="button"
+                      aria-pressed={active}
+                      onClick={() => setSelectedCategory(cat.name)}
+                      className={`relative shrink-0 min-h-[44px] inline-flex items-center gap-1.5 pb-2 pt-2 font-display text-xs sm:text-sm transition-colors duration-150 ${
+                        active
+                          ? "font-semibold text-white"
+                          : "font-medium text-slate-400 hover:text-slate-200"
                       }`}
                     >
-                      {cat.count}
-                    </span>
-                    {active && (
+                      <span>{cat.name}</span>
                       <span
-                        aria-hidden="true"
-                        className="absolute inset-x-0 bottom-0 h-[2px] bg-[var(--accent)]"
-                      />
-                    )}
-                  </button>
-                );
-              })}
+                        className={`font-mono text-[11px] tabular-nums ${
+                          active ? "text-[var(--accent)]" : "text-slate-400"
+                        }`}
+                      >
+                        {cat.count}
+                      </span>
+                      {active && (
+                        <span
+                          aria-hidden="true"
+                          className="absolute inset-x-0 bottom-0 h-[2px] bg-[var(--accent)]"
+                        />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute right-0 top-0 bottom-0 w-8 bg-gradient-to-l from-[var(--bg-ink)] to-transparent sm:hidden"
+              />
             </div>
 
             <div className="w-full lg:w-64 pb-2.5 shrink-0">
@@ -312,10 +318,12 @@ export function ServicesSection({ services }: ServicesSectionProps) {
                     aria-hidden="true"
                     className="pointer-events-none absolute inset-0 opacity-0 group-hover:opacity-100 service-spotlight"
                   />
-                  <span
-                    aria-hidden="true"
-                    className="pointer-events-none absolute top-0 inset-x-0 z-10 h-[2px] bg-[var(--accent)] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
-                  />
+                  {!service.featured && (
+                    <span
+                      aria-hidden="true"
+                      className="pointer-events-none absolute top-0 inset-x-0 z-10 h-[2px] bg-[var(--accent)] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-300 ease-out"
+                    />
+                  )}
 
                   {/* Render custom cover image only when an admin uploaded a real image */}
                   {showCustomCover && (
@@ -361,7 +369,7 @@ export function ServicesSection({ services }: ServicesSectionProps) {
                             {service.category}
                           </span>
                           {service.featured && (
-                            <span className="font-display font-semibold text-[var(--accent)]">
+                            <span className="border border-[#FFE600]/40 bg-[#FFE600]/10 px-1.5 py-0.5 font-display text-[11px] font-semibold text-[var(--accent)]">
                               แนะนำ
                             </span>
                           )}
@@ -396,7 +404,7 @@ export function ServicesSection({ services }: ServicesSectionProps) {
                           href={service.url}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="group/cta inline-flex shrink-0 items-center gap-2 bg-[var(--accent)] px-3.5 py-2 font-display text-xs font-semibold text-[var(--ink-primary)] hover:bg-white active:scale-[0.98] transition-[transform,background-color] duration-150"
+                          className="group/cta inline-flex min-h-[38px] shrink-0 items-center gap-2 bg-[var(--accent)] px-3.5 py-2 font-display text-xs font-semibold text-[var(--ink-primary)] hover:bg-white active:scale-[0.98] transition-[transform,background-color] duration-150 after:absolute after:inset-0"
                         >
                           <span>เข้าสู่เว็บไซต์</span>
                           <ArrowUpRight className="h-3.5 w-3.5 transition-transform duration-200 group-hover/cta:translate-x-0.5 group-hover/cta:-translate-y-0.5" />

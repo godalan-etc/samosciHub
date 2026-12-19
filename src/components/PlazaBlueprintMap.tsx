@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Compass } from "lucide-react";
+import { ChevronLeft, ChevronRight, Compass, Pause, Play } from "lucide-react";
 
 export interface PlazaLandmark {
   id: string;
@@ -59,11 +59,13 @@ export const PLAZA_LANDMARKS: PlazaLandmark[] = [
 interface PlazaBlueprintMapProps {
   activeId: string;
   onSelect: (id: string) => void;
+  manualSelectTick?: number;
 }
 
 export function PlazaBlueprintMap({
   activeId,
   onSelect,
+  manualSelectTick = 0,
 }: PlazaBlueprintMapProps) {
   const frameRef = useRef<HTMLDivElement | null>(null);
   const [autoTour, setAutoTour] = useState(true);
@@ -105,6 +107,12 @@ export function PlazaBlueprintMap({
   }, []);
 
   useEffect(() => {
+    if (manualSelectTick > 0) {
+      setAutoTour(false);
+    }
+  }, [manualSelectTick]);
+
+  useEffect(() => {
     if (!autoTour || isPaused) return;
     const timer = window.setInterval(() => {
       if (document.hidden) return;
@@ -114,8 +122,17 @@ export function PlazaBlueprintMap({
     return () => window.clearInterval(timer);
   }, [autoTour, isPaused, activeIndex, onSelect]);
 
+  const handleManualPinSelect = useCallback(
+    (id: string) => {
+      setAutoTour(false);
+      onSelect(id);
+    },
+    [onSelect]
+  );
+
   const handleStep = useCallback(
     (delta: -1 | 1) => {
+      setAutoTour(false);
       const nextIndex =
         (activeIndex + delta + PLAZA_LANDMARKS.length) % PLAZA_LANDMARKS.length;
       onSelect(PLAZA_LANDMARKS[nextIndex].id);
@@ -153,7 +170,7 @@ export function PlazaBlueprintMap({
       onMouseLeave={handleMouseLeave}
       onFocus={() => setIsPaused(true)}
       onBlur={() => setIsPaused(false)}
-      className="relative w-full border border-[var(--border-dark)] bg-[#06080D] transition-transform duration-300 ease-out will-change-transform"
+      className="relative w-full overflow-hidden border border-[var(--border-dark)] bg-[#06080D] transition-transform duration-300 ease-out will-change-transform"
     >
       {/* Top Exhibition Plate Header */}
       <div className="flex items-center justify-between gap-3 border-b border-[var(--border-dark)] bg-[var(--bg-surface)] px-3.5 py-2">
@@ -163,6 +180,26 @@ export function PlazaBlueprintMap({
             แผนผังคณะวิทยาศาสตร์ ม.อ.
           </span>
         </div>
+
+        <button
+          type="button"
+          onClick={() => setAutoTour((prev) => !prev)}
+          aria-pressed={autoTour}
+          aria-label={autoTour ? "หยุดสลับโซนอัตโนมัติ" : "เล่นสลับโซนอัตโนมัติ"}
+          className="inline-flex shrink-0 items-center gap-1.5 border border-[var(--border-dark)] bg-[var(--bg-ink)] px-2.5 py-1 font-mono text-[11px] text-slate-300 hover:border-[var(--accent)] hover:text-[var(--accent)] transition-colors duration-150"
+        >
+          {autoTour ? (
+            <>
+              <Pause className="h-3 w-3 text-[var(--accent)]" />
+              <span>หยุดอัตโนมัติ</span>
+            </>
+          ) : (
+            <>
+              <Play className="h-3 w-3 text-[var(--accent)]" />
+              <span>เล่นอัตโนมัติ</span>
+            </>
+          )}
+        </button>
       </div>
 
       {/* Interactive Blueprint Viewport */}
@@ -232,7 +269,7 @@ export function PlazaBlueprintMap({
               <button
                 key={landmark.id}
                 type="button"
-                onClick={() => onSelect(landmark.id)}
+                onClick={() => handleManualPinSelect(landmark.id)}
                 onMouseEnter={() => onSelect(landmark.id)}
                 aria-label={`ดูข้อมูล ${landmark.title}`}
                 aria-pressed={isActive}
@@ -244,20 +281,22 @@ export function PlazaBlueprintMap({
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className="absolute h-5 w-5 border border-[var(--accent)] animate-hotspot-ping"
+                    className="absolute h-7 w-7 border border-[var(--accent)] animate-hotspot-ping"
                   />
                 )}
                 <span
-                  className={`relative flex items-center justify-center border transition-[transform,background-color,border-color] duration-200 ${
+                  className={`relative flex items-center justify-center border font-mono text-[10px] font-bold leading-none transition-[transform,background-color,color,border-color] duration-200 ${
                     isActive
-                      ? "h-4 w-4 border-white bg-[var(--accent)] scale-110"
-                      : "h-3 w-3 border-[var(--accent)] bg-[#080B11] group-hover:scale-125 group-hover:bg-[var(--accent)]"
+                      ? "h-6 w-6 border-white bg-[var(--accent)] text-[var(--ink-primary)] scale-110 shadow-md"
+                      : "h-6 w-6 border-[var(--accent)] bg-[#080B11] text-[var(--accent)] group-hover:scale-110 group-hover:bg-[var(--accent)] group-hover:text-[var(--ink-primary)]"
                   }`}
-                />
+                >
+                  {landmark.code}
+                </span>
                 {isActive && (
                   <span
                     aria-hidden="true"
-                    className={`pointer-events-none absolute whitespace-nowrap border border-[#FFE600]/60 bg-[#080B11]/[0.92] px-2.5 py-1 font-display text-[11px] font-semibold text-white shadow-lg animate-batch-swap ${calloutPosClass}`}
+                    className={`hidden sm:block pointer-events-none absolute whitespace-nowrap border border-[var(--accent)] bg-[#080B11] px-2.5 py-1 font-display text-[11px] font-semibold text-white shadow-xl animate-batch-swap ${calloutPosClass}`}
                   >
                     {landmark.shortLabel}
                   </span>
