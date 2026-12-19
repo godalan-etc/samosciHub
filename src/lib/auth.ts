@@ -5,8 +5,25 @@ import { getDb } from "@/lib/db";
 export const ADMIN_COOKIE_NAME = "samosci_admin_token";
 
 const SCRYPT_PREFIX = "scrypt$";
-const SESSION_SECRET =
-  process.env.ADMIN_SESSION_SECRET || "samosci-psu-hub-blueprint-secret-key-2026";
+const DEV_FALLBACK_SECRET = "samosci-psu-hub-blueprint-secret-key-2026";
+let ephemeralProductionSecret: string | null = null;
+
+function getSessionSecret(): string {
+  const envSecret = process.env.ADMIN_SESSION_SECRET?.trim();
+  if (envSecret) {
+    return envSecret;
+  }
+  if (process.env.NODE_ENV === "production") {
+    if (!ephemeralProductionSecret) {
+      ephemeralProductionSecret = crypto.randomBytes(32).toString("hex");
+      console.warn(
+        "[SAMO SCI] WARNING: ADMIN_SESSION_SECRET is not set in production. Using an ephemeral process secret; sessions will reset on restart."
+      );
+    }
+    return ephemeralProductionSecret;
+  }
+  return DEV_FALLBACK_SECRET;
+}
 
 export function isPasswordHashed(stored: string): boolean {
   return typeof stored === "string" && stored.startsWith(SCRYPT_PREFIX);
@@ -33,7 +50,7 @@ export function verifyPassword(plain: string, stored: string): boolean {
 
 export function computeAdminToken(adminPassword: string): string {
   return crypto
-    .createHmac("sha256", SESSION_SECRET)
+    .createHmac("sha256", getSessionSecret())
     .update(`samosci-admin:${adminPassword}`)
     .digest("hex");
 }

@@ -28,6 +28,7 @@ interface SecurityTabProps {
   onHubRestored: (data: PublicHubData) => void;
   onMembersUpdated: (members: Member[]) => void;
   onNotify: (type: "success" | "error", text: string) => void;
+  onUnauthorized?: () => void;
 }
 
 function formatThaiDateTime(iso: string): string {
@@ -44,6 +45,7 @@ export function SecurityTab({
   onHubRestored,
   onMembersUpdated,
   onNotify,
+  onUnauthorized,
 }: SecurityTabProps) {
   const [passwordFormOpen, setPasswordFormOpen] = useState(false);
   const [currentPassword, setCurrentPassword] = useState("");
@@ -128,6 +130,10 @@ export function SecurityTab({
           newPassword: trimmedNewPassword,
         }),
       });
+      if (res.status === 401) {
+        onUnauthorized?.();
+        return;
+      }
       const data = (await res.json()) as { error?: string; message?: string };
       if (!res.ok) {
         onNotify("error", data.error || "เปลี่ยนรหัสผ่านไม่สำเร็จ");
@@ -224,6 +230,10 @@ export function SecurityTab({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ members: nextMembers }),
       });
+      if (res.status === 401) {
+        onUnauthorized?.();
+        return;
+      }
       const data = (await res.json()) as { members?: Member[]; error?: string };
       if (!res.ok || !data.members) {
         onNotify("error", data.error || "นำเข้าข้อมูล CSV ไม่สำเร็จ");
@@ -312,6 +322,10 @@ export function SecurityTab({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(restorePayload),
       });
+      if (res.status === 401) {
+        onUnauthorized?.();
+        return;
+      }
       const data = (await res.json()) as Partial<PublicHubData> & {
         error?: string;
       };

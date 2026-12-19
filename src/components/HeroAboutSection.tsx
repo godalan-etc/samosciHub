@@ -29,7 +29,7 @@ const BscBuilding3D = dynamic(
     loading: () => (
       <div className="w-full h-[350px] sm:h-[430px] lg:h-[520px] flex items-center justify-center lg:justify-end">
         <img
-          src="/assets/bsc-blueprint.png"
+          src="/assets/bsc-blueprint.webp"
           alt="ภาพเส้นสายสถาปัตยกรรมอาคารศูนย์วิทยาศาสตร์ คณะวิทยาศาสตร์ ม.อ."
           className="w-full max-w-xl h-auto max-h-[34vh] sm:max-h-[44vh] lg:max-h-[54vh] object-contain mix-blend-multiply opacity-90 select-none"
         />

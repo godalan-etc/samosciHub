@@ -31,7 +31,7 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
     null
   );
 
-  // Opening full-screen SAMO SCI 69 Logo zoom & fade animation
+  // Opening full-screen SAMO SCI 69 Logo zoom & fade animation (once per session unless replayed)
   useEffect(() => {
     const prefersReduced = window.matchMedia(
       "(prefers-reduced-motion: reduce)"
@@ -39,6 +39,18 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
     if (prefersReduced) {
       setShowIntro(false);
       return;
+    }
+
+    if (introRunKey === 0) {
+      try {
+        if (window.sessionStorage.getItem("samosci_intro_seen") === "1") {
+          setShowIntro(false);
+          return;
+        }
+        window.sessionStorage.setItem("samosci_intro_seen", "1");
+      } catch {
+        // Ignore storage errors in restricted browsing contexts
+      }
     }
 
     setShowIntro(true);
@@ -124,6 +136,7 @@ export function SlideDeck({ config, members, services }: SlideDeckProps) {
         activeSectionId={activeSectionId}
         scrollProgress={scrollProgress}
         onNavigate={scrollToSection}
+        onOpenCommand={() => setCommandOpen(true)}
       />
 
       <main id="main-content">

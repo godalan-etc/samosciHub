@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { updateDb } from "@/lib/db";
+import {
+  cleanupOrphanedUploads,
+  collectReferencedUploads,
+  sameOriginErrorResponse,
+  verifySameOrigin,
+} from "@/lib/request-security";
 import { sanitizeImageUrl, sanitizeSocialContact } from "@/lib/url-safety";
 import { Member, MemberGroup } from "@/types/hub";
 
@@ -11,6 +17,9 @@ function normalizeGroup(value: unknown): MemberGroup {
 }
 
 export async function POST(request: Request) {
+  if (!verifySameOrigin(request)) {
+    return sameOriginErrorResponse();
+  }
   if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -67,6 +76,9 @@ export async function POST(request: Request) {
 }
 
 export async function PUT(request: Request) {
+  if (!verifySameOrigin(request)) {
+    return sameOriginErrorResponse();
+  }
   if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -117,10 +129,20 @@ export async function PUT(request: Request) {
         });
       }
 
-      const updated = await updateDb((current) => ({
-        ...current,
-        members: sanitizedMembers,
-      }));
+      const removedCandidates: Array<string | undefined> = [];
+      const updated = await updateDb((current) => {
+        for (const mem of current.members) {
+          removedCandidates.push(mem.imageUrl);
+        }
+        return {
+          ...current,
+          members: sanitizedMembers,
+        };
+      });
+      await cleanupOrphanedUploads(
+        removedCandidates,
+        collectReferencedUploads(updated.members, updated.services)
+      );
       return NextResponse.json({
         members: [...updated.members].sort((a, b) => a.order - b.order),
       });
@@ -131,11 +153,13 @@ export async function PUT(request: Request) {
       return NextResponse.json({ error: "ไม่พบรหัสกรรมการ" }, { status: 400 });
     }
 
+    const removedCandidates: Array<string | undefined> = [];
     const updated = await updateDb((current) => ({
       ...current,
-      members: current.members.map((mem) =>
-        mem.id === item.id
-          ? {
+      members: current.members.map((mem) => {
+        if (mem.id !== item.id) return mem;
+        removedCandidates.push(mem.imageUrl);
+        return {
               ...mem,
               ...item,
               name: item.name !== undefined ? item.name.trim() : mem.name,
@@ -180,10 +204,14 @@ export async function PUT(request: Request) {
                         : mem.contacts.email,
                   }
                 : mem.contacts,
-            }
-          : mem
-      ),
+            };
+      }),
     }));
+
+    await cleanupOrphanedUploads(
+      removedCandidates,
+      collectReferencedUploads(updated.members, updated.services)
+    );
 
     return NextResponse.json({
       members: [...updated.members].sort((a, b) => a.order - b.order),
@@ -194,6 +222,9 @@ export async function PUT(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  if (!verifySameOrigin(request)) {
+    return sameOriginErrorResponse();
+  }
   if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -205,10 +236,21 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: "ไม่พบรหัสกรรมการที่ต้องการลบ" }, { status: 400 });
     }
 
-    const updated = await updateDb((current) => ({
-      ...current,
-      members: current.members.filter((mem) => mem.id !== id),
-    }));
+    const removedCandidates: Array<string | undefined> = [];
+    const updated = await updateDb((current) => {
+      for (const mem of current.members) {
+        if (mem.id === id) removedCandidates.push(mem.imageUrl);
+      }
+      return {
+        ...current,
+        members: current.members.filter((mem) => mem.id !== id),
+      };
+    });
+
+    await cleanupOrphanedUploads(
+      removedCandidates,
+      collectReferencedUploads(updated.members, updated.services)
+    );
 
     return NextResponse.json({
       members: [...updated.members].sort((a, b) => a.order - b.order),

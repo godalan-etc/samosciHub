@@ -16,6 +16,7 @@ interface SiteConfigTabProps {
   onUpdated: (config: SiteConfig) => void;
   onNotify: (type: "success" | "error", text: string) => void;
   onDirtyChange?: (dirty: boolean) => void;
+  onUnauthorized?: () => void;
 }
 
 type ConfigSectionId = "contact" | "hero" | "about" | "missions";
@@ -25,6 +26,7 @@ export function SiteConfigTab({
   onUpdated,
   onNotify,
   onDirtyChange,
+  onUnauthorized,
 }: SiteConfigTabProps) {
   const [form, setForm] = useState<SiteConfig>(config);
   const [activeSection, setActiveSection] =
@@ -89,6 +91,10 @@ export function SiteConfigTab({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ siteConfig: form }),
       });
+      if (res.status === 401) {
+        onUnauthorized?.();
+        return;
+      }
       const data = (await res.json()) as {
         siteConfig?: SiteConfig;
         error?: string;

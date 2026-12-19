@@ -214,11 +214,12 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
       "(prefers-reduced-motion: reduce)"
     ).matches;
 
-    const getRenderPixelRatio = () => {
-      const isMobile = window.innerWidth < 768;
-      return isMobile
-        ? Math.min(window.devicePixelRatio || 1, 2)
-        : Math.max(2, Math.min(window.devicePixelRatio || 1, 3));
+    const getRenderPixelRatio = () =>
+      Math.min(window.devicePixelRatio || 1, 2);
+
+    const onContextLost = (event: Event) => {
+      event.preventDefault();
+      setWebglFailed(true);
     };
 
     renderer.setPixelRatio(getRenderPixelRatio());
@@ -228,6 +229,7 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
     renderer.domElement.style.display = "block";
     renderer.domElement.style.width = "100%";
     renderer.domElement.style.height = "100%";
+    renderer.domElement.addEventListener("webglcontextlost", onContextLost);
     container.appendChild(renderer.domElement);
 
     const scene = new THREE.Scene();
@@ -1245,6 +1247,7 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
       io.disconnect();
       window.removeEventListener("scroll", onScroll);
       document.removeEventListener("visibilitychange", onVisibilityChange);
+      renderer.domElement.removeEventListener("webglcontextlost", onContextLost);
       if (renderer.domElement.parentNode === container) {
         container.removeChild(renderer.domElement);
       }
@@ -1303,7 +1306,7 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
     return (
       <div className="w-full flex justify-center lg:justify-end">
         <img
-          src="/assets/bsc-blueprint.png"
+          src="/assets/bsc-blueprint.webp"
           alt="ภาพเส้นสายสถาปัตยกรรมอาคารศูนย์วิทยาศาสตร์ คณะวิทยาศาสตร์ ม.อ."
           loading="lazy"
           decoding="async"

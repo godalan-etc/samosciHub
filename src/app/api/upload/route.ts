@@ -2,6 +2,7 @@ import fs from "fs/promises";
 import path from "path";
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
+import { sameOriginErrorResponse, verifySameOrigin } from "@/lib/request-security";
 
 export const dynamic = "force-dynamic";
 
@@ -52,6 +53,9 @@ function matchesImageMagicBytes(buf: Buffer, ext: string): boolean {
 }
 
 export async function POST(request: Request) {
+  if (!verifySameOrigin(request)) {
+    return sameOriginErrorResponse();
+  }
   if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }

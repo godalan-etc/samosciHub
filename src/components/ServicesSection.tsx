@@ -186,7 +186,7 @@ export function ServicesSection({ services }: ServicesSectionProps) {
         className="pointer-events-none select-none absolute -top-6 right-0 w-[420px] sm:w-[560px] lg:w-[680px] opacity-[0.07] will-change-transform"
       >
         <img
-          src="/assets/dome-blueprint.png"
+          src="/assets/dome-blueprint.webp"
           alt=""
           loading="lazy"
           decoding="async"

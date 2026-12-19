@@ -24,6 +24,7 @@ interface ServicesTabProps {
   services: ServiceWebsite[];
   onUpdated: (services: ServiceWebsite[]) => void;
   onNotify: (type: "success" | "error", text: string) => void;
+  onUnauthorized?: () => void;
 }
 
 const EMPTY_SERVICE: Omit<ServiceWebsite, "id" | "order"> = {
@@ -76,6 +77,7 @@ export function ServicesTab({
   services,
   onUpdated,
   onNotify,
+  onUnauthorized,
 }: ServicesTabProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(EMPTY_SERVICE);
@@ -214,6 +216,10 @@ export function ServicesTab({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(editingId ? { id: editingId, ...form } : form),
       });
+      if (res.status === 401) {
+        onUnauthorized?.();
+        return;
+      }
       const data = (await res.json()) as {
         services?: ServiceWebsite[];
         error?: string;
@@ -245,6 +251,10 @@ export function ServicesTab({
         `/api/services?id=${encodeURIComponent(deleteTarget.id)}`,
         { method: "DELETE" }
       );
+      if (res.status === 401) {
+        onUnauthorized?.();
+        return;
+      }
       const data = (await res.json()) as {
         services?: ServiceWebsite[];
         error?: string;
@@ -284,6 +294,11 @@ export function ServicesTab({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ services: normalized }),
       });
+      if (res.status === 401) {
+        onUpdated(previousServices);
+        onUnauthorized?.();
+        return;
+      }
       const data = (await res.json()) as { services?: ServiceWebsite[] };
       if (res.ok && data.services) {
         onUpdated(data.services);
@@ -649,6 +664,7 @@ export function ServicesTab({
                     label="รูปภาพหน้าปกเว็บไซต์ (อัปโหลดจากเครื่อง หรือ วาง URL)"
                     value={form.imageUrl}
                     onChange={(url) => setForm({ ...form, imageUrl: url })}
+                    onUnauthorized={onUnauthorized}
                   />
                 </div>
 

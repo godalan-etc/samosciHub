@@ -2,15 +2,50 @@ import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { getPublicHubData, updateDb } from "@/lib/db";
 import {
+  cleanupOrphanedUploads,
+  collectReferencedUploads,
+  sameOriginErrorResponse,
+  verifySameOrigin,
+} from "@/lib/request-security";
+import {
   sanitizeHttpUrl,
   sanitizeImageUrl,
   sanitizeSocialContact,
 } from "@/lib/url-safety";
-import { Member, ServiceStatus, ServiceWebsite, SiteConfig } from "@/types/hub";
+import {
+  Member,
+  ServiceStatus,
+  ServiceWebsite,
+  SiteConfig,
+  WhatWeDoItem,
+} from "@/types/hub";
 
 export const dynamic = "force-dynamic";
 
 const ALLOWED_STATUS: ServiceStatus[] = ["active", "coming_soon", "maintenance"];
+const MAX_MEMBERS = 200;
+const MAX_SERVICES = 100;
+const MAX_LINE_BATCHES = 30;
+const MAX_MISSIONS = 12;
+
+const SITE_CONFIG_STRING_KEYS = [
+  "heroBadge",
+  "heroTitle",
+  "heroSubtitle",
+  "heroTagline",
+  "whoWeAreTitle",
+  "whoWeAreSubtitle",
+  "whoWeAreDescription",
+  "whatWeDoTitle",
+  "whatWeDoSubtitle",
+  "lineTitle",
+  "lineSubtitle",
+  "lineResponseTime",
+  "igHandle",
+  "igResponseTime",
+  "fbName",
+  "fbResponseTime",
+] as const;
 
 export async function GET() {
   try {
@@ -22,6 +57,9 @@ export async function GET() {
 }
 
 export async function PUT(request: Request) {
+  if (!verifySameOrigin(request)) {
+    return sameOriginErrorResponse();
+  }
   const authenticated = await isAdminAuthenticated();
   if (!authenticated) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -36,6 +74,12 @@ export async function PUT(request: Request) {
 
     let normalizedMembers: Member[] | undefined;
     if (Array.isArray(body.members)) {
+      if (body.members.length > MAX_MEMBERS) {
+        return NextResponse.json(
+          { error: `จำนวนสมาชิกต้องไม่เกิน ${MAX_MEMBERS} รายการ` },
+          { status: 400 }
+        );
+      }
       normalizedMembers = body.members.map((m, idx) => ({
         ...m,
         name: String(m.name ?? "").trim(),
@@ -59,6 +103,12 @@ export async function PUT(request: Request) {
 
     let normalizedServices: ServiceWebsite[] | undefined;
     if (Array.isArray(body.services)) {
+      if (body.services.length > MAX_SERVICES) {
+        return NextResponse.json(
+          { error: `จำนวนเว็บไซต์บริการต้องไม่เกิน ${MAX_SERVICES} รายการ` },
+          { status: 400 }
+        );
+      }
       normalizedServices = [];
       for (let i = 0; i < body.services.length; i += 1) {
         const s = body.services[i];
@@ -97,7 +147,12 @@ export async function PUT(request: Request) {
       }
 
       const rawConfig = body.siteConfig;
-      normalizedSiteConfig = { ...rawConfig };
+      normalizedSiteConfig = {};
+      for (const key of SITE_CONFIG_STRING_KEYS) {
+        if (rawConfig[key] !== undefined) {
+          normalizedSiteConfig[key] = String(rawConfig[key] ?? "").trim();
+        }
+      }
 
       if (rawConfig.igUrl !== undefined) {
         const rawIg = String(rawConfig.igUrl ?? "").trim();
@@ -130,6 +185,12 @@ export async function PUT(request: Request) {
             { status: 400 }
           );
         }
+        if (rawConfig.lineBatches.length > MAX_LINE_BATCHES) {
+          return NextResponse.json(
+            { error: `จำนวนรุ่น LINE ต้องไม่เกิน ${MAX_LINE_BATCHES} รายการ` },
+            { status: 400 }
+          );
+        }
         const sanitizedBatches = [];
         for (let i = 0; i < rawConfig.lineBatches.length; i += 1) {
           const b = rawConfig.lineBatches[i];
@@ -155,25 +216,60 @@ export async function PUT(request: Request) {
         normalizedSiteConfig.lineBatches = sanitizedBatches;
       }
 
-      if (
-        rawConfig.whatWeDoItems !== undefined &&
-        !Array.isArray(rawConfig.whatWeDoItems)
-      ) {
-        return NextResponse.json(
-          { error: "ข้อมูลพันธกิจหลัก 4 ข้อต้องเป็นรายการ (Array)" },
-          { status: 400 }
+      if (rawConfig.whatWeDoItems !== undefined) {
+        if (!Array.isArray(rawConfig.whatWeDoItems)) {
+          return NextResponse.json(
+            { error: "ข้อมูลพันธกิจหลัก 4 ข้อต้องเป็นรายการ (Array)" },
+            { status: 400 }
+          );
+        }
+        if (rawConfig.whatWeDoItems.length > MAX_MISSIONS) {
+          return NextResponse.json(
+            { error: `จำนวนพันธกิจต้องไม่เกิน ${MAX_MISSIONS} ข้อ` },
+            { status: 400 }
+          );
+        }
+        const normalizedMissions: WhatWeDoItem[] = rawConfig.whatWeDoItems.map(
+          (item, i) => ({
+            id: String(item?.id ?? "").trim() || `mission-${i + 1}`,
+            badge: String(item?.badge ?? "").trim() || `0${i + 1}`,
+            title: String(item?.title ?? "").trim(),
+            description: String(item?.description ?? "").trim(),
+            icon: String(item?.icon ?? "").trim() || "compass",
+          })
         );
+        normalizedSiteConfig.whatWeDoItems = normalizedMissions;
       }
     }
 
-    const updated = await updateDb((current) => ({
-      ...current,
-      siteConfig: normalizedSiteConfig
-        ? { ...current.siteConfig, ...normalizedSiteConfig }
-        : current.siteConfig,
-      members: normalizedMembers ?? current.members,
-      services: normalizedServices ?? current.services,
-    }));
+    const removedUploadCandidates: Array<string | undefined> = [];
+    const updated = await updateDb((current) => {
+      if (normalizedMembers) {
+        for (const mem of current.members) {
+          removedUploadCandidates.push(mem.imageUrl);
+        }
+      }
+      if (normalizedServices) {
+        for (const srv of current.services) {
+          removedUploadCandidates.push(srv.imageUrl);
+        }
+      }
+      return {
+        ...current,
+        siteConfig: normalizedSiteConfig
+          ? { ...current.siteConfig, ...normalizedSiteConfig }
+          : current.siteConfig,
+        members: normalizedMembers ?? current.members,
+        services: normalizedServices ?? current.services,
+      };
+    });
+
+    if (removedUploadCandidates.length > 0) {
+      await cleanupOrphanedUploads(
+        removedUploadCandidates,
+        collectReferencedUploads(updated.members, updated.services)
+      );
+    }
 
     return NextResponse.json({
       siteConfig: updated.siteConfig,

@@ -1,7 +1,7 @@
 "use client";
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { Menu, X } from "lucide-react";
+import { Menu, Search, X } from "lucide-react";
 import { RollUpText } from "@/components/MotionPrimitives";
 
 export interface EditorialNavItem {
@@ -36,12 +36,14 @@ interface NavbarProps {
   activeSectionId: string;
   scrollProgress: number;
   onNavigate: (href: string) => void;
+  onOpenCommand?: () => void;
 }
 
 export function Navbar({
   activeSectionId,
   scrollProgress,
   onNavigate,
+  onOpenCommand,
 }: NavbarProps) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const railRef = useRef<HTMLDivElement | null>(null);
@@ -284,8 +286,8 @@ export function Navbar({
             />
           </a>
 
-          {/* Zone 2: Right-Aligned 4-Chapter Editorial Links & Mobile Toggle */}
-          <div className="flex items-center justify-end">
+          {/* Zone 2: Right-Aligned 4-Chapter Editorial Links & Quick Search */}
+          <div className="flex items-center justify-end gap-2 md:gap-6">
             <nav
               ref={navRef}
               aria-label="เมนูหลัก"
@@ -328,6 +330,28 @@ export function Navbar({
                 }`}
               />
             </nav>
+
+            {onOpenCommand && (
+              <>
+                <button
+                  type="button"
+                  onClick={onOpenCommand}
+                  aria-label="ค้นหาบริการหรือสมาชิก (Ctrl+K)"
+                  className="hidden md:inline-flex items-center gap-2 border border-[#080B11]/15 bg-white px-2.5 py-1.5 text-xs font-mono text-[var(--ink-secondary)] hover:border-[var(--ink-primary)] hover:text-[var(--ink-primary)] transition-colors duration-150"
+                >
+                  <Search className="h-3.5 w-3.5" />
+                  <span>⌘K</span>
+                </button>
+                <button
+                  type="button"
+                  onClick={onOpenCommand}
+                  aria-label="ค้นหาบริการหรือสมาชิก"
+                  className="md:hidden inline-flex h-11 w-11 items-center justify-center border border-[#080B11]/15 bg-white text-[var(--ink-primary)] hover:border-[var(--ink-primary)] active:scale-95 transition-[transform,border-color,background-color] duration-150"
+                >
+                  <Search className="h-4 w-4" />
+                </button>
+              </>
+            )}
 
             <button
               type="button"

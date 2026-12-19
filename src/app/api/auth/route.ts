@@ -8,6 +8,7 @@ import {
   verifyPassword,
 } from "@/lib/auth";
 import { getDb, updateDb } from "@/lib/db";
+import { sameOriginErrorResponse, verifySameOrigin } from "@/lib/request-security";
 
 export const dynamic = "force-dynamic";
 
@@ -16,13 +17,16 @@ const WINDOW_MS = 15 * 60 * 1000;
 const loginAttempts = new Map<string, { count: number; resetAt: number }>();
 
 function getClientIp(request: Request): string {
-  const forwarded = request.headers.get("x-forwarded-for");
-  if (forwarded) {
-    const first = forwarded.split(",")[0]?.trim();
-    if (first) return first;
+  if (process.env.TRUST_PROXY === "true") {
+    const forwarded = request.headers.get("x-forwarded-for");
+    if (forwarded) {
+      const first = forwarded.split(",")[0]?.trim();
+      if (first) return first;
+    }
+    const realIp = request.headers.get("x-real-ip")?.trim();
+    if (realIp) return realIp;
   }
-  const realIp = request.headers.get("x-real-ip")?.trim();
-  return realIp || "local";
+  return "direct";
 }
 
 function pruneExpiredAttempts(now: number): void {
@@ -75,6 +79,9 @@ export async function GET() {
 }
 
 export async function POST(request: Request) {
+  if (!verifySameOrigin(request)) {
+    return sameOriginErrorResponse();
+  }
   try {
     const body = (await request.json()) as { password?: string; action?: string };
 
@@ -143,6 +150,9 @@ export async function POST(request: Request) {
 }
 
 export async function PUT(request: Request) {
+  if (!verifySameOrigin(request)) {
+    return sameOriginErrorResponse();
+  }
   const authenticated = await isAdminAuthenticated();
   if (!authenticated) {
     return NextResponse.json({ error: "ไม่มีสิทธิ์เข้าถึง กรุณาเข้าสู่ระบบใหม่" }, { status: 401 });

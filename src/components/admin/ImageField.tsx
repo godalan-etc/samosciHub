@@ -8,13 +8,17 @@ interface ImageFieldProps {
   value: string;
   onChange: (url: string) => void;
   aspectClass?: string;
+  onUnauthorized?: () => void;
 }
+
+const MAX_FILE_BYTES = 8 * 1024 * 1024;
 
 export function ImageField({
   label,
   value,
   onChange,
   aspectClass = "aspect-[16/10]",
+  onUnauthorized,
 }: ImageFieldProps) {
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [uploading, setUploading] = useState(false);
@@ -29,6 +33,12 @@ export function ImageField({
     const file = e.target.files?.[0];
     if (!file) return;
 
+    if (file.size > MAX_FILE_BYTES) {
+      setError("ขนาดไฟล์เกิน 8 MB กรุณาย่อขนาดภาพก่อนอัปโหลด");
+      if (fileInputRef.current) fileInputRef.current.value = "";
+      return;
+    }
+
     setUploading(true);
     setError(null);
     try {
@@ -38,6 +48,10 @@ export function ImageField({
         method: "POST",
         body: formData,
       });
+      if (res.status === 401) {
+        onUnauthorized?.();
+        return;
+      }
       const data = (await res.json()) as { url?: string; error?: string };
       if (!res.ok || !data.url) {
         setError(data.error || "อัปโหลดรูปภาพไม่สำเร็จ");
@@ -123,6 +137,10 @@ export function ImageField({
               className="w-full rounded-lg border border-slate-200 bg-slate-50/60 pl-9 pr-3 py-2 text-sm text-[#080B11] placeholder:text-slate-400 focus:border-[#080B11] focus:bg-white transition-colors"
             />
           </div>
+
+          <p className="text-[11px] text-slate-400">
+            รองรับ PNG, JPG, WebP, GIF ขนาดไม่เกิน 8 MB
+          </p>
 
           {error && <p className="text-xs font-medium text-rose-700">{error}</p>}
         </div>

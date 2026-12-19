@@ -30,8 +30,7 @@ type AdminTab = "services" | "members" | "config" | "security";
 
 type PendingLeaveAction =
   | { type: "tab"; tab: AdminTab }
-  | { type: "logout" }
-  | { type: "home" };
+  | { type: "logout" };
 
 function AdminConsoleInner() {
   const searchParams = useSearchParams();
@@ -71,6 +70,15 @@ function AdminConsoleInner() {
       toastTimerRef.current = null;
     }, 4000);
   }, []);
+
+  const handleUnauthorized = useCallback(() => {
+    setConfigDirty(false);
+    setPendingAction(null);
+    setAuthenticated(false);
+    setPassword("");
+    setHubData(null);
+    notify("error", "เซสชันหมดอายุ กรุณาเข้าสู่ระบบใหม่อีกครั้ง");
+  }, [notify]);
 
   useEffect(() => {
     return () => {
@@ -200,13 +208,6 @@ function AdminConsoleInner() {
       return;
     }
     void executeLogout();
-  };
-
-  const handleHomeClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    if (activeTab === "config" && configDirty) {
-      e.preventDefault();
-      setPendingAction({ type: "home" });
-    }
   };
 
   if (checkingAuth) {
@@ -406,14 +407,15 @@ function AdminConsoleInner() {
             <span>คู่มือการใช้งาน</span>
           </button>
 
-          <Link
+          <a
             href="/"
-            onClick={handleHomeClick}
+            target="_blank"
+            rel="noopener noreferrer"
             className="w-full flex items-center gap-2.5 rounded-md px-3 py-2.5 font-display text-sm font-medium text-slate-600 hover:bg-slate-200/50 hover:text-slate-900 transition-colors"
           >
             <ArrowLeft className="h-4 w-4 shrink-0" />
             <span>ดูหน้าเว็บ</span>
-          </Link>
+          </a>
 
           <button
             type="button"
@@ -451,14 +453,15 @@ function AdminConsoleInner() {
               <BookOpen className="h-4 w-4 shrink-0" />
             </button>
 
-            <Link
+            <a
               href="/"
-              onClick={handleHomeClick}
+              target="_blank"
+              rel="noopener noreferrer"
               className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-display text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
             >
               <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
               <span>ดูหน้าเว็บ</span>
-            </Link>
+            </a>
 
             <button
               type="button"
@@ -560,6 +563,7 @@ function AdminConsoleInner() {
                     setHubData((prev) => (prev ? { ...prev, services } : prev))
                   }
                   onNotify={notify}
+                  onUnauthorized={handleUnauthorized}
                 />
               )}
 
@@ -570,6 +574,7 @@ function AdminConsoleInner() {
                     setHubData((prev) => (prev ? { ...prev, members } : prev))
                   }
                   onNotify={notify}
+                  onUnauthorized={handleUnauthorized}
                 />
               )}
 
@@ -583,6 +588,7 @@ function AdminConsoleInner() {
                     )
                   }
                   onNotify={notify}
+                  onUnauthorized={handleUnauthorized}
                 />
               )}
 
@@ -594,6 +600,7 @@ function AdminConsoleInner() {
                     setHubData((prev) => (prev ? { ...prev, members } : prev))
                   }
                   onNotify={notify}
+                  onUnauthorized={handleUnauthorized}
                 />
               )}
             </>
@@ -613,9 +620,7 @@ function AdminConsoleInner() {
         confirmLabel={
           pendingAction?.type === "logout"
             ? "ละทิ้งการแก้ไขและออกจากระบบ"
-            : pendingAction?.type === "home"
-              ? "ละทิ้งการแก้ไขและดูหน้าเว็บ"
-              : "ละทิ้งการแก้ไขและเปลี่ยนแท็บ"
+            : "ละทิ้งการแก้ไขและเปลี่ยนแท็บ"
         }
         cancelLabel="กลับไปแก้ไขต่อ"
         onCancel={() => setPendingAction(null)}
@@ -628,8 +633,6 @@ function AdminConsoleInner() {
             applyTabChange(action.tab);
           } else if (action.type === "logout") {
             void executeLogout();
-          } else if (action.type === "home") {
-            window.location.href = "/";
           }
         }}
       />

@@ -176,7 +176,7 @@ export function PlazaBlueprintMap({
         >
           {/* Crisp White-on-Black Line Art Blended Cleanly into Dark Surface */}
           <img
-            src="/assets/plaza-blueprint.png"
+            src="/assets/plaza-blueprint.webp"
             alt="แบบสถาปัตยกรรมลานคณะวิทยาศาสตร์ มหาวิทยาลัยสงขลานครินทร์"
             loading="lazy"
             decoding="async"

@@ -1,6 +1,12 @@
 import { NextResponse } from "next/server";
 import { isAdminAuthenticated } from "@/lib/auth";
 import { updateDb } from "@/lib/db";
+import {
+  cleanupOrphanedUploads,
+  collectReferencedUploads,
+  sameOriginErrorResponse,
+  verifySameOrigin,
+} from "@/lib/request-security";
 import { sanitizeHttpUrl, sanitizeImageUrl } from "@/lib/url-safety";
 import { ServiceStatus, ServiceWebsite } from "@/types/hub";
 
@@ -9,6 +15,9 @@ export const dynamic = "force-dynamic";
 const ALLOWED_STATUS: ServiceStatus[] = ["active", "coming_soon", "maintenance"];
 
 export async function POST(request: Request) {
+  if (!verifySameOrigin(request)) {
+    return sameOriginErrorResponse();
+  }
   if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -61,6 +70,9 @@ export async function POST(request: Request) {
 }
 
 export async function PUT(request: Request) {
+  if (!verifySameOrigin(request)) {
+    return sameOriginErrorResponse();
+  }
   if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -87,10 +99,20 @@ export async function PUT(request: Request) {
           status: ALLOWED_STATUS.includes(s.status) ? s.status : "active",
         });
       }
-      const updated = await updateDb((current) => ({
-        ...current,
-        services: normalizedServices,
-      }));
+      const removedCandidates: Array<string | undefined> = [];
+      const updated = await updateDb((current) => {
+        for (const srv of current.services) {
+          removedCandidates.push(srv.imageUrl);
+        }
+        return {
+          ...current,
+          services: normalizedServices,
+        };
+      });
+      await cleanupOrphanedUploads(
+        removedCandidates,
+        collectReferencedUploads(updated.members, updated.services)
+      );
       return NextResponse.json({
         services: [...updated.services].sort((a, b) => a.order - b.order),
       });
@@ -113,11 +135,13 @@ export async function PUT(request: Request) {
       nextUrl = safeUrl;
     }
 
+    const removedCandidates: Array<string | undefined> = [];
     const updated = await updateDb((current) => ({
       ...current,
-      services: current.services.map((srv) =>
-        srv.id === item.id
-          ? {
+      services: current.services.map((srv) => {
+        if (srv.id !== item.id) return srv;
+        removedCandidates.push(srv.imageUrl);
+        return {
               ...srv,
               ...item,
               title: item.title !== undefined ? item.title.trim() : srv.title,
@@ -136,10 +160,14 @@ export async function PUT(request: Request) {
                   : ALLOWED_STATUS.includes(srv.status)
                     ? srv.status
                     : "active",
-            }
-          : srv
-      ),
+            };
+      }),
     }));
+
+    await cleanupOrphanedUploads(
+      removedCandidates,
+      collectReferencedUploads(updated.members, updated.services)
+    );
 
     return NextResponse.json({
       services: [...updated.services].sort((a, b) => a.order - b.order),
@@ -150,6 +178,9 @@ export async function PUT(request: Request) {
 }
 
 export async function DELETE(request: Request) {
+  if (!verifySameOrigin(request)) {
+    return sameOriginErrorResponse();
+  }
   if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
   }
@@ -161,10 +192,21 @@ export async function DELETE(request: Request) {
       return NextResponse.json({ error: "ไม่พบรหัสบริการที่ต้องการลบ" }, { status: 400 });
     }
 
-    const updated = await updateDb((current) => ({
-      ...current,
-      services: current.services.filter((srv) => srv.id !== id),
-    }));
+    const removedCandidates: Array<string | undefined> = [];
+    const updated = await updateDb((current) => {
+      for (const srv of current.services) {
+        if (srv.id === id) removedCandidates.push(srv.imageUrl);
+      }
+      return {
+        ...current,
+        services: current.services.filter((srv) => srv.id !== id),
+      };
+    });
+
+    await cleanupOrphanedUploads(
+      removedCandidates,
+      collectReferencedUploads(updated.members, updated.services)
+    );
 
     return NextResponse.json({
       services: [...updated.services].sort((a, b) => a.order - b.order),

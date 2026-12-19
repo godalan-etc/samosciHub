@@ -21,6 +21,7 @@ interface MembersTabProps {
   members: Member[];
   onUpdated: (members: Member[]) => void;
   onNotify: (type: "success" | "error", text: string) => void;
+  onUnauthorized?: () => void;
 }
 
 const EMPTY_MEMBER: Omit<Member, "id" | "order"> = {
@@ -64,6 +65,7 @@ export function MembersTab({
   members,
   onUpdated,
   onNotify,
+  onUnauthorized,
 }: MembersTabProps) {
   const [editingId, setEditingId] = useState<string | null>(null);
   const [form, setForm] = useState(EMPTY_MEMBER);
@@ -211,6 +213,10 @@ export function MembersTab({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(editingId ? { id: editingId, ...form } : form),
       });
+      if (res.status === 401) {
+        onUnauthorized?.();
+        return;
+      }
       const data = (await res.json()) as { members?: Member[]; error?: string };
       if (!res.ok || !data.members) {
         onNotify("error", data.error || "บันทึกข้อมูลสมาชิกไม่สำเร็จ");
@@ -237,6 +243,10 @@ export function MembersTab({
         `/api/members?id=${encodeURIComponent(deleteTarget.id)}`,
         { method: "DELETE" }
       );
+      if (res.status === 401) {
+        onUnauthorized?.();
+        return;
+      }
       const data = (await res.json()) as { members?: Member[]; error?: string };
       if (!res.ok || !data.members) {
         onNotify("error", data.error || "ลบข้อมูลไม่สำเร็จ");
@@ -273,6 +283,11 @@ export function MembersTab({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ members: normalized }),
       });
+      if (res.status === 401) {
+        onUpdated(previousMembers);
+        onUnauthorized?.();
+        return;
+      }
       const data = (await res.json()) as { members?: Member[] };
       if (res.ok && data.members) {
         onUpdated(data.members);
@@ -724,6 +739,7 @@ export function MembersTab({
                     value={form.imageUrl}
                     onChange={(url) => setForm({ ...form, imageUrl: url })}
                     aspectClass="aspect-[4/5]"
+                    onUnauthorized={onUnauthorized}
                   />
 
                   <div>
