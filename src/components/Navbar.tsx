@@ -53,12 +53,8 @@ export function Navbar({
   const [isDragging, setIsDragging] = useState(false);
   const navRef = useRef<HTMLElement | null>(null);
   const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
+  const [hoveredNavId, setHoveredNavId] = useState<string | null>(null);
   const [indicator, setIndicator] = useState<{
-    left: number;
-    width: number;
-    visible: boolean;
-  }>({ left: 0, width: 0, visible: false });
-  const [hoverHighlight, setHoverHighlight] = useState<{
     left: number;
     width: number;
     visible: boolean;
@@ -68,14 +64,15 @@ export function Navbar({
     let cancelled = false;
     const updateIndicator = () => {
       if (cancelled) return;
-      const targetEl = linkRefs.current[activeSectionId];
+      const targetId = hoveredNavId ?? activeSectionId;
+      const targetEl = linkRefs.current[targetId];
       if (!targetEl || targetEl.offsetWidth === 0) {
         setIndicator((prev) => (prev.visible ? { ...prev, visible: false } : prev));
         return;
       }
       setIndicator({
-        left: targetEl.offsetLeft + 12,
-        width: Math.max(0, targetEl.offsetWidth - 24),
+        left: targetEl.offsetLeft,
+        width: targetEl.offsetWidth,
         visible: true,
       });
     };
@@ -87,7 +84,7 @@ export function Navbar({
       cancelled = true;
       window.removeEventListener("resize", updateIndicator);
     };
-  }, [activeSectionId]);
+  }, [activeSectionId, hoveredNavId]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -293,22 +290,9 @@ export function Navbar({
             <nav
               ref={navRef}
               aria-label="เมนูหลัก"
-              onMouseLeave={() =>
-                setHoverHighlight((prev) => ({ ...prev, visible: false }))
-              }
-              className="relative hidden md:flex items-center gap-1.5 lg:gap-3"
+              onMouseLeave={() => setHoveredNavId(null)}
+              className="relative hidden md:flex items-center gap-7 lg:gap-9"
             >
-              <span
-                aria-hidden="true"
-                style={{
-                  transform: `translate3d(${hoverHighlight.left}px, 0, 0)`,
-                  width: `${hoverHighlight.width}px`,
-                }}
-                className={`pointer-events-none absolute inset-y-0.5 left-0 bg-[#080B11]/[0.06] transition-[transform,width,opacity] duration-200 motion-reduce:transition-none ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
-                  hoverHighlight.visible ? "opacity-100" : "opacity-0"
-                }`}
-              />
-
               {navLinks.map((item) => {
                 const isActive = item.id === activeSectionId;
                 return (
@@ -319,25 +303,11 @@ export function Navbar({
                     }}
                     href={item.href}
                     aria-current={isActive ? "location" : undefined}
-                    onMouseEnter={(e) =>
-                      setHoverHighlight({
-                        left: e.currentTarget.offsetLeft,
-                        width: e.currentTarget.offsetWidth,
-                        visible: true,
-                      })
-                    }
-                    onFocus={(e) =>
-                      setHoverHighlight({
-                        left: e.currentTarget.offsetLeft,
-                        width: e.currentTarget.offsetWidth,
-                        visible: true,
-                      })
-                    }
-                    onBlur={() =>
-                      setHoverHighlight((prev) => ({ ...prev, visible: false }))
-                    }
+                    onMouseEnter={() => setHoveredNavId(item.id)}
+                    onFocus={() => setHoveredNavId(item.id)}
+                    onBlur={() => setHoveredNavId(null)}
                     onClick={(e) => handleNavClick(e, item.href)}
-                    className={`relative z-10 px-3 py-2 font-display text-sm transition-colors duration-150 ${
+                    className={`relative py-2 font-display text-sm transition-colors duration-150 ${
                       isActive
                         ? "font-semibold text-[var(--ink-primary)]"
                         : "font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
@@ -354,7 +324,7 @@ export function Navbar({
                   transform: `translate3d(${indicator.left}px, 0, 0)`,
                   width: `${indicator.width}px`,
                 }}
-                className={`pointer-events-none absolute bottom-0 left-0 h-[2px] bg-[var(--ink-primary)] transition-[transform,width,opacity] duration-300 motion-reduce:transition-none ease-[cubic-bezier(0.16,1,0.3,1)] will-change-transform ${
+                className={`pointer-events-none absolute bottom-0 left-0 h-[2px] bg-[var(--ink-primary)] transition-[transform,width,opacity] duration-300 motion-reduce:transition-none ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
                   indicator.visible ? "opacity-100" : "opacity-0"
                 }`}
               />
