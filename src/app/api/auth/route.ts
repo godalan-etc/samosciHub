@@ -25,16 +25,48 @@ function getClientIp(request: Request): string {
   return realIp || "local";
 }
 
-function recordFailedAttempt(ip: string, now: number): number {
-  const existing = loginAttempts.get(ip);
+function pruneExpiredAttempts(now: number): void {
+  if (loginAttempts.size <= 200) return;
+  for (const [key, entry] of loginAttempts.entries()) {
+    if (now >= entry.resetAt) {
+      loginAttempts.delete(key);
+    }
+  }
+}
+
+function recordFailedAttempt(key: string, now: number): number {
+  pruneExpiredAttempts(now);
+  const existing = loginAttempts.get(key);
   if (!existing || now >= existing.resetAt) {
-    loginAttempts.set(ip, { count: 1, resetAt: now + WINDOW_MS });
+    loginAttempts.set(key, { count: 1, resetAt: now + WINDOW_MS });
     return 1;
   }
   const nextCount = existing.count + 1;
   existing.count = nextCount;
-  loginAttempts.set(ip, existing);
+  loginAttempts.set(key, existing);
   return nextCount;
+}
+
+function checkRateLimit(key: string, now: number): NextResponse | null {
+  const rateEntry = loginAttempts.get(key);
+  if (rateEntry && now < rateEntry.resetAt && rateEntry.count >= MAX_LOGIN_ATTEMPTS) {
+    const retryAfterSeconds = Math.max(
+      1,
+      Math.ceil((rateEntry.resetAt - now) / 1000)
+    );
+    const retryMinutes = Math.max(1, Math.ceil(retryAfterSeconds / 60));
+    return NextResponse.json(
+      {
+        error: `พยายามดำเนินการผิดเกินกำหนด กรุณารออีก ${retryMinutes} นาที`,
+        retryAfterSeconds,
+      },
+      {
+        status: 429,
+        headers: { "Retry-After": String(retryAfterSeconds) },
+      }
+    );
+  }
+  return null;
 }
 
 export async function GET() {
@@ -60,24 +92,8 @@ export async function POST(request: Request) {
 
     const ip = getClientIp(request);
     const now = Date.now();
-    const rateEntry = loginAttempts.get(ip);
-    if (rateEntry && now < rateEntry.resetAt && rateEntry.count >= MAX_LOGIN_ATTEMPTS) {
-      const retryAfterSeconds = Math.max(
-        1,
-        Math.ceil((rateEntry.resetAt - now) / 1000)
-      );
-      const retryMinutes = Math.max(1, Math.ceil(retryAfterSeconds / 60));
-      return NextResponse.json(
-        {
-          error: `พยายามเข้าสู่ระบบผิดเกินกำหนด กรุณารออีก ${retryMinutes} นาที`,
-          retryAfterSeconds,
-        },
-        {
-          status: 429,
-          headers: { "Retry-After": String(retryAfterSeconds) },
-        }
-      );
-    }
+    const blocked = checkRateLimit(ip, now);
+    if (blocked) return blocked;
 
     const password = typeof body.password === "string" ? body.password : "";
     if (!password) {
@@ -133,6 +149,12 @@ export async function PUT(request: Request) {
   }
 
   try {
+    const ip = getClientIp(request);
+    const pwKey = `pw:${ip}`;
+    const now = Date.now();
+    const blocked = checkRateLimit(pwKey, now);
+    if (blocked) return blocked;
+
     const body = (await request.json()) as {
       currentPassword?: string;
       newPassword?: string;
@@ -150,8 +172,20 @@ export async function PUT(request: Request) {
 
     const db = await getDb();
     if (!verifyPassword(currentPassword, db.adminPassword)) {
-      return NextResponse.json({ error: "รหัสผ่านปัจจุบันไม่ถูกต้อง" }, { status: 400 });
+      const attempts = recordFailedAttempt(pwKey, now);
+      const remaining = Math.max(0, MAX_LOGIN_ATTEMPTS - attempts);
+      return NextResponse.json(
+        {
+          error:
+            remaining > 0
+              ? `รหัสผ่านปัจจุบันไม่ถูกต้อง (เหลือโอกาสอีก ${remaining} ครั้ง)`
+              : "ตรวจสอบรหัสผ่านปัจจุบันผิดครบ 5 ครั้ง กรุณารอ 15 นาที",
+        },
+        { status: 400 }
+      );
     }
+
+    loginAttempts.delete(pwKey);
 
     const hashedNewPassword = hashPassword(newPassword);
     await updateDb((current) => ({

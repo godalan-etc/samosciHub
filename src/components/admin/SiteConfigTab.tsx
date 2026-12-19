@@ -601,19 +601,9 @@ export function SiteConfigTab({
                     key={item.id}
                     className="rounded-xl bg-slate-50/70 border border-slate-200/60 p-4 space-y-2.5"
                   >
-                    <div className="flex items-center justify-between gap-2">
-                      <span className="font-display text-sm font-bold text-[#080B11]">
-                        พันธกิจ #{idx + 1}
-                      </span>
-                      <input
-                        type="text"
-                        value={item.badge}
-                        onChange={(e) =>
-                          updateMission(idx, { badge: e.target.value })
-                        }
-                        className="w-40 rounded-lg border border-slate-200 bg-white px-2.5 py-1 text-xs font-mono text-[#080B11] focus:border-[#080B11]"
-                      />
-                    </div>
+                    <span className="block font-display text-sm font-bold text-[#080B11]">
+                      พันธกิจ #{idx + 1}
+                    </span>
                     <input
                       type="text"
                       value={item.title}

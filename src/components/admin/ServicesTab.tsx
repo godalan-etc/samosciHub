@@ -98,8 +98,10 @@ export function ServicesTab({
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !deleteTarget) {
         setDrawerOpen(false);
+        setEditingId(null);
+        setForm(EMPTY_SERVICE);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -107,7 +109,7 @@ export function ServicesTab({
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [drawerOpen]);
+  }, [drawerOpen, deleteTarget]);
 
   const {
     activeCount,

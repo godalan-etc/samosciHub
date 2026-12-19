@@ -940,7 +940,9 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
     scanPlane.rotation.x = Math.PI / 2;
 
     const scanBorderGeo = registerDisposable(
-      new THREE.EdgesGeometry(new THREE.BoxGeometry(8.2, 0.02, 5.8))
+      new THREE.EdgesGeometry(
+        registerDisposable(new THREE.BoxGeometry(8.2, 0.02, 5.8))
+      )
     );
     const scanBorderMat = registerDisposable(
       new THREE.LineBasicMaterial({
@@ -1034,14 +1036,15 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
     };
     handleResize();
 
-    const resizeObserver = new ResizeObserver(handleResize);
-    resizeObserver.observe(container);
-
     let isVisibleInViewport = true;
     let isTabVisible = !document.hidden;
+    let resumeRenderLoop = () => {};
     const io = new IntersectionObserver(
       ([entry]) => {
         isVisibleInViewport = entry ? entry.isIntersecting : true;
+        if (isVisibleInViewport && isTabVisible) {
+          resumeRenderLoop();
+        }
       },
       { threshold: 0.05 }
     );
@@ -1049,6 +1052,9 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
 
     const onVisibilityChange = () => {
       isTabVisible = !document.hidden;
+      if (isVisibleInViewport && isTabVisible) {
+        resumeRenderLoop();
+      }
     };
     document.addEventListener("visibilitychange", onVisibilityChange);
 
@@ -1193,19 +1199,32 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
     };
 
     const animate = (nowMs: number) => {
-      rafId = window.requestAnimationFrame(animate);
       if (!isVisibleInViewport || !isTabVisible) {
+        rafId = 0;
         prevTimeMs = nowMs;
         return;
       }
+      rafId = window.requestAnimationFrame(animate);
       stepAndRender(nowMs);
+    };
+
+    resumeRenderLoop = () => {
+      if (
+        prefersReducedMotion ||
+        !isVisibleInViewport ||
+        !isTabVisible ||
+        rafId
+      ) {
+        return;
+      }
+      prevTimeMs = performance.now();
+      rafId = window.requestAnimationFrame(animate);
     };
 
     const onViewportResize = () => {
       handleResize();
       scheduleSingleRender();
     };
-    resizeObserver.disconnect();
     const reducedAwareResizeObserver = new ResizeObserver(onViewportResize);
     reducedAwareResizeObserver.observe(container);
 
@@ -1214,7 +1233,9 @@ export function BscBuilding3D({ introDone }: BscBuilding3DProps) {
       stepAndRender(performance.now());
     } else {
       requestRenderRef.current = null;
-      rafId = window.requestAnimationFrame(animate);
+      if (isVisibleInViewport && isTabVisible) {
+        rafId = window.requestAnimationFrame(animate);
+      }
     }
 
     return () => {

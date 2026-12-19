@@ -15,6 +15,42 @@ const ALLOWED_TYPES: Record<string, string> = {
 
 const MAX_BYTES = 8 * 1024 * 1024; // 8 MB
 
+function matchesImageMagicBytes(buf: Buffer, ext: string): boolean {
+  if (ext === ".png") {
+    return (
+      buf.length >= 8 &&
+      buf[0] === 0x89 &&
+      buf[1] === 0x50 &&
+      buf[2] === 0x4e &&
+      buf[3] === 0x47 &&
+      buf[4] === 0x0d &&
+      buf[5] === 0x0a &&
+      buf[6] === 0x1a &&
+      buf[7] === 0x0a
+    );
+  }
+  if (ext === ".jpg") {
+    return buf.length >= 3 && buf[0] === 0xff && buf[1] === 0xd8 && buf[2] === 0xff;
+  }
+  if (ext === ".gif") {
+    return (
+      buf.length >= 4 &&
+      buf[0] === 0x47 &&
+      buf[1] === 0x49 &&
+      buf[2] === 0x46 &&
+      buf[3] === 0x38
+    );
+  }
+  if (ext === ".webp") {
+    return (
+      buf.length >= 12 &&
+      buf.toString("ascii", 0, 4) === "RIFF" &&
+      buf.toString("ascii", 8, 12) === "WEBP"
+    );
+  }
+  return false;
+}
+
 export async function POST(request: Request) {
   if (!(await isAdminAuthenticated())) {
     return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -55,11 +91,17 @@ export async function POST(request: Request) {
       .slice(0, 40) || "upload";
 
     const fileName = `${Date.now()}-${baseName}${ext}`;
-    const uploadsDir = path.join(process.cwd(), "public", "uploads");
-    await fs.mkdir(uploadsDir, { recursive: true });
-
     const arrayBuffer = await file.arrayBuffer();
     const buffer = Buffer.from(arrayBuffer);
+    if (!matchesImageMagicBytes(buffer, ext)) {
+      return NextResponse.json(
+        { error: "ไฟล์รูปภาพไม่ถูกต้องหรือไม่ตรงกับนามสกุลไฟล์" },
+        { status: 400 }
+      );
+    }
+
+    const uploadsDir = path.join(process.cwd(), "public", "uploads");
+    await fs.mkdir(uploadsDir, { recursive: true });
     await fs.writeFile(path.join(uploadsDir, fileName), buffer);
 
     return NextResponse.json({ url: `/uploads/${fileName}` });

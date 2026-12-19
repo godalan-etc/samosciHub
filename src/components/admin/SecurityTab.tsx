@@ -698,7 +698,7 @@ export function SecurityTab({
                                     อนุกรรมการ
                                   </span>
                                 ) : (
-                                  <span className="rounded-full bg-[#FFE600] px-2 py-0.5 text-[10px] font-semibold text-[#080B11]">
+                                  <span className="rounded-full bg-slate-100 px-2 py-0.5 text-[10px] font-semibold text-slate-800">
                                     กรรมการฯ
                                   </span>
                                 )}

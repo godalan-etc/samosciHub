@@ -80,10 +80,6 @@ function enqueueWrite<T>(task: () => Promise<T>): Promise<T> {
   return next;
 }
 
-export async function saveDb(nextDb: HubDatabase): Promise<HubDatabase> {
-  return enqueueWrite(() => writeToDisk(nextDb));
-}
-
 export async function updateDb(
   updater: (current: HubDatabase) => HubDatabase | Promise<HubDatabase>
 ): Promise<HubDatabase> {

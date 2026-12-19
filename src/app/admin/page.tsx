@@ -28,6 +28,11 @@ import { PublicHubData } from "@/types/hub";
 
 type AdminTab = "services" | "members" | "config" | "security";
 
+type PendingLeaveAction =
+  | { type: "tab"; tab: AdminTab }
+  | { type: "logout" }
+  | { type: "home" };
+
 function AdminConsoleInner() {
   const searchParams = useSearchParams();
   const initialTab = (searchParams.get("tab") as AdminTab) || "services";
@@ -47,7 +52,8 @@ function AdminConsoleInner() {
   const [hubData, setHubData] = useState<PublicHubData | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [configDirty, setConfigDirty] = useState(false);
-  const [pendingTab, setPendingTab] = useState<AdminTab | null>(null);
+  const [pendingAction, setPendingAction] =
+    useState<PendingLeaveAction | null>(null);
   const [guideOpen, setGuideOpen] = useState(false);
   const [toast, setToast] = useState<{
     type: "success" | "error";
@@ -104,13 +110,23 @@ function AdminConsoleInner() {
     (nextTab: AdminTab) => {
       if (nextTab === activeTab) return;
       if (activeTab === "config" && configDirty) {
-        setPendingTab(nextTab);
+        setPendingAction({ type: "tab", tab: nextTab });
         return;
       }
       applyTabChange(nextTab);
     },
     [activeTab, configDirty, applyTabChange]
   );
+
+  useEffect(() => {
+    if (!(activeTab === "config" && configDirty)) return;
+    const handleBeforeUnload = (e: BeforeUnloadEvent) => {
+      e.preventDefault();
+      e.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    return () => window.removeEventListener("beforeunload", handleBeforeUnload);
+  }, [activeTab, configDirty]);
 
   useEffect(() => {
     const check = async () => {
@@ -158,7 +174,7 @@ function AdminConsoleInner() {
     }
   };
 
-  const handleLogout = async () => {
+  const executeLogout = async () => {
     try {
       const res = await fetch("/api/auth", {
         method: "POST",
@@ -169,11 +185,27 @@ function AdminConsoleInner() {
         notify("error", "ออกจากระบบไม่สำเร็จ กรุณาลองใหม่อีกครั้ง");
         return;
       }
+      setConfigDirty(false);
       setAuthenticated(false);
       setHubData(null);
       setLoadError(null);
     } catch {
       notify("error", "ไม่สามารถเชื่อมต่อเซิร์ฟเวอร์ได้");
+    }
+  };
+
+  const handleLogout = () => {
+    if (activeTab === "config" && configDirty) {
+      setPendingAction({ type: "logout" });
+      return;
+    }
+    void executeLogout();
+  };
+
+  const handleHomeClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    if (activeTab === "config" && configDirty) {
+      e.preventDefault();
+      setPendingAction({ type: "home" });
     }
   };
 
@@ -376,6 +408,7 @@ function AdminConsoleInner() {
 
           <Link
             href="/"
+            onClick={handleHomeClick}
             className="w-full flex items-center gap-2.5 rounded-md px-3 py-2.5 font-display text-sm font-medium text-slate-600 hover:bg-slate-200/50 hover:text-slate-900 transition-colors"
           >
             <ArrowLeft className="h-4 w-4 shrink-0" />
@@ -420,6 +453,7 @@ function AdminConsoleInner() {
 
             <Link
               href="/"
+              onClick={handleHomeClick}
               className="inline-flex items-center gap-1.5 rounded-md px-2.5 py-1.5 font-display text-xs font-medium text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors"
             >
               <ArrowLeft className="h-3.5 w-3.5 shrink-0" />
@@ -572,19 +606,31 @@ function AdminConsoleInner() {
         onClose={() => setGuideOpen(false)}
       />
       <ConfirmDialog
-        open={Boolean(pendingTab)}
+        open={Boolean(pendingAction)}
         tone="warning"
         title="มีการแก้ไขที่ยังไม่บันทึก"
-        description="คุณมีการเปลี่ยนแปลงข้อมูลในแท็บเนื้อหาและช่องทางติดต่อที่ยังไม่ได้กดบันทึก ต้องการละทิ้งการแก้ไขแล้วสลับแท็บหรือไม่?"
-        confirmLabel="ละทิ้งการแก้ไขและเปลี่ยนแท็บ"
+        description="คุณมีการเปลี่ยนแปลงข้อมูลในแท็บเนื้อหาและช่องทางติดต่อที่ยังไม่ได้กดบันทึก ต้องการละทิ้งการแก้ไขหรือไม่?"
+        confirmLabel={
+          pendingAction?.type === "logout"
+            ? "ละทิ้งการแก้ไขและออกจากระบบ"
+            : pendingAction?.type === "home"
+              ? "ละทิ้งการแก้ไขและดูหน้าเว็บ"
+              : "ละทิ้งการแก้ไขและเปลี่ยนแท็บ"
+        }
         cancelLabel="กลับไปแก้ไขต่อ"
-        onCancel={() => setPendingTab(null)}
+        onCancel={() => setPendingAction(null)}
         onConfirm={() => {
-          if (pendingTab) {
-            setConfigDirty(false);
-            applyTabChange(pendingTab);
+          const action = pendingAction;
+          setPendingAction(null);
+          if (!action) return;
+          setConfigDirty(false);
+          if (action.type === "tab") {
+            applyTabChange(action.tab);
+          } else if (action.type === "logout") {
+            void executeLogout();
+          } else if (action.type === "home") {
+            window.location.href = "/";
           }
-          setPendingTab(null);
         }}
       />
     </div>

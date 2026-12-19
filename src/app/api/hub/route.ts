@@ -83,10 +83,93 @@ export async function PUT(request: Request) {
       }
     }
 
+    let normalizedSiteConfig: Partial<SiteConfig> | undefined;
+    if (body.siteConfig !== undefined) {
+      if (
+        !body.siteConfig ||
+        typeof body.siteConfig !== "object" ||
+        Array.isArray(body.siteConfig)
+      ) {
+        return NextResponse.json(
+          { error: "รูปแบบข้อมูล siteConfig ไม่ถูกต้อง" },
+          { status: 400 }
+        );
+      }
+
+      const rawConfig = body.siteConfig;
+      normalizedSiteConfig = { ...rawConfig };
+
+      if (rawConfig.igUrl !== undefined) {
+        const rawIg = String(rawConfig.igUrl ?? "").trim();
+        const safeIg = sanitizeHttpUrl(rawIg);
+        if (rawIg && !safeIg) {
+          return NextResponse.json(
+            { error: "ลิงก์ Instagram ต้องขึ้นต้นด้วย http:// หรือ https://" },
+            { status: 400 }
+          );
+        }
+        normalizedSiteConfig.igUrl = safeIg;
+      }
+
+      if (rawConfig.fbUrl !== undefined) {
+        const rawFb = String(rawConfig.fbUrl ?? "").trim();
+        const safeFb = sanitizeHttpUrl(rawFb);
+        if (rawFb && !safeFb) {
+          return NextResponse.json(
+            { error: "ลิงก์ Facebook ต้องขึ้นต้นด้วย http:// หรือ https://" },
+            { status: 400 }
+          );
+        }
+        normalizedSiteConfig.fbUrl = safeFb;
+      }
+
+      if (rawConfig.lineBatches !== undefined) {
+        if (!Array.isArray(rawConfig.lineBatches)) {
+          return NextResponse.json(
+            { error: "ข้อมูลรายการรุ่น LINE ต้องเป็นรายการ (Array)" },
+            { status: 400 }
+          );
+        }
+        const sanitizedBatches = [];
+        for (let i = 0; i < rawConfig.lineBatches.length; i += 1) {
+          const b = rawConfig.lineBatches[i];
+          const rawLineUrl = String(b?.lineUrl ?? "").trim();
+          const safeLineUrl = sanitizeHttpUrl(rawLineUrl);
+          if (rawLineUrl && !safeLineUrl) {
+            return NextResponse.json(
+              {
+                error: `ลิงก์ LINE รุ่น "${b?.title || b?.batchNumber || i + 1}" ต้องขึ้นต้นด้วย http:// หรือ https://`,
+              },
+              { status: 400 }
+            );
+          }
+          sanitizedBatches.push({
+            id: String(b?.id ?? "").trim() || `batch-${Date.now()}-${i + 1}`,
+            batchNumber: String(b?.batchNumber ?? "").trim(),
+            title: String(b?.title ?? "").trim(),
+            lineId: String(b?.lineId ?? "").trim(),
+            lineUrl: safeLineUrl,
+            description: String(b?.description ?? "").trim(),
+          });
+        }
+        normalizedSiteConfig.lineBatches = sanitizedBatches;
+      }
+
+      if (
+        rawConfig.whatWeDoItems !== undefined &&
+        !Array.isArray(rawConfig.whatWeDoItems)
+      ) {
+        return NextResponse.json(
+          { error: "ข้อมูลพันธกิจหลัก 4 ข้อต้องเป็นรายการ (Array)" },
+          { status: 400 }
+        );
+      }
+    }
+
     const updated = await updateDb((current) => ({
       ...current,
-      siteConfig: body.siteConfig
-        ? { ...current.siteConfig, ...body.siteConfig }
+      siteConfig: normalizedSiteConfig
+        ? { ...current.siteConfig, ...normalizedSiteConfig }
         : current.siteConfig,
       members: normalizedMembers ?? current.members,
       services: normalizedServices ?? current.services,

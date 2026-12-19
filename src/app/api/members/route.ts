@@ -77,20 +77,49 @@ export async function PUT(request: Request) {
       | Partial<Member>;
 
     if ("members" in body && Array.isArray(body.members)) {
+      const baseStamp = Date.now();
+      const sanitizedMembers: Member[] = [];
+      for (let i = 0; i < body.members.length; i += 1) {
+        const m = body.members[i];
+        const cleanName = String(m?.name ?? "").trim();
+        const cleanRole = String(m?.role ?? "").trim();
+        if (!cleanName || !cleanRole) {
+          return NextResponse.json(
+            {
+              error: `ข้อมูลสมาชิกลำดับที่ ${i + 1} ไม่ครบถ้วน (ต้องระบุชื่อ-นามสกุลและตำแหน่ง)`,
+            },
+            { status: 400 }
+          );
+        }
+        sanitizedMembers.push({
+          ...m,
+          id: String(m?.id ?? "").trim() || `mem-${baseStamp}-${i + 1}`,
+          name: cleanName,
+          nickname: String(m?.nickname ?? "").trim(),
+          role: cleanRole,
+          group: normalizeGroup(m?.group),
+          department: String(m?.department ?? "").trim() || "ฝ่ายบริหาร",
+          yearAndMajor:
+            String(m?.yearAndMajor ?? "").trim() || "คณะวิทยาศาสตร์ ม.อ.",
+          bio: String(m?.bio ?? "").trim(),
+          quote: String(m?.quote ?? "").trim(),
+          imageUrl: sanitizeImageUrl(
+            m?.imageUrl,
+            "/assets/members/member-1.svg"
+          ),
+          order: typeof m?.order === "number" ? m.order : i + 1,
+          contacts: {
+            instagram: sanitizeSocialContact(m?.contacts?.instagram),
+            facebook: sanitizeSocialContact(m?.contacts?.facebook),
+            line: String(m?.contacts?.line ?? "").trim(),
+            email: String(m?.contacts?.email ?? "").trim(),
+          },
+        });
+      }
+
       const updated = await updateDb((current) => ({
         ...current,
-        members: body.members!.map((m) => ({
-          ...m,
-          group: normalizeGroup(m.group),
-          imageUrl: sanitizeImageUrl(m.imageUrl, "/assets/members/member-1.svg"),
-          contacts: {
-            ...m.contacts,
-            instagram: sanitizeSocialContact(m.contacts?.instagram),
-            facebook: sanitizeSocialContact(m.contacts?.facebook),
-            line: m.contacts?.line?.trim() || "",
-            email: m.contacts?.email?.trim() || "",
-          },
-        })),
+        members: sanitizedMembers,
       }));
       return NextResponse.json({
         members: [...updated.members].sort((a, b) => a.order - b.order),

@@ -86,8 +86,10 @@ export function MembersTab({
     const prevOverflow = document.body.style.overflow;
     document.body.style.overflow = "hidden";
     const onKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
+      if (e.key === "Escape" && !deleteTarget) {
         setDrawerOpen(false);
+        setEditingId(null);
+        setForm(EMPTY_MEMBER);
       }
     };
     window.addEventListener("keydown", onKeyDown);
@@ -95,7 +97,7 @@ export function MembersTab({
       document.body.style.overflow = prevOverflow;
       window.removeEventListener("keydown", onKeyDown);
     };
-  }, [drawerOpen]);
+  }, [drawerOpen, deleteTarget]);
 
   const {
     committeeCount,

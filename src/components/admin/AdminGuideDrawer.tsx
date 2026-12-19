@@ -241,7 +241,7 @@ export function AdminGuideDrawer({
                   </li>
                   <li>
                     รองรับไฟล์รูป <strong>PNG, JPG, WebP, GIF</strong> ขนาดไม่เกิน{" "}
-                    <strong>5 MB</strong> (ระบบไม่อนุญาตให้อัปโหลดไฟล์{" "}
+                    <strong>8 MB</strong> (ระบบไม่อนุญาตให้อัปโหลดไฟล์{" "}
                     <code>.svg</code> เพื่อความปลอดภัย)
                   </li>
                 </ul>
@@ -286,7 +286,7 @@ export function AdminGuideDrawer({
                 <ul className="list-disc pl-5 space-y-1.5">
                   <li>
                     แนะนำใช้รูปแนวตั้งสัดส่วน <strong>4:5</strong>{" "}
-                    (ไฟล์ PNG/JPG/WebP/GIF ไม่เกิน 5 MB)
+                    (ไฟล์ PNG/JPG/WebP/GIF ไม่เกิน 8 MB)
                   </li>
                   <li>
                     หากยังไม่มีรูปจริง ระบบจะใช้อักษรย่อชื่อบนวงกลมสีเทาในหน้าแอดมิน

@@ -265,9 +265,14 @@ export function MembersSection({
     if (!requestedMemberId) return;
     const match = members.find((m) => m.id === requestedMemberId);
     if (match) {
+      const groupKey =
+        match.group === "subcommittee" ? "subcommittee" : "committee";
       setActiveGroup("all");
       setActiveDept("ทั้งหมด");
       setSearchQuery("");
+      setExpandedGroups((prev) =>
+        prev[groupKey] ? prev : { ...prev, [groupKey]: true }
+      );
       openModal(match);
     }
     onRequestedMemberHandled?.();

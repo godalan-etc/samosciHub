@@ -67,7 +67,7 @@ export function ConfirmDialog({
                 className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-lg ${
                   isDanger
                     ? "bg-rose-50 text-rose-700 border border-rose-200"
-                    : "bg-[#FFE600] text-[#080B11]"
+                    : "bg-amber-50 text-amber-700 border border-amber-200"
                 }`}
               >
                 <AlertTriangle className="h-4 w-4" />

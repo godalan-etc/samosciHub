@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { ImagePlus, Link2, Loader2, Upload } from "lucide-react";
 
 interface ImageFieldProps {
@@ -19,6 +19,11 @@ export function ImageField({
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [imgFailed, setImgFailed] = useState(false);
+
+  useEffect(() => {
+    setImgFailed(false);
+  }, [value]);
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -62,10 +67,11 @@ export function ImageField({
         <div
           className={`sm:col-span-4 ${aspectClass} rounded-xl border border-slate-200/80 bg-slate-50 overflow-hidden flex items-center justify-center`}
         >
-          {value ? (
+          {value && !imgFailed ? (
             <img
               src={value}
               alt="ตัวอย่างรูปภาพ"
+              onError={() => setImgFailed(true)}
               className={`h-full w-full ${
                 isSvg ? "object-contain p-1.5" : "object-cover object-top"
               }`}
@@ -73,7 +79,9 @@ export function ImageField({
           ) : (
             <div className="flex flex-col items-center gap-1 text-slate-400 p-3 text-center">
               <ImagePlus className="h-5 w-5" />
-              <span className="text-xs">ยังไม่มีรูปภาพ</span>
+              <span className="text-xs">
+                {imgFailed ? "โหลดรูปภาพไม่สำเร็จ" : "ยังไม่มีรูปภาพ"}
+              </span>
             </div>
           )}
         </div>
