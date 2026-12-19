@@ -217,33 +217,22 @@ export function CoverSlide({
               <button
                 type="button"
                 onClick={() => onSelectSection("#services")}
-                className="group relative overflow-hidden inline-flex min-h-[46px] items-stretch border border-[var(--bg-ink)] bg-[var(--bg-ink)] text-white active:scale-[0.98] transition-transform duration-150"
+                className="group inline-flex min-h-[46px] items-stretch border border-[var(--bg-ink)] bg-[var(--accent)] text-[var(--ink-primary)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[3px_3px_0_#080B11] active:translate-x-0 active:translate-y-0 active:shadow-none transition-[transform,box-shadow] duration-150 ease-out motion-reduce:transition-none"
               >
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-[var(--accent)] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-200 ease-out motion-reduce:transition-none"
-                />
-                <span className="relative z-10 inline-flex items-center px-5 py-3 font-display text-sm font-semibold text-white group-hover:text-[var(--ink-primary)] transition-colors duration-200">
+                <span className="inline-flex items-center px-5 py-3 font-display text-sm font-semibold">
                   เข้าดูเว็บไซต์บริการ
                 </span>
-                <span className="relative z-10 inline-flex items-center justify-center bg-[var(--accent)] text-[var(--ink-primary)] border-l border-[#080B11]/15 px-3.5 py-3">
-                  <ArrowUpRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                <span className="inline-flex items-center justify-center border-l border-[#080B11]/20 px-3.5 py-3">
+                  <ArrowUpRight className="h-4 w-4 transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 motion-reduce:transition-none" />
                 </span>
               </button>
 
               <button
                 type="button"
                 onClick={() => onSelectSection("#contact")}
-                className="group relative overflow-hidden inline-flex min-h-[46px] items-center border border-[var(--bg-ink)] bg-[var(--bg-card)] px-5 py-3 font-display text-sm font-semibold text-[var(--ink-primary)] active:scale-[0.98] transition-transform duration-150"
+                className="inline-flex min-h-[46px] items-center border border-[#080B11]/25 bg-[var(--bg-card)] px-5 py-3 font-display text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--bg-ink)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[3px_3px_0_#080B11] active:translate-x-0 active:translate-y-0 active:shadow-none transition-[transform,box-shadow,border-color] duration-150 ease-out motion-reduce:transition-none"
               >
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute inset-0 bg-[var(--bg-ink)] origin-left scale-x-0 group-hover:scale-x-100 transition-transform duration-200 ease-out motion-reduce:transition-none"
-                />
-                <span className="relative z-10 inline-flex items-center gap-2 group-hover:text-white transition-colors duration-200">
-                  <span>ติดต่อสโมสรฯ</span>
-                  <ArrowRight className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-0.5" />
-                </span>
+                ติดต่อสโมสรฯ
               </button>
             </div>
           </div>
