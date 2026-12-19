@@ -58,6 +58,11 @@ export function Navbar({
     width: number;
     visible: boolean;
   }>({ left: 0, width: 0, visible: false });
+  const [hoverHighlight, setHoverHighlight] = useState<{
+    left: number;
+    width: number;
+    visible: boolean;
+  }>({ left: 0, width: 0, visible: false });
 
   useEffect(() => {
     let cancelled = false;
@@ -69,8 +74,8 @@ export function Navbar({
         return;
       }
       setIndicator({
-        left: targetEl.offsetLeft,
-        width: targetEl.offsetWidth,
+        left: targetEl.offsetLeft + 12,
+        width: Math.max(0, targetEl.offsetWidth - 24),
         visible: true,
       });
     };
@@ -288,8 +293,22 @@ export function Navbar({
             <nav
               ref={navRef}
               aria-label="เมนูหลัก"
-              className="relative hidden md:flex items-center gap-7 lg:gap-9"
+              onMouseLeave={() =>
+                setHoverHighlight((prev) => ({ ...prev, visible: false }))
+              }
+              className="relative hidden md:flex items-center gap-1.5 lg:gap-3"
             >
+              <span
+                aria-hidden="true"
+                style={{
+                  transform: `translate3d(${hoverHighlight.left}px, 0, 0)`,
+                  width: `${hoverHighlight.width}px`,
+                }}
+                className={`pointer-events-none absolute inset-y-0.5 left-0 bg-[#080B11]/[0.06] transition-[transform,width,opacity] duration-200 motion-reduce:transition-none ease-[cubic-bezier(0.22,1,0.36,1)] will-change-transform ${
+                  hoverHighlight.visible ? "opacity-100" : "opacity-0"
+                }`}
+              />
+
               {navLinks.map((item) => {
                 const isActive = item.id === activeSectionId;
                 return (
@@ -300,8 +319,25 @@ export function Navbar({
                     }}
                     href={item.href}
                     aria-current={isActive ? "location" : undefined}
+                    onMouseEnter={(e) =>
+                      setHoverHighlight({
+                        left: e.currentTarget.offsetLeft,
+                        width: e.currentTarget.offsetWidth,
+                        visible: true,
+                      })
+                    }
+                    onFocus={(e) =>
+                      setHoverHighlight({
+                        left: e.currentTarget.offsetLeft,
+                        width: e.currentTarget.offsetWidth,
+                        visible: true,
+                      })
+                    }
+                    onBlur={() =>
+                      setHoverHighlight((prev) => ({ ...prev, visible: false }))
+                    }
                     onClick={(e) => handleNavClick(e, item.href)}
-                    className={`relative py-2 font-display text-sm transition-colors duration-150 ${
+                    className={`relative z-10 px-3 py-2 font-display text-sm transition-colors duration-150 ${
                       isActive
                         ? "font-semibold text-[var(--ink-primary)]"
                         : "font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
