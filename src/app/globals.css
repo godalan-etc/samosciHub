@@ -52,7 +52,14 @@ p {
 :focus-visible {
   outline: 2px solid var(--bg-ink);
   outline-offset: 2px;
-  box-shadow: 0 0 0 4px var(--accent);
+  box-shadow: none;
+}
+
+input:focus-visible,
+textarea:focus-visible,
+select:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 2px rgba(8, 11, 17, 0.14);
 }
 
 /* Clean neutral focus states scoped strictly to /admin CMS */

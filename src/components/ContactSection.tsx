@@ -9,6 +9,7 @@ import {
   Copy,
   Instagram,
   MessageCircle,
+  Search,
   Share2,
   ShieldCheck,
   X,
@@ -178,6 +179,7 @@ export function ContactSection({ config }: ContactSectionProps) {
                   })}
 
                   <div className="relative w-full">
+                    <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
                     <input
                       id="custom-batch-xx"
                       type="text"
@@ -185,10 +187,10 @@ export function ContactSection({ config }: ContactSectionProps) {
                       onChange={(e) => setCustomBatchXX(e.target.value)}
                       placeholder="รุ่นอื่น (XX)..."
                       aria-label="พิมพ์เลขรุ่นวิทยาศาสตร์อื่น"
-                      className={`w-full min-h-[42px] border px-3 py-2 text-xs font-medium text-white placeholder:text-slate-400 focus:border-[var(--accent)] focus:bg-white/10 transition-colors duration-150 ${
+                      className={`w-full min-h-[42px] border bg-white pl-8 py-2 text-xs font-medium text-[#080B11] placeholder:text-slate-500 transition-colors duration-150 ${
                         trimmedCustomBatch
-                          ? "border-[var(--accent)] bg-white/10 pr-8"
-                          : "border-white/20 bg-white/[0.06]"
+                          ? "border-[var(--accent)] pr-8"
+                          : "border-white/80 pr-3 focus:border-[var(--accent)]"
                       }`}
                     />
                     {customBatchXX.length > 0 && (
@@ -196,7 +198,7 @@ export function ContactSection({ config }: ContactSectionProps) {
                         type="button"
                         onClick={() => setCustomBatchXX("")}
                         aria-label="ล้างเลขรุ่นที่พิมพ์"
-                        className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center text-slate-300 hover:text-[var(--accent)] transition-colors duration-150"
+                        className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center text-slate-400 hover:text-[#080B11] transition-colors duration-150"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>

@@ -217,7 +217,7 @@ export function CoverSlide({
               <button
                 type="button"
                 onClick={() => onSelectSection("#services")}
-                className="group inline-flex min-h-[46px] items-stretch border border-[var(--bg-ink)] bg-[var(--accent)] text-[var(--ink-primary)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[3px_3px_0_#080B11] active:translate-x-0 active:translate-y-0 active:shadow-none transition-[transform,box-shadow] duration-150 ease-out motion-reduce:transition-none"
+                className="group inline-flex min-h-[46px] items-stretch border border-[var(--bg-ink)] bg-[var(--accent)] text-[var(--ink-primary)] hover:bg-[#F2D600] active:scale-[0.99] transition-[background-color,transform] duration-150 motion-reduce:transition-none"
               >
                 <span className="inline-flex items-center px-5 py-3 font-display text-sm font-semibold">
                   เข้าดูเว็บไซต์บริการ
@@ -230,7 +230,7 @@ export function CoverSlide({
               <button
                 type="button"
                 onClick={() => onSelectSection("#contact")}
-                className="inline-flex min-h-[46px] items-center border border-[#080B11]/25 bg-[var(--bg-card)] px-5 py-3 font-display text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--bg-ink)] hover:-translate-x-0.5 hover:-translate-y-0.5 hover:shadow-[3px_3px_0_#080B11] active:translate-x-0 active:translate-y-0 active:shadow-none transition-[transform,box-shadow,border-color] duration-150 ease-out motion-reduce:transition-none"
+                className="inline-flex min-h-[46px] items-center border border-[#080B11]/25 bg-[var(--bg-card)] px-5 py-3 font-display text-sm font-medium text-[var(--ink-primary)] hover:border-[var(--bg-ink)] hover:bg-[var(--bg-paper)] active:scale-[0.99] transition-[background-color,border-color,transform] duration-150 motion-reduce:transition-none"
               >
                 ติดต่อสโมสรฯ
               </button>
