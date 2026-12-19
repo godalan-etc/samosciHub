@@ -146,11 +146,11 @@ export function ContactSection({ config }: ContactSectionProps) {
                   </span>
                 </div>
 
-                {/* Row 2: Batch Picker Chips + Custom XX Input */}
+                {/* Row 2: Symmetrical 3x2 Batch Picker Grid + Custom XX Input */}
                 <div
                   role="group"
                   aria-label="เลือกรุ่นวิทยาศาสตร์ที่เข้าเรียน"
-                  className="flex flex-wrap items-center gap-2"
+                  className="grid grid-cols-2 sm:grid-cols-3 gap-2"
                 >
                   {config.lineBatches.map((batch) => {
                     const active = matchedCustomBatch
@@ -166,7 +166,7 @@ export function ContactSection({ config }: ContactSectionProps) {
                           setCustomBatchXX("");
                           setSelectedBatchId(batch.id);
                         }}
-                        className={`min-h-[42px] px-3.5 py-2 font-display text-xs font-semibold border active:scale-[0.98] transition-[transform,background-color,color,border-color] duration-150 ${
+                        className={`w-full min-h-[42px] px-3 py-2 text-center font-display text-xs font-semibold border active:scale-[0.98] transition-[transform,background-color,color,border-color] duration-150 ${
                           active
                             ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--ink-primary)]"
                             : "border-white/15 bg-white/[0.06] text-slate-200 hover:border-[var(--accent)] hover:text-white"
@@ -177,7 +177,7 @@ export function ContactSection({ config }: ContactSectionProps) {
                     );
                   })}
 
-                  <div className="relative flex-1 min-w-[140px] sm:flex-none sm:w-40">
+                  <div className="relative w-full">
                     <input
                       id="custom-batch-xx"
                       type="text"
