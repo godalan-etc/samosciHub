@@ -2,7 +2,6 @@
 
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { Menu, Search, X } from "lucide-react";
-import { RollUpText } from "@/components/MotionPrimitives";
 
 export interface EditorialNavItem {
   id: string;
@@ -54,7 +53,6 @@ export function Navbar({
   const [isDragging, setIsDragging] = useState(false);
   const navRef = useRef<HTMLElement | null>(null);
   const linkRefs = useRef<Record<string, HTMLAnchorElement | null>>({});
-  const [hoveredNavId, setHoveredNavId] = useState<string | null>(null);
   const [indicator, setIndicator] = useState<{
     left: number;
     width: number;
@@ -65,8 +63,7 @@ export function Navbar({
     let cancelled = false;
     const updateIndicator = () => {
       if (cancelled) return;
-      const targetId = hoveredNavId ?? activeSectionId;
-      const targetEl = linkRefs.current[targetId];
+      const targetEl = linkRefs.current[activeSectionId];
       if (!targetEl || targetEl.offsetWidth === 0) {
         setIndicator((prev) => (prev.visible ? { ...prev, visible: false } : prev));
         return;
@@ -85,7 +82,7 @@ export function Navbar({
       cancelled = true;
       window.removeEventListener("resize", updateIndicator);
     };
-  }, [activeSectionId, hoveredNavId]);
+  }, [activeSectionId]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -291,7 +288,6 @@ export function Navbar({
             <nav
               ref={navRef}
               aria-label="เมนูหลัก"
-              onMouseLeave={() => setHoveredNavId(null)}
               className="relative hidden md:flex items-center gap-7 lg:gap-9"
             >
               {navLinks.map((item) => {
@@ -304,17 +300,14 @@ export function Navbar({
                     }}
                     href={item.href}
                     aria-current={isActive ? "location" : undefined}
-                    onMouseEnter={() => setHoveredNavId(item.id)}
-                    onFocus={() => setHoveredNavId(item.id)}
-                    onBlur={() => setHoveredNavId(null)}
                     onClick={(e) => handleNavClick(e, item.href)}
-                    className={`group relative py-2 font-display text-sm transition-colors duration-150 ${
+                    className={`relative py-2 font-display text-sm transition-colors duration-150 ${
                       isActive
                         ? "font-semibold text-[var(--ink-primary)]"
                         : "font-medium text-[var(--ink-secondary)] hover:text-[var(--ink-primary)]"
                     }`}
                   >
-                    <RollUpText text={item.label} />
+                    {item.label}
                   </a>
                 );
               })}
