@@ -9,7 +9,6 @@ import {
   Copy,
   Instagram,
   MessageCircle,
-  Search,
   Share2,
   ShieldCheck,
   X,
@@ -147,58 +146,67 @@ export function ContactSection({ config }: ContactSectionProps) {
                   </span>
                 </div>
 
-                {/* Row 2: Symmetrical 3x2 Batch Picker Grid + Custom XX Input */}
-                <div
-                  role="group"
-                  aria-label="เลือกรุ่นวิทยาศาสตร์ที่เข้าเรียน"
-                  className="grid grid-cols-2 sm:grid-cols-3 gap-2"
-                >
-                  {config.lineBatches.map((batch) => {
-                    const active = matchedCustomBatch
-                      ? matchedCustomBatch.id === batch.id
-                      : !trimmedCustomBatch && batch.id === selectedBatch?.id;
-                    return (
-                      <button
-                        key={batch.id}
-                        type="button"
-                        aria-pressed={active}
-                        onClick={(e) => {
-                          triggerSparkBurst(e);
-                          setCustomBatchXX("");
-                          setSelectedBatchId(batch.id);
-                        }}
-                        className={`w-full min-h-[42px] px-3 py-2 text-center font-display text-xs font-semibold border active:scale-[0.98] transition-[transform,background-color,color,border-color] duration-150 ${
-                          active
-                            ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--ink-primary)]"
-                            : "border-white/15 bg-white/[0.06] text-slate-200 hover:border-[var(--accent)] hover:text-white"
-                        }`}
-                      >
-                        {batch.title}
-                      </button>
-                    );
-                  })}
+                {/* Row 2: 1-Row Preset Batch Buttons + Full-Width Custom Batch Bar */}
+                <div>
+                  <div
+                    role="group"
+                    aria-label="เลือกรุ่นวิทยาศาสตร์ที่เข้าเรียน"
+                    className="grid grid-cols-2 sm:flex sm:flex-wrap gap-2"
+                  >
+                    {config.lineBatches.map((batch) => {
+                      const active = matchedCustomBatch
+                        ? matchedCustomBatch.id === batch.id
+                        : !trimmedCustomBatch && batch.id === selectedBatch?.id;
+                      return (
+                        <button
+                          key={batch.id}
+                          type="button"
+                          aria-pressed={active}
+                          onClick={(e) => {
+                            triggerSparkBurst(e);
+                            setCustomBatchXX("");
+                            setSelectedBatchId(batch.id);
+                          }}
+                          className={`w-full sm:w-auto sm:flex-1 sm:min-w-fit min-h-[42px] px-3 py-2 text-center font-display text-xs font-semibold whitespace-nowrap border active:scale-[0.98] transition-[transform,background-color,color,border-color] duration-150 ${
+                            active
+                              ? "border-[var(--accent)] bg-[var(--accent)] text-[var(--ink-primary)]"
+                              : "border-white/15 bg-white/[0.06] text-slate-200 hover:border-[var(--accent)] hover:text-white"
+                          }`}
+                        >
+                          {batch.title}
+                        </button>
+                      );
+                    })}
+                  </div>
 
-                  <div className="relative w-full">
-                    <Search className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 h-3.5 w-3.5 text-slate-400" />
+                  <div
+                    className={`mt-2.5 flex items-center border bg-[var(--bg-surface)] transition-colors duration-150 ${
+                      trimmedCustomBatch
+                        ? "border-[var(--accent)]"
+                        : "border-white/15 focus-within:border-[var(--accent)]"
+                    }`}
+                  >
+                    <label
+                      htmlFor="custom-batch-xx"
+                      className="shrink-0 border-r border-white/15 bg-white/[0.04] px-3 py-2.5 font-mono text-xs text-slate-300 select-none"
+                    >
+                      รุ่นอื่น · SCI PSU
+                    </label>
                     <input
                       id="custom-batch-xx"
                       type="text"
                       value={customBatchXX}
                       onChange={(e) => setCustomBatchXX(e.target.value)}
-                      placeholder="รุ่นอื่น (XX)..."
+                      placeholder="พิมพ์เลขรุ่น เช่น 55, 60..."
                       aria-label="พิมพ์เลขรุ่นวิทยาศาสตร์อื่น"
-                      className={`w-full min-h-[42px] border bg-white pl-8 py-2 text-xs font-medium text-[#080B11] placeholder:text-slate-500 transition-colors duration-150 ${
-                        trimmedCustomBatch
-                          ? "border-[var(--accent)] pr-8"
-                          : "border-white/80 pr-3 focus:border-[var(--accent)]"
-                      }`}
+                      className="flex-1 min-w-0 min-h-[40px] bg-transparent px-3 py-2 text-xs font-medium text-white placeholder:text-slate-400 focus:outline-none focus-visible:shadow-none"
                     />
                     {customBatchXX.length > 0 && (
                       <button
                         type="button"
                         onClick={() => setCustomBatchXX("")}
                         aria-label="ล้างเลขรุ่นที่พิมพ์"
-                        className="absolute right-1.5 top-1/2 -translate-y-1/2 flex h-7 w-7 items-center justify-center text-slate-400 hover:text-[#080B11] transition-colors duration-150"
+                        className="shrink-0 mr-1.5 flex h-7 w-7 items-center justify-center text-slate-400 hover:text-[var(--accent)] transition-colors duration-150"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
