@@ -1,8 +1,16 @@
 import fs from "fs/promises";
 import path from "path";
 import { NextResponse } from "next/server";
+import { getHubKv } from "@/lib/cf-kv";
 
-const UPLOADS_PREFIX = "/uploads/";
+const DISK_UPLOADS_PREFIX = "/uploads/";
+const KV_UPLOADS_PREFIX = "/api/uploads/";
+
+function isManagedUploadUrl(url?: string): url is string {
+  return Boolean(
+    url && (url.startsWith(DISK_UPLOADS_PREFIX) || url.startsWith(KV_UPLOADS_PREFIX))
+  );
+}
 
 export function getTrustedHost(req: Request): string | null {
   if (process.env.TRUST_PROXY === "true") {
@@ -57,12 +65,12 @@ export function collectReferencedUploads(
 ): Set<string> {
   const refs = new Set<string>();
   for (const m of members) {
-    if (m.imageUrl && m.imageUrl.startsWith(UPLOADS_PREFIX)) {
+    if (isManagedUploadUrl(m.imageUrl)) {
       refs.add(m.imageUrl);
     }
   }
   for (const s of services) {
-    if (s.imageUrl && s.imageUrl.startsWith(UPLOADS_PREFIX)) {
+    if (isManagedUploadUrl(s.imageUrl)) {
       refs.add(s.imageUrl);
     }
   }
@@ -70,7 +78,7 @@ export function collectReferencedUploads(
 }
 
 /**
- * Deletes uploaded files under public/uploads/ that are no longer referenced by any record.
+ * Deletes uploaded files under public/uploads/ or Cloudflare KV that are no longer referenced.
  */
 export async function cleanupOrphanedUploads(
   candidateUrls: Array<string | undefined>,
@@ -78,9 +86,10 @@ export async function cleanupOrphanedUploads(
 ): Promise<void> {
   const uploadsDir = path.join(process.cwd(), "public", "uploads");
   const seen = new Set<string>();
+  let kvCached: Awaited<ReturnType<typeof getHubKv>> | undefined;
 
   for (const rawUrl of candidateUrls) {
-    if (!rawUrl || !rawUrl.startsWith(UPLOADS_PREFIX) || seen.has(rawUrl)) {
+    if (!isManagedUploadUrl(rawUrl) || seen.has(rawUrl)) {
       continue;
     }
     seen.add(rawUrl);
@@ -89,7 +98,10 @@ export async function cleanupOrphanedUploads(
       continue;
     }
 
-    const relative = rawUrl.slice(UPLOADS_PREFIX.length);
+    const isKvUrl = rawUrl.startsWith(KV_UPLOADS_PREFIX);
+    const relative = rawUrl.slice(
+      isKvUrl ? KV_UPLOADS_PREFIX.length : DISK_UPLOADS_PREFIX.length
+    );
     if (
       !relative ||
       relative.includes("..") ||
@@ -100,6 +112,21 @@ export async function cleanupOrphanedUploads(
     }
 
     const fileName = path.basename(relative);
+
+    if (isKvUrl) {
+      if (kvCached === undefined) {
+        kvCached = await getHubKv();
+      }
+      if (kvCached) {
+        try {
+          await kvCached.delete(`upload:${fileName}`);
+        } catch {
+          // Ignore KV delete errors
+        }
+      }
+      continue;
+    }
+
     const resolved = path.join(uploadsDir, fileName);
     if (!resolved.startsWith(uploadsDir + path.sep)) {
       continue;

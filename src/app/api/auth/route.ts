@@ -134,7 +134,7 @@ export async function POST(request: Request) {
       storedPassword = hashed;
     }
 
-    const token = computeAdminToken(storedPassword);
+    const token = await computeAdminToken(storedPassword);
     const res = NextResponse.json({ authenticated: true });
     res.cookies.set(ADMIN_COOKIE_NAME, token, {
       httpOnly: true,
@@ -203,7 +203,7 @@ export async function PUT(request: Request) {
       adminPassword: hashedNewPassword,
     }));
 
-    const newToken = computeAdminToken(hashedNewPassword);
+    const newToken = await computeAdminToken(hashedNewPassword);
     const res = NextResponse.json({ success: true, message: "เปลี่ยนรหัสผ่านสำเร็จ" });
     res.cookies.set(ADMIN_COOKIE_NAME, newToken, {
       httpOnly: true,

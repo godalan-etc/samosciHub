@@ -1,6 +1,8 @@
 # Dependencies & Next.js build outputs
 node_modules
 .next
+.open-next
+.wrangler
 out
 next-env.d.ts
 *.tsbuildinfo
